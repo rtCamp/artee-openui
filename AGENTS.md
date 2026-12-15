@@ -86,4 +86,4 @@ Every behaviour change comes with a test. `test/core.test.ts` keeps the core and
 - **Conventional Commits** (`feat:`, `fix:`, `build:`, `docs:`, …), each with a body that says why.
 - **No AI attribution**, ever: no `Co-Authored-By` trailer, and no "Generated with …" line in commits, PR titles or descriptions.
 - **Branches** are named for the work (`type/topic`, e.g. `feat/handoff-card`), never after a person.
-- Pull requests target `main`.
+- Pull requests target `develop`, the default branch.

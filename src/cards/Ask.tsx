@@ -3,7 +3,7 @@ import { useId } from 'react';
 
 import { ChoiceCard } from '@/cards/ChoiceCard';
 import { list } from '@/cards/shared';
-import { useCardActions, useQuestion } from '@/context';
+import { useArteeCards, useCardActions, useQuestion } from '@/context';
 import type { PropsOf } from '@/core/specs';
 
 /**
@@ -51,20 +51,24 @@ export function Ask({ card, id }: { card: PropsOf<'Ask'>; id: string }) {
 
 /**
  * The follow-up questions a reply suggests: one to a row, each sent with a
- * tap or its number key through OpenUI's continue-conversation action; off
- * while the reply streams.
+ * tap or its number key through OpenUI's continue-conversation action. The
+ * page can hide them (on an older reply, or while a question is open) and
+ * turn them off (another tab sends); they are also off while the reply
+ * streams.
  *
  * @param props      The card.
  * @param props.card The follow-up questions.
  */
 export function Follow({ card }: { card: PropsOf<'Follow'> }) {
   const { send } = useCardActions();
+  const { follow } = useArteeCards();
   const id = useId();
-  const disabled = useIsStreaming();
+  const streaming = useIsStreaming();
   const items = list(card.items);
-  if (items.length === 0) {
+  if (items.length === 0 || follow?.show === false) {
     return null;
   }
+  const disabled = streaming || follow?.disabled === true;
   return (
     <ChoiceCard
       id={id}

@@ -13,6 +13,7 @@ export {
   ArteeCardsProvider,
   useArteeCards,
   type ArteeCardsContextValue,
+  type FollowState,
   type HandoffState,
   type QuestionState,
   type TeamInfo,

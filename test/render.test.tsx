@@ -96,6 +96,30 @@ describe('a reply while it streams', () => {
   });
 });
 
+describe('follow-up questions', () => {
+  const program = 'root = Reply([f])\nf = Follow(["How long does it take?"])';
+  const options = (html: HTMLElement) => [...html.querySelectorAll('.aipwc-next__option')];
+
+  it('show and take a pick by default', async () => {
+    const container = await draw({ program });
+    expect(options(container)).toHaveLength(1);
+    expect(options(container)[0]?.hasAttribute('disabled')).toBe(false);
+  });
+
+  it('show nothing when the page hides them', async () => {
+    const container = await draw({ program, follow: { show: false } });
+    expect(container.textContent).not.toContain('How long does it take?');
+  });
+
+  it('are off when the page turns them off or the reply streams', async () => {
+    const off = await draw({ program, follow: { show: true, disabled: true } });
+    expect(options(off)[0]?.hasAttribute('disabled')).toBe(true);
+    mounted?.unmount();
+    const streaming = await draw({ program, streaming: true });
+    expect(options(streaming)[0]?.hasAttribute('disabled')).toBe(true);
+  });
+});
+
 describe('cards stored before programs', () => {
   it('still draw, through the same components', async () => {
     const html = (await draw({ cards: LEGACY })).innerHTML;

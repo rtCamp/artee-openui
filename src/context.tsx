@@ -21,9 +21,15 @@ export interface HandoffState {
   sent?: boolean | undefined;
 }
 
+export interface FollowState {
+  show?: boolean | undefined;
+  disabled?: boolean | undefined;
+}
+
 export interface ArteeCardsContextValue {
   questions?: Readonly<Record<string, QuestionState>> | undefined;
   handoffs?: Readonly<Record<string, HandoffState>> | undefined;
+  follow?: FollowState | undefined;
   mascot?: string | undefined;
   team?: TeamInfo | undefined;
   image?: ((url: string) => string | undefined) | undefined;
@@ -34,9 +40,10 @@ const ArteeCardsContext = createContext<ArteeCardsContextValue>({});
 
 /**
  * What only the page knows, for the cards under it: each question card's
- * state, each handoff form's sending, error and sent state, the mascot's
- * image, the team's details, pages' featured images, and the booking
- * calendar shown once a handoff is sent.
+ * state, each handoff form's sending, error and sent state, whether the
+ * follow-up questions show and take a pick, the mascot's image, the team's
+ * details, pages' featured images, and the booking calendar shown once a
+ * handoff is sent.
  *
  * @param props The page's state and the cards' tree.
  */
@@ -44,14 +51,15 @@ export function ArteeCardsProvider({
   children,
   questions,
   handoffs,
+  follow,
   mascot,
   team,
   image,
   renderBooking,
 }: ArteeCardsContextValue & { children: ReactNode }) {
   const value = useMemo(
-    () => ({ questions, handoffs, mascot, team, image, renderBooking }),
-    [questions, handoffs, mascot, team, image, renderBooking],
+    () => ({ questions, handoffs, follow, mascot, team, image, renderBooking }),
+    [questions, handoffs, follow, mascot, team, image, renderBooking],
   );
   return <ArteeCardsContext.Provider value={value}>{children}</ArteeCardsContext.Provider>;
 }

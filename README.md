@@ -115,6 +115,10 @@ function Reply({ program, streaming, ids, questions, handoffs, onSend, onSkip, o
 - `mascot`, `team`, `image`: the mascot's image, the team's details, and a
   page's featured image by its URL.
 - `renderBooking`: what shows under "Message sent", by handoff id.
+- `follow`: `{ show?, disabled? }` for the reply's `Follow` card. It shows
+  by default; `show: false` hides it (an older reply, or a question still
+  open) and `disabled: true` turns it off (another tab sends). It is also off
+  while the reply streams.
 
 An `Ask` answers to its `id`, else the statement that holds it, else its
 `about`, else its question.

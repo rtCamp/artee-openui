@@ -28,13 +28,13 @@ packages, `@openuidev/lang-core` and `@openuidev/react-lang`.
 
 Arguments are positional, in this order; `?` marks an optional one.
 
-| Kind    | Components                                                                                                                                                                         |
-| ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Root    | `Reply(children)`                                                                                                                                                                  |
-| Layout  | `Stack(children, gap?)`, `Row(children)`, `Section(title, children)`, `Tabs(tabs: {label, children}[])`                                                                            |
-| Content | `KeyPoints(title?, points)`, `Timeline(title?, phases)`, `Compare(title?, columns, rows, highlight?)`, `Stats(title?, items)`, `Risks(title?, items)`, `Flow(title?, nodes, key?)` |
-|         | `Meme(top, bottom, prop?, pose?)`, `Ask(q, style?, about?, options, id?)`, `Range(q, min, max, step?, value?, unit, unit1?, about?)`, `Follow(items)`, `Handoff(rows?, id?)`       |
-| Data    | `Cases(data)`, `Quote(data)`, `Reading(data)`, `Clients(data, industry?)`, `Services(data)`, `Product(data)`, `Products(data)`, `Redirect(data)`, `Ready(data)`                    |
+| Kind    | Components                                                                                                                                                                            |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Root    | `Reply(children)`                                                                                                                                                                     |
+| Layout  | `Stack(children, gap?)`, `Row(children)`, `Section(title, children)`, `Tabs(tabs: {label, children}[])`                                                                               |
+| Content | `KeyPoints(title?, points)`, `Timeline(title?, phases)`, `Compare(title?, columns, rows, highlight?)`, `Stats(title?, items)`, `Risks(title?, items)`, `Flow(title?, nodes, key?)`    |
+|         | `Meme(top, bottom, prop?, pose?)`, `Ask(q, style?, about?, options, id?)`, `Range(q, min, max, step?, value?, unit, unit1?, about?)`, `Follow(items)`, `Handoff(rows?, id?, invite?)` |
+| Data    | `Cases(data)`, `Quote(data)`, `Reading(data)`, `Clients(data, industry?)`, `Services(data)`, `Product(data)`, `Products(data)`, `Redirect(data)`, `Ready(data)`                       |
 
 Each data card takes the result of a `Query` on its tool, and shows a
 skeleton while the query loads:
@@ -49,15 +49,22 @@ The tools are `case_studies`, `quote`, `reading`, `clients`, `services`,
 `product`, `products`, `redirect` and `ready`. `Clients` also takes a
 `$binding` for its industry filter, which a `Query` can read too.
 
+A `Row` puts its cards two to a row from `md` up, an odd last card taking
+the full width, and one under another below that. `Tabs` wrap their labels.
+`Handoff` with `invite` shows an invitation first, and its button opens the
+form.
+
 ## Use
 
 ```tsx
 import { ArteeCards, arteeToolProvider } from '@rtcamp/artee-openui';
 import '@rtcamp/artee-openui/styles.css';
 
-const tools = arteeToolProvider('https://service.example/');
-
-function Reply({ program, streaming, questions, handoffs, onSend, onSkip, onHandoff }) {
+function Reply({ program, streaming, ids, questions, handoffs, onSend, onSkip, onHandoff }) {
+  const tools = useMemo(
+    () => arteeToolProvider('https://service.example/', ids),
+    [ids.sessionId, ids.userId],
+  );
   return (
     <ArteeCards
       program={program}
@@ -91,8 +98,10 @@ function Reply({ program, streaming, questions, handoffs, onSend, onSkip, onHand
   (`{ kind, … }`); they go through `cardsToOpenUI`.
 - `streaming`: whether the reply is still streaming. Question cards and the
   handoff form are off while it is.
-- `toolProvider`: what loads the data cards' queries; `arteeToolProvider(url)`
-  posts `{ args }` to `{url}aipwc/v1/openui/tools/{name}` and reads `{ result }`.
+- `toolProvider`: what loads the data cards' queries.
+  `arteeToolProvider(url, { sessionId, userId }, fetch?)` posts
+  `{ args, session_id, user_id }` to `{url}aipwc/v1/openui/tools/{name}` and
+  reads `{ result }`; the ids let the service fill a card for the conversation.
 - `onAction`: one of these actions:
   - `send` and `answer` (with `id`, the card's `answer_to`) and `book` come
     from OpenUI's continue-conversation action;

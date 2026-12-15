@@ -105,7 +105,8 @@ function Reply({ program, streaming, ids, questions, handoffs, onSend, onSkip, o
 - `toolProvider`: what loads the data cards' queries.
   `arteeToolProvider(url, { sessionId, userId, path }, fetch?)` posts
   `{ args, session_id, user_id }` to `{url}{path}{name}` (the path is
-  `aipwc/v1/openui/tools/` unless you name another) and reads `{ result }`;
+  `openui/tools/` unless you pass your own, as in
+  `{ path: 'api/v1/openui/tools/' }`) and reads `{ result }`;
   the ids let the service fill a card for the conversation. The same call
   is answered once; a failed one is fetched again on retry.
 - `onAction`: `(action: ArteeAction, source: HTMLElement | null) => void`.

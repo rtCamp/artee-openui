@@ -79,7 +79,7 @@ export function cardComponent(card: WireCard): [ComponentName, Fields] | null {
     case 'suggestions':
       return ['Follow', { items: labels(fields['items']) }];
     case 'handoff':
-      return ['Handoff', { rows: fields['rows'], id: fields['id'] }];
+      return ['Handoff', { rows: fields['rows'], id: fields['id'], invite: fields['invite'] }];
     default:
       return null;
   }

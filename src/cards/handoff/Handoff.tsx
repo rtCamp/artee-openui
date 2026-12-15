@@ -3,6 +3,7 @@ import {
   FormValidationContext,
   useCreateFormValidation,
   useIsStreaming,
+  useStateField,
 } from '@openuidev/react-lang';
 import { Check, Sparkles } from 'lucide-react';
 
@@ -124,9 +125,10 @@ function HandoffForm({
 }
 
 /**
- * The way to the team: the handoff form, then, once the page says it was
- * sent, the confirmation with what the page shows under it (a booking
- * calendar, say).
+ * The way to the team: with `invite`, first an invitation whose button
+ * opens the form (kept open in OpenUI state); the handoff form; then, once
+ * the page says it was sent, the confirmation with what the page shows under
+ * it (a booking calendar, say).
  *
  * @param props      The card and its id.
  * @param props.card The handoff card.
@@ -134,7 +136,22 @@ function HandoffForm({
  */
 export function Handoff({ card, id }: { card: PropsOf<'Handoff'>; id: string }) {
   const { team, handoffs, renderBooking } = useArteeCards();
+  const opened = useStateField(`handoff.${id}.open`, false);
   const state = handoffs?.[id];
+  if (state?.sent !== true && card.invite === true && opened.value !== true) {
+    return (
+      <div className="aipwc-card aipwc-handoff aipwc-handoff--invite aipwc-stage aipwc-stage--3">
+        <TeamHead team={team} title={`${team?.name || 'Our team'} can take it from here.`} />
+        <button
+          type="button"
+          className="aipwc-button aipwc-button--primary aipwc-button--sm"
+          onClick={() => opened.setValue(true)}
+        >
+          Talk to the team
+        </button>
+      </div>
+    );
+  }
   if (state?.sent !== true) {
     return <HandoffForm card={card} id={id} state={state} team={team} />;
   }

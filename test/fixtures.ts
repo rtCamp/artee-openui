@@ -55,6 +55,6 @@ export const LEGACY = [
     unit_one: 'site',
   },
   { kind: 'suggestions', items: [{ label: 'How long does it take?' }] },
-  { kind: 'handoff', id: 'h1', rows: [{ label: 'Project', value: 'A move' }] },
+  { kind: 'handoff', id: 'h1', rows: [{ label: 'Project', value: 'A move' }], invite: false },
   { kind: 'pattern', pattern: 'hero', data: {} },
 ];

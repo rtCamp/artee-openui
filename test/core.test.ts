@@ -31,6 +31,9 @@ describe('the core and React libraries', () => {
     );
     expect(signatures['Section']?.signature).toMatch(/^Section\(title: string, children: /);
     expect(signatures['Clients']?.signature).toMatch(/^Clients\(data: .*, industry\?: \$binding/);
+    expect(signatures['Handoff']?.signature).toMatch(
+      /^Handoff\(rows\?: .*, id\?: string, invite\?: boolean\)/,
+    );
   });
 });
 
@@ -88,6 +91,10 @@ describe('cards stored before programs', () => {
     });
     expect(root[2]?.props['data']).toMatchObject({ name: 'Sam Lee' });
     expect(root[3]?.props).toMatchObject({ q: 'How many sites?', unit1: 'site' });
-    expect(root[5]?.props).toMatchObject({ id: 'h1', rows: [{ label: 'Project' }] });
+    expect(root[5]?.props).toMatchObject({
+      id: 'h1',
+      rows: [{ label: 'Project' }],
+      invite: false,
+    });
   });
 });

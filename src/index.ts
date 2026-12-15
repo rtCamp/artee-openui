@@ -25,6 +25,7 @@ export {
 } from '@/context';
 export * from '@/core/index';
 export { arteeLibrary, cardKey, type ArteeLibrary } from '@/library';
+export { modelPlan, planSends } from '@/plan';
 export {
   arteeToolProvider,
   toolBody,

@@ -37,6 +37,15 @@ export const COMPONENT_GROUPS: ComponentGroup[] = [
     ],
   },
   {
+    name: 'Actions',
+    components: ['Actions', 'Button'],
+    notes: [
+      "A Button takes one @step, or Action([...]) for several: @ToAssistant(message) asks the next question in the visitor's words, @OpenUrl(url) opens a page on the site, @Set($variable, value) or @Reset($variable) changes a filter.",
+      'Setting a $variable changes every card and Query that reads it, e.g. Button("Retail clients", @Set($industry, "Retail")) filters Clients(wall, $industry).',
+      'Write @ToAssistant with its message alone: a context is dropped.',
+    ],
+  },
+  {
     name: 'End',
     components: ['Ask', 'Range', 'Follow', 'Handoff'],
     notes: ['These come last in a reply, after its other cards.'],

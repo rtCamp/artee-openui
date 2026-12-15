@@ -2,6 +2,7 @@ import { createLibrary, defineComponent, type ComponentRenderProps } from '@open
 import type { ReactNode } from 'react';
 
 import { handoffAction, skipAction } from '@/actions';
+import { Actions, Button } from '@/cards/Actions';
 import { Ask, askId, Follow, Range } from '@/cards/Ask';
 import { Cases } from '@/cards/Cases';
 import { Clients } from '@/cards/Clients';
@@ -79,6 +80,8 @@ const RENDERERS: Record<ComponentName, Draw> = {
   Products: (render) => <Products card={of<'Products'>(render)} />,
   Redirect: (render) => <Redirect card={of<'Redirect'>(render)} />,
   Ready: (render) => <Ready card={of<'Ready'>(render)} />,
+  Actions: ({ props, renderNode }) => <Actions nodes={props['buttons']} renderNode={renderNode} />,
+  Button: (render) => <Button card={of<'Button'>(render)} />,
 };
 
 /**

@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import {
+  actionsProps,
   askProps,
   compareProps,
   flowProps,
@@ -58,6 +59,7 @@ function childList(): z.ZodArray<z.ZodType> {
       productsProps,
       redirectProps,
       readyProps,
+      actionsProps,
     ]),
   );
   return children;

@@ -1,7 +1,9 @@
 import type { z } from 'zod';
 
 import {
+  actionsProps,
   askProps,
+  buttonProps,
   compareProps,
   flowProps,
   followProps,
@@ -128,6 +130,15 @@ export const COMPONENTS = {
   Ready: {
     props: readyProps,
     description: 'A readiness check answered Yes, Partly or No. Takes a "ready" Query result.',
+  },
+  Actions: {
+    props: actionsProps,
+    description: 'A row of one to three Buttons, under the cards they act on.',
+  },
+  Button: {
+    props: buttonProps,
+    description:
+      'A button: its label, its action, and style "primary" or "secondary" (default). Without an action it sends its label.',
   },
 } as const satisfies Record<string, { props: z.ZodObject; description: string }>;
 

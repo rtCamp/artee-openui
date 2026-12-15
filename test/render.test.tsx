@@ -1,99 +1,123 @@
-import { renderToStaticMarkup } from 'react-dom/server';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 
 import { ArteeCards, type ArteeCardsProps } from '@/ArteeCards';
+import { CASES, LEGACY, PROGRAM } from './fixtures';
+import { mount } from './mount';
 
-import { CARDS, ask, compare, handoff } from './fixtures';
+type Mounted = Awaited<ReturnType<typeof mount>>;
 
-function render(props: Omit<ArteeCardsProps, 'onAction'>): string {
-  return renderToStaticMarkup(<ArteeCards {...props} onAction={() => undefined} />);
+let mounted: Mounted | undefined;
+
+afterEach(() => {
+  mounted?.unmount();
+  mounted = undefined;
+});
+
+/**
+ * Renders a reply and lets its queries settle.
+ *
+ * @param props The reply's props, without the action handler.
+ */
+async function draw(props: Omit<ArteeCardsProps, 'onAction'>): Promise<HTMLElement> {
+  mounted = await mount(<ArteeCards {...props} onAction={() => undefined} />);
+  await mounted.settle();
+  return mounted.container;
 }
 
-describe('a reply drawn by ArteeCards', () => {
-  it('draws a comparison in its frame, the recommended column marked', () => {
-    const html = render({ cards: [compare] });
+const loaded = { case_studies: async () => CASES, clients: async () => ({ items: [] }) };
+
+describe('a program drawn by ArteeCards', () => {
+  it('draws layouts with the cards inside them, in the page markup', async () => {
+    const html = (await draw({ program: PROGRAM, toolProvider: loaded })).innerHTML;
     expect(html).toContain('class="artee-cards"');
+    expect(html).toContain('<h3 class="artee-section__head">How we work</h3>');
+    expect(html).toContain('class="artee-row"');
+    expect(html).toContain('aipwc-show aipwc-show--keypoints');
+    expect(html).toContain('aipwc-flow__node is-key');
+    expect(html).toContain('role="tablist"');
+    expect(html).toContain('A newsroom on one platform');
+    expect(html).toContain('data-ask="asked"');
+    expect(html).toContain('How long does a move take?');
+  });
+
+  it('shows a skeleton while a data card waits for its query', async () => {
+    const pending = { case_studies: () => new Promise<never>(() => undefined) };
+    const program =
+      'root = Reply([c])\nfound = Query("case_studies", {items: []}, {items: []})\nc = Cases(found)';
+    const html = (await draw({ program, toolProvider: pending })).innerHTML;
+    expect(html).toContain('aipwc-skeleton');
+    expect(html).toContain('data-kind="cases"');
+    expect(html).toContain('Loading cards');
+  });
+
+  it('draws nothing for a data card whose query found nothing', async () => {
+    const program =
+      'root = Reply([q])\nfound = Query("quote", {name: "Nobody"}, null)\nq = Quote(found)';
+    const html = (await draw({ program, toolProvider: { quote: async () => null } })).innerHTML;
+    expect(html).not.toContain('aipwc-quote');
+    expect(html).not.toContain('aipwc-skeleton');
+  });
+
+  it('offers a retry when a query fails, keeping the other cards', async () => {
+    const program = [
+      'root = Reply([k, c])',
+      'k = KeyPoints(null, [{lead: "Plan", detail: "First."}])',
+      'found = Query("case_studies", {items: []}, {items: []})',
+      'c = Cases(found)',
+    ].join('\n');
+    const failing = { case_studies: async () => Promise.reject(new Error('down')) };
+    const html = (await draw({ program, toolProvider: failing })).innerHTML;
+    expect(html).toContain('Some of these cards did not load.');
+    expect(html).toContain('Try again');
+    expect(html).toContain('aipwc-points');
+  });
+});
+
+describe('a reply while it streams', () => {
+  it('draws what has arrived and never breaks on a cut program', async () => {
+    const cut = [
+      'root = Reply([k, c, s, t])',
+      'k = KeyPoints("Why", [{lead: "Plan", detail: "We pl',
+    ].join('\n');
+    const html = (await draw({ program: cut, streaming: true })).innerHTML;
+    expect(html).toContain('class="artee-cards"');
+    expect(html).toContain('Plan');
+    for (const partial of [
+      'root = Reply([a])\na = Compare("T", ["A", "B"], [{label: "Cost", values: ["Lo',
+      'root = Reply([a])\na = Ask("Which one?", "multi", null, ["A"',
+      'root = Reply([a])\na = Tabs([{label: "One", children: [Stats(null, [{value: "4',
+      'root = Reply([a])\na = Handoff([{label: "Goal", value: "Mo',
+    ]) {
+      await mounted?.rerender(
+        <ArteeCards program={partial} streaming onAction={() => undefined} />,
+      );
+      expect(mounted?.container.innerHTML).toContain('artee-cards');
+    }
+  });
+});
+
+describe('cards stored before programs', () => {
+  it('still draw, through the same components', async () => {
+    const html = (await draw({ cards: LEGACY })).innerHTML;
     expect(html).toContain('aipwc-show aipwc-show--compare');
-    expect(html).toContain('<h3 class="aipwc-show__head">AEM and WordPress</h3>');
-    expect(html).toContain('class="is-recommended"');
     expect(html).toContain('(recommended)');
+    expect(html).toContain('data-ask="q1"');
+    expect(html).toContain('They moved us in a week.');
+    expect(html).toContain('How long does it take?');
+    expect(html).toContain('Filled in from our chat');
   });
 
-  it('draws an open question with its options, and nothing once answered', () => {
-    const open = render({ cards: [ask] });
-    expect(open).toContain('aipwc-next__question');
-    expect(open).toContain('Which platform does your website run on today?');
-    expect(open).toContain('<span class="aipwc-next__label">Another CMS</span>');
-    expect(open).toContain('data-ask="q1"');
-    expect(render({ cards: [ask], questions: { q1: { answer: 'WordPress' } } })).not.toContain(
-      'aipwc-next',
-    );
-    expect(render({ cards: [ask], questions: { q1: { open: false } } })).not.toContain(
-      'aipwc-next',
-    );
-    expect(render({ cards: [ask], questions: { q1: { disabled: true } } })).toContain('disabled');
-  });
-
-  it('draws a readiness check, then its score once answered', () => {
-    expect(render({ cards: [CARDS.ready] })).toContain('0 of 2 answered');
-    const done = render({
-      cards: [CARDS.ready],
-      questions: { r1: { answer: 'Readiness score: 80 of 100, Ready.' } },
-    });
-    expect(done).toContain('aipwc-ready--done');
-    expect(done).toContain('<p class="aipwc-gauge__band">Ready</p>');
-  });
-
-  it('draws the site cards with their own markup', () => {
-    const html = render({
-      cards: [CARDS.services, CARDS.product, CARDS.redirect, CARDS.meme],
-      mascot: 'https://example.com/mascot.webp',
-    });
-    expect(html).toContain('aipwc-service is-focus');
-    expect(html).toContain('Fits what you told us');
-    expect(html).toContain('Book a demo');
-    expect(html).toContain('Open example.org/video');
-    expect(html).toContain('src="https://example.com/mascot.webp"');
-  });
-
-  it("places the page's handoff form under the brief, and draws nothing without one", () => {
-    expect(render({ cards: [handoff] })).not.toContain('aipwc-handoff');
-    const html = render({
-      cards: [handoff],
-      team: { name: 'Sam', responseTime: 'We reply within a day.' },
-      renderHandoffForm: (card) => <form className="page-form">{card.rows.length} rows</form>,
-    });
-    expect(html).toContain('Sam reads every message.');
-    expect(html).toContain('Move a news site to WordPress');
-    expect(html).toContain('<form class="page-form">2 rows</form>');
-    const sent = render({
-      cards: [handoff],
-      sent: ['h1'],
-      renderHandoffForm: (_card, state) => (state.sent ? <p>Book a call</p> : null),
-    });
-    expect(sent).toContain('Message sent');
-    expect(sent).toContain('<p>Book a call</p>');
-  });
-
-  it("leaves the whole open handoff card to a page's form that draws it", () => {
-    const html = render({
-      cards: [handoff],
-      handoffFormCard: true,
-      renderHandoffForm: (card) => <form className="page-card">{card.id}</form>,
-    });
-    expect(html).toContain('<form class="page-card">h1</form>');
-    expect(html).not.toContain('aipwc-handoff');
-  });
-
-  it('turns suggestions off while the reply streams', () => {
-    const suggestions = { kind: 'suggestions', items: [{ label: 'How long does it take?' }] };
-    expect(render({ cards: [suggestions] })).not.toContain('disabled');
-    expect(render({ cards: [suggestions], streaming: true })).toContain('disabled');
-  });
-
-  it('draws nothing for a kind it does not model', () => {
-    expect(render({ cards: [{ kind: 'pattern', pattern: 'hero', data: {} }] })).toContain(
-      '<div class="artee-cards"></div>',
-    );
+  it('honour the page state for a question and a sent handoff', async () => {
+    const html = (
+      await draw({
+        cards: LEGACY,
+        questions: { q1: { answer: 'WordPress' } },
+        handoffs: { h1: { sent: true } },
+        renderBooking: (id) => <p className="page-booking">{id}</p>,
+      })
+    ).innerHTML;
+    expect(html).not.toContain('data-ask="q1"');
+    expect(html).toContain('Message sent');
+    expect(html).toContain('<p class="page-booking">h1</p>');
   });
 });

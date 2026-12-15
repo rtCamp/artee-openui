@@ -1,0 +1,58 @@
+import { describe, expect, it } from 'vitest';
+
+import { TOOL_NAMES } from '@/core/tools';
+import { arteeToolProvider, toolUrl, type ToolFetch } from '@/toolProvider';
+import { CASES } from './fixtures';
+
+/**
+ * A fetch that records its calls and answers with the given status and body.
+ *
+ * @param status The status to answer with.
+ * @param body   The JSON body to answer with.
+ */
+function fakeFetch(status: number, body: unknown) {
+  const calls: { url: string; init: RequestInit }[] = [];
+  const fetcher: ToolFetch = async (url, init) => {
+    calls.push({ url, init });
+    return new Response(JSON.stringify(body), { status });
+  };
+  return { calls, fetcher };
+}
+
+describe('the tool provider', () => {
+  it('has one function per data tool', () => {
+    const provider = arteeToolProvider('https://service.example/', fakeFetch(200, {}).fetcher);
+    expect(Object.keys(provider)).toEqual(TOOL_NAMES);
+  });
+
+  it('posts the args to the tool and resolves with its result', async () => {
+    const { calls, fetcher } = fakeFetch(200, { result: CASES });
+    const provider = arteeToolProvider('https://service.example', fetcher);
+    await expect(provider.case_studies({ items: [{ id: 'c1' }] })).resolves.toEqual(CASES);
+    expect(calls).toHaveLength(1);
+    expect(calls[0]?.url).toBe('https://service.example/aipwc/v1/openui/tools/case_studies');
+    expect(calls[0]?.init.method).toBe('POST');
+    expect(JSON.parse(String(calls[0]?.init.body))).toEqual({ args: { items: [{ id: 'c1' }] } });
+  });
+
+  it('rejects on a failed request or a body without a result', async () => {
+    const failed = arteeToolProvider('https://service.example/', fakeFetch(429, {}).fetcher);
+    await expect(failed.quote({ name: 'Sam' })).rejects.toThrow('status 429');
+    const empty = arteeToolProvider('https://service.example/', fakeFetch(200, {}).fetcher);
+    await expect(empty.products({})).rejects.toThrow('no result');
+    const nothing = arteeToolProvider(
+      'https://service.example/',
+      fakeFetch(200, { result: null }).fetcher,
+    );
+    await expect(nothing.quote({ name: 'Sam' })).resolves.toBeNull();
+  });
+
+  it('builds the endpoint with or without a trailing slash', () => {
+    expect(toolUrl('https://a.example', 'ready')).toBe(
+      'https://a.example/aipwc/v1/openui/tools/ready',
+    );
+    expect(toolUrl('https://a.example/', 'ready')).toBe(
+      'https://a.example/aipwc/v1/openui/tools/ready',
+    );
+  });
+});

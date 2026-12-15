@@ -1,0 +1,139 @@
+import { afterEach, describe, expect, it } from 'vitest';
+
+import type { ArteeAction } from '@/actions';
+import { ArteeCards, type ArteeCardsProps } from '@/ArteeCards';
+import { click, mount, type } from './mount';
+
+type Mounted = Awaited<ReturnType<typeof mount>>;
+
+let mounted: Mounted | undefined;
+
+afterEach(() => {
+  mounted?.unmount();
+  mounted = undefined;
+});
+
+/**
+ * Renders a reply, collecting the actions its cards send.
+ *
+ * @param props The reply's props, without the action handler.
+ */
+async function draw(props: Omit<ArteeCardsProps, 'onAction'>) {
+  const actions: ArteeAction[] = [];
+  mounted = await mount(<ArteeCards {...props} onAction={(action) => actions.push(action)} />);
+  await mounted.settle();
+  const container = mounted.container;
+  const button = (text: string) =>
+    [...container.querySelectorAll('button')].find((node) => node.textContent?.includes(text));
+  return { actions, container, button };
+}
+
+describe('a card the visitor uses', () => {
+  it('sends an Ask answer with its id, and a follow-up as a message', async () => {
+    const program = [
+      'root = Reply([q, f])',
+      'q = Ask("Which platform?", "one", null, ["WordPress", "Other"], "q1")',
+      'f = Follow(["How long does it take?"])',
+    ].join('\n');
+    const { actions, button } = await draw({ program });
+    await click(button('WordPress'));
+    await click(button('How long does it take?'));
+    await click(button('Skip'));
+    expect(actions).toEqual([
+      { type: 'answer', id: 'q1', message: 'WordPress' },
+      { type: 'send', message: 'How long does it take?' },
+      { type: 'skip', id: 'q1' },
+    ]);
+  });
+
+  it("opens a card's link through the open-URL action", async () => {
+    const program =
+      'root = Reply([r])\nr = Redirect({name: "Docs", url: "https://docs.example/", reason: "They live there."})';
+    const { actions, container } = await draw({ program });
+    await click(container.querySelector('a[href="https://docs.example/"]'));
+    expect(actions).toEqual([{ type: 'open', url: 'https://docs.example/' }]);
+  });
+
+  it('keeps the clients filter in OpenUI state', async () => {
+    const items = ['Media', 'Media', 'Retail', 'Retail', 'Media', 'Retail'].map(
+      (industry, index) => ({ name: `Client ${index}`, industry }),
+    );
+    const program = `root = Reply([w])\nw = Clients(${JSON.stringify({ items })})`;
+    const { container, button } = await draw({ program });
+    expect(container.querySelectorAll('.aipwc-clients__item')).toHaveLength(6);
+    await click(button('Retail'));
+    expect(container.querySelectorAll('.aipwc-clients__item')).toHaveLength(3);
+    expect(button('Retail')?.getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('scores a readiness check from OpenUI state and sends the answer', async () => {
+    const ready = {
+      id: 'r1',
+      question: 'How ready are you?',
+      questions: [
+        { text: 'Is there a launch date?', weight: 1 },
+        { text: 'Is there an owner?', weight: 1 },
+      ],
+      bands: [
+        { min: 70, label: 'Ready', meaning: 'Start planning.' },
+        { min: 0, label: 'Early', meaning: 'Start with an audit.' },
+      ],
+    };
+    const program = `root = Reply([r])\nr = Ready(${JSON.stringify(ready)})`;
+    const { actions, container, button } = await draw({ program });
+    const answers = container.querySelectorAll('.aipwc-segm button');
+    await click(answers[0]);
+    await click(answers[5]);
+    expect(container.textContent).toContain('2 of 2 answered');
+    await click(button('See my score'));
+    expect(actions[0]).toMatchObject({ type: 'answer', id: 'r1' });
+    expect(actions[0]?.type === 'answer' && actions[0].message).toContain('50 of 100, Early');
+  });
+});
+
+describe('the handoff form', () => {
+  const program = 'root = Reply([h])\nh = Handoff([{label: "Project", value: "A move"}], "h1")';
+
+  it('checks its fields with OpenUI validators before sending', async () => {
+    const { actions, container, button } = await draw({ program });
+    await click(button('Send message'));
+    expect(actions).toEqual([]);
+    expect(container.querySelectorAll('.aipwc-field__error')).toHaveLength(2);
+    expect(container.textContent).toContain('This field is required');
+  });
+
+  it("submits the form's state as the artee.handoff action", async () => {
+    const { actions, container, button } = await draw({ program });
+    await type(container.querySelector('input[name="name"]'), 'Sam Lee');
+    await type(container.querySelector('input[name="email"]'), 'not an email');
+    await click(button('Send message'));
+    expect(container.textContent).toContain('Please enter a valid email');
+    await type(container.querySelector('input[name="email"]'), 'sam@example.com');
+    await type(container.querySelector('textarea[name="notes"]'), 'Soon, please.');
+    await click(container.querySelector('button[aria-label="Edit Project"]'));
+    await type(container.querySelector('.aipwc-brief__row input'), 'A move to WordPress');
+    await click(button('Send message'));
+    expect(actions).toEqual([
+      {
+        type: 'handoff',
+        id: 'h1',
+        details: {
+          name: 'Sam Lee',
+          email: 'sam@example.com',
+          notes: 'Soon, please.',
+          website: '',
+          rows: [{ label: 'Project', value: 'A move to WordPress' }],
+        },
+      },
+    ]);
+  });
+
+  it('shows the page sending state and error', async () => {
+    const { container, button } = await draw({
+      program,
+      handoffs: { h1: { sending: true, error: 'We could not send it.' } },
+    });
+    expect(button('Sending…')?.hasAttribute('disabled')).toBe(true);
+    expect(container.textContent).toContain('We could not send it.');
+  });
+});

@@ -41,6 +41,7 @@ export interface ArteeCardsContextValue {
   follow?: FollowState | undefined;
   next?: NextState | undefined;
   still?: boolean | undefined;
+  readOnly?: boolean | undefined;
   mascot?: string | undefined;
   renderMascot?: ((pose: MemePose) => ReactNode) | undefined;
   team?: TeamInfo | undefined;
@@ -56,9 +57,11 @@ const CardKey = createContext('card');
  * What only the page knows, for the cards under it: each question card's
  * state, each handoff form's sending, error and sent state, whether the
  * follow-up questions and what comes next show, whether the cards were
- * already on screen (so they don't rise in again), the mascot's image or
- * the page's own drawing of it in a pose, the team's details, pages'
- * featured images, and the booking calendar shown once a handoff is sent.
+ * already on screen (so they don't rise in again), whether the chat is
+ * read-only (a shared chat, where nothing a card does can send), the
+ * mascot's image or the page's own drawing of it in a pose, the team's
+ * details, pages' featured images, and the booking calendar shown once a
+ * handoff is sent.
  *
  * @param props The page's state and the cards' tree.
  */
@@ -69,6 +72,7 @@ export function ArteeCardsProvider({
   follow,
   next,
   still,
+  readOnly,
   mascot,
   renderMascot,
   team,
@@ -82,13 +86,26 @@ export function ArteeCardsProvider({
       follow,
       next,
       still,
+      readOnly,
       mascot,
       renderMascot,
       team,
       image,
       renderBooking,
     }),
-    [questions, handoffs, follow, next, still, mascot, renderMascot, team, image, renderBooking],
+    [
+      questions,
+      handoffs,
+      follow,
+      next,
+      still,
+      readOnly,
+      mascot,
+      renderMascot,
+      team,
+      image,
+      renderBooking,
+    ],
   );
   return <ArteeCardsContext.Provider value={value}>{children}</ArteeCardsContext.Provider>;
 }
@@ -130,8 +147,8 @@ export function useStage(): string {
 /**
  * A question card's state: the visitor's answer when there is one, whether
  * it still waits for one (yes unless the page says not, or hides what comes
- * next), whether answering is off (as it is while the reply streams), and
- * the id its answered state takes.
+ * next), whether answering is off (as it is while the reply streams and
+ * in a read-only chat), and the id its answered state takes.
  *
  * @param id The question card's id.
  */
@@ -141,15 +158,22 @@ export function useQuestion(id: string): {
   open: boolean;
   disabled: boolean;
 } {
-  const { questions, next } = useArteeCards();
+  const { questions, next, readOnly } = useArteeCards();
   const state = questions?.[id];
   const streaming = useIsStreaming();
   return {
     ...(state?.answer !== undefined ? { answer: state.answer } : {}),
     ...(state?.anchor !== undefined ? { anchor: state.anchor } : {}),
     open: (state?.open ?? true) && next?.show !== false,
-    disabled: (state?.disabled ?? false) || streaming,
+    disabled: (state?.disabled ?? false) || streaming || readOnly === true,
   };
+}
+
+/**
+ * Whether the chat is read-only, so a card's buttons that send are off.
+ */
+export function useReadOnly(): boolean {
+  return useArteeCards().readOnly === true;
 }
 
 /**

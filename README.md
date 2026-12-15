@@ -139,6 +139,11 @@ function Reply({ program, streaming, ids, questions, handoffs, onSend, onSkip, o
   follow-ups, the handoff), as a page does while a reply is still written.
 - `still`: true when the reply's cards were already on screen while it was
   written, so its show cards don't rise in again.
+- `readOnly`: true where the chat cannot send (a shared chat). Every button
+  that sends or opens a flow is off: service tiles, product picks, question
+  and follow-up options, readiness answers, the handoff invitation and form;
+  a product's "Book a demo" is left out. Links still open, and only `open`
+  actions reach `onAction`.
 
 Each data card shows its own query's state from OpenUI's data sources: a
 skeleton until its query has run, and a notice with OpenUI's retry when it

@@ -24,7 +24,8 @@ export interface ArteeCardsProps extends ArteeCardsContextValue {
  * provider; each shows its own query's loading and failure from OpenUI's data
  * sources, with OpenUI's retry. Everything renders inside the `.artee-cards`
  * scope that carries the tokens. What a card does comes back as an ArTee
- * action, and what only the page knows reaches the cards through context.
+ * action (only links in a read-only chat), and what only the page knows
+ * reaches the cards through context.
  *
  * @param props The program or cards, the renderer's options and the page's state.
  */
@@ -64,7 +65,7 @@ export function ArteeCards({
           }
           onAction={(event) => {
             const action = readAction(event);
-            if (action !== null) {
+            if (action !== null && (page.readOnly !== true || action.type === 'open')) {
               onAction(action);
             }
           }}

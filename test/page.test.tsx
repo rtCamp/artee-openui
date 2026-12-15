@@ -2,9 +2,11 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import type { ArteeAction } from '@/actions';
 import { ArteeCards, type ArteeCardsProps } from '@/ArteeCards';
-import { mount } from './mount';
+import { click, mount } from './mount';
 
 type Mounted = Awaited<ReturnType<typeof mount>>;
+
+const PAGE_URL = 'https://example.com/pulse/';
 
 let mounted: Mounted | undefined;
 
@@ -60,5 +62,57 @@ describe('the meme card', () => {
     const none = await draw({ program: working });
     expect(none.container.querySelector('.aipwc-mascot')).toBeNull();
     expect(none.container.querySelector('.aipwc-meme__prop')).not.toBeNull();
+  });
+});
+
+describe('a read-only chat', () => {
+  const product = { name: 'Pulse', promise: 'Reads the room.', features: [], url: PAGE_URL };
+  const program = [
+    'root = Reply([s, p, ps, f, a, h])',
+    's = Services({items: [{name: "Migrations", line: "Move sites."}]})',
+    `p = Product(${JSON.stringify(product)})`,
+    `ps = Products({items: [${JSON.stringify(product)}]})`,
+    'f = Follow(["How long does it take?"])',
+    'a = Ask("Which one?", "one", null, ["A", "B"], "q1")',
+    'h = Handoff(null, "h1")',
+  ].join('\n');
+
+  it('turns off every button that sends, as the shared view does', async () => {
+    const { container } = await draw({ program, readOnly: true });
+    const off = (selector: string) =>
+      [...container.querySelectorAll(selector)].map((node) => node.hasAttribute('disabled'));
+    expect(off('.aipwc-service')).toEqual([true]);
+    expect(off('.aipwc-products__pick')).toEqual([true]);
+    expect(off('.aipwc-next__option')).toEqual([true, true, true]);
+    expect(off('.aipwc-next__skip')).toEqual([true]);
+    expect(off('.aipwc-handoff button[type="submit"]')).toEqual([true]);
+    expect(container.textContent).not.toContain('Book a demo');
+    expect(container.querySelector('.aipwc-products__link')?.getAttribute('href')).toBe(PAGE_URL);
+  });
+
+  it('sends nothing but the links it opens', async () => {
+    const { actions, container } = await draw({ program, readOnly: true });
+    await click(container.querySelector('.aipwc-service'));
+    await click(container.querySelector('.aipwc-products__pick'));
+    await click(container.querySelector('.aipwc-products__link'));
+    expect(actions).toEqual([{ type: 'open', url: PAGE_URL }]);
+  });
+
+  it('keeps every button live in a chat that sends', async () => {
+    const { actions, container } = await draw({ program });
+    expect(container.textContent).toContain('Book a demo');
+    await click(container.querySelector('.aipwc-service'));
+    expect(actions).toEqual([{ type: 'send', message: 'Migrations' }]);
+  });
+});
+
+describe('the invitation in a read-only chat', () => {
+  it('does not open the handoff form', async () => {
+    const program = 'root = Reply([h])\nh = Handoff(null, "h1", true)';
+    const { container } = await draw({ program, readOnly: true });
+    const invite = container.querySelector('.aipwc-handoff--invite button');
+    expect(invite?.hasAttribute('disabled')).toBe(true);
+    await click(invite);
+    expect(container.querySelector('form')).toBeNull();
   });
 });

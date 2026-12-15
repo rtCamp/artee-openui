@@ -11,7 +11,7 @@ import {
 
 import { Bare } from '@/cards/Frame';
 import { DataCard, list } from '@/cards/shared';
-import { useCardActions } from '@/context';
+import { useCardActions, useReadOnly } from '@/context';
 import type { PropsOf } from '@/core/specs';
 
 const ICONS: [RegExp, LucideIcon][] = [
@@ -34,14 +34,15 @@ export function serviceIcon(name: string): LucideIcon {
 
 /**
  * Our service lines as tiles, the ones that fit the visitor marked; a tile
- * sends its name through OpenUI's continue-conversation action. A skeleton
- * while its Query loads.
+ * sends its name through OpenUI's continue-conversation action, and is off
+ * in a read-only chat. A skeleton while its Query loads.
  *
  * @param props      The card.
  * @param props.card The service lines, from their Query.
  */
 export function Services({ card }: { card: PropsOf<'Services'> }) {
   const { send } = useCardActions();
+  const readOnly = useReadOnly();
   const items = list(card.data?.items);
   const focus = list(card.data?.focus);
   return (
@@ -57,6 +58,7 @@ export function Services({ card }: { card: PropsOf<'Services'> }) {
                   key={index}
                   type="button"
                   className={`aipwc-service${fits ? ' is-focus' : ''}`}
+                  disabled={readOnly}
                   onClick={() => send(item.name)}
                 >
                   <Icon className="aipwc-service__icon" aria-hidden="true" />

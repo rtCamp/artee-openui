@@ -54,21 +54,21 @@ export function Ask({ card, id }: { card: PropsOf<'Ask'>; id: string }) {
  * tap or its number key through OpenUI's continue-conversation action. The
  * page can hide them (on an older reply, or while a question is open) and
  * turn them off (another tab sends); they are also off while the reply
- * streams.
+ * streams and in a read-only chat.
  *
  * @param props      The card.
  * @param props.card The follow-up questions.
  */
 export function Follow({ card }: { card: PropsOf<'Follow'> }) {
   const { send } = useCardActions();
-  const { follow, next } = useArteeCards();
+  const { follow, next, readOnly } = useArteeCards();
   const id = useId();
   const streaming = useIsStreaming();
   const items = list(card.items);
   if (items.length === 0 || follow?.show === false || next?.show === false) {
     return null;
   }
-  const disabled = streaming || follow?.disabled === true;
+  const disabled = streaming || follow?.disabled === true || readOnly === true;
   return (
     <ChoiceCard
       id={id}

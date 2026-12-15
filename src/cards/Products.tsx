@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Framed } from '@/cards/Frame';
 import { DataCard, Link, list } from '@/cards/shared';
 import { siteHost } from '@/cards/text';
-import { useArteeCards, useCardActions } from '@/context';
+import { useArteeCards, useCardActions, useReadOnly } from '@/context';
 import type { PropsOf } from '@/core/specs';
 
 /**
@@ -34,15 +34,16 @@ export function ProductMark({ name, logo }: { name: string; logo?: string | unde
 }
 
 /**
- * One of our products: what it does, how we sell it, a demo request and its
- * page, with the page's featured image when the page gives one; a skeleton
- * while its Query loads.
+ * One of our products: what it does, how we sell it, a demo request (left
+ * out in a read-only chat) and its page, with the page's featured image when
+ * the page gives one; a skeleton while its Query loads.
  *
  * @param props      The card.
  * @param props.card The product, from its Query.
  */
 export function Product({ card }: { card: PropsOf<'Product'> }) {
   const { book } = useCardActions();
+  const readOnly = useReadOnly();
   const product = card.data;
   const image = useArteeCards().image?.(product?.url ?? '');
   const features = list(product?.features);
@@ -70,13 +71,15 @@ export function Product({ card }: { card: PropsOf<'Product'> }) {
                 )}
                 {product.packaging && <p className="aipwc-product__pack">{product.packaging}</p>}
                 <div className="aipwc-product__actions">
-                  <button
-                    type="button"
-                    className="aipwc-button aipwc-button--primary aipwc-button--sm"
-                    onClick={() => book(`I’d like a demo of ${product.name}.`)}
-                  >
-                    Book a demo
-                  </button>
+                  {!readOnly && (
+                    <button
+                      type="button"
+                      className="aipwc-button aipwc-button--primary aipwc-button--sm"
+                      onClick={() => book(`I’d like a demo of ${product.name}.`)}
+                    >
+                      Book a demo
+                    </button>
+                  )}
                   {product.url && (
                     <Link className="aipwc-button aipwc-button--sm" href={product.url}>
                       {`See ${product.name}`}
@@ -99,14 +102,15 @@ export function Product({ card }: { card: PropsOf<'Product'> }) {
 
 /**
  * Every one of our products, each with its logo and what it does; picking one
- * asks about it, and its link opens its page. A skeleton while its Query
- * loads.
+ * asks about it (off in a read-only chat), and its link opens its page. A
+ * skeleton while its Query loads.
  *
  * @param props      The card.
  * @param props.card The products, from their Query.
  */
 export function Products({ card }: { card: PropsOf<'Products'> }) {
   const { send } = useCardActions();
+  const readOnly = useReadOnly();
   const items = list(card.data?.items);
   return (
     <DataCard kind="products" empty={items.length === 0}>
@@ -118,6 +122,7 @@ export function Products({ card }: { card: PropsOf<'Products'> }) {
                 <button
                   type="button"
                   className="aipwc-products__pick"
+                  disabled={readOnly}
                   onClick={() => send(`Tell me about ${item.name}.`)}
                 >
                   <ProductMark name={item.name ?? ''} logo={item.logo} />

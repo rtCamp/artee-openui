@@ -1,9 +1,10 @@
-import { Renderer, useDataSources, useRendererQuery } from '@openuidev/react-lang';
+import { Renderer, useDataSources } from '@openuidev/react-lang';
 import type { MouseEvent, ReactNode } from 'react';
 
 import { safeUrl } from '@/actions';
 import { CardSkeleton } from '@/cards/Standalone';
 import { useCardActions, useCardKey } from '@/context';
+import { useQueriesState } from '@/reveal';
 
 /**
  * Pure: a list that may still be streaming in, or missing, as an array.
@@ -65,27 +66,14 @@ export function Link({
 /**
  * The state of the card being drawn's own queries, from OpenUI's data
  * sources: waiting while any of them has not run yet or is loading (the
- * reply still streaming included), failed when any of them failed. A card
- * written with its data in the program has no queries and never waits.
+ * reply still streaming included) and has not been given up on, failed when
+ * any of them failed. A card written with its data in the program has no
+ * queries and never waits.
  */
 export function useCardData(): { waiting: boolean; failed: boolean } {
   const key = useCardKey();
-  const sources = useDataSources();
-  const { errors } = useRendererQuery();
-  const queries = sources?.components[key]?.queries ?? [];
-  if (queries.length === 0) {
-    return { waiting: false, failed: false };
-  }
-  const failed = errors.some(
-    (error) => error.statementId !== undefined && queries.includes(error.statementId),
-  );
-  const waiting =
-    !failed &&
-    queries.some((name) => {
-      const query = sources?.queries[name];
-      return query === undefined || query.toolName === undefined || query.loading;
-    });
-  return { waiting, failed };
+  const queries = useDataSources()?.components[key]?.queries ?? [];
+  return useQueriesState(queries);
 }
 
 /**

@@ -152,8 +152,20 @@ function Reply({ program, streaming, ids, questions, handoffs, onSend, onSkip, o
 
 Each data card shows its own query's state from OpenUI's data sources: a
 skeleton until its query has run, and a notice with OpenUI's retry when it
-failed. The cards' rules are scoped to `.artee-cards`, so a page's own
-elements with the same class names are never touched.
+failed. The rest of the reply is never dimmed while a query loads.
+
+Cards show in reading order. In a reply or layout, the cards after one still
+waiting for its data wait with it, so only the first shows a skeleton; once
+its data is in, its query failed, or `queryTimeout` passed, it shows and the
+cards after it follow, each rising in as it mounts. A card once shown stays,
+so one that loads again (a filter, a retry) never hides the cards after it.
+
+- `queryTimeout`: how long a query may hold the cards after it, in
+  milliseconds (default `8000`). A query given up on leaves its card with
+  its default data, which for most cards draws nothing.
+
+The cards' rules are scoped to `.artee-cards`, so a page's own elements with
+the same class names are never touched.
 
 An `Ask` answers to its `id`, else the statement that holds it, else its
 `about`, else its question.

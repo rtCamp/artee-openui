@@ -3,19 +3,31 @@ import { Fragment, useId, useRef, type KeyboardEvent, type ReactNode } from 'rea
 
 import { list } from '@/cards/shared';
 import { useCardKey } from '@/context';
+import { useShown } from '@/reveal';
 
 type Render = (value: unknown) => ReactNode;
 
 /**
- * Pure: a layout's children, in order, each drawn by the renderer.
+ * A layout's children in reading order, each drawn by the renderer: those
+ * after one still waiting for its data wait with it, so cards show in order.
+ *
+ * @param props            The children and how to draw them.
+ * @param props.nodes      The children, which may still be streaming in.
+ * @param props.renderNode Draws one child.
+ */
+function Drawn({ nodes, renderNode }: { nodes: unknown; renderNode: Render }) {
+  const shown = useShown(list(Array.isArray(nodes) ? (nodes as unknown[]) : null));
+  return shown.map((child, index) => <Fragment key={index}>{renderNode(child)}</Fragment>);
+}
+
+/**
+ * The children of a layout, drawn in reading order.
  *
  * @param children   The children, which may still be streaming in.
  * @param renderNode Draws one child.
  */
 function drawn(children: unknown, renderNode: Render): ReactNode {
-  return list(Array.isArray(children) ? (children as unknown[]) : null).map((child, index) => (
-    <Fragment key={index}>{renderNode(child)}</Fragment>
-  ));
+  return <Drawn nodes={children} renderNode={renderNode} />;
 }
 
 /**

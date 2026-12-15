@@ -2,9 +2,10 @@ import { ArrowRight } from 'lucide-react';
 import { Fragment } from 'react';
 
 import { Framed } from '@/cards/Frame';
-import type { CardProps } from '@/schemas';
+import { list } from '@/cards/shared';
+import type { PropsOf } from '@/core/specs';
 
-const LEVELS = { high: 'High', medium: 'Medium', low: 'Low' } as const;
+const LEVELS: Record<string, string> = { high: 'High', medium: 'Medium', low: 'Low' };
 
 /**
  * Risks of the visitor's plan, each with its level in words and colour, and
@@ -13,15 +14,15 @@ const LEVELS = { high: 'High', medium: 'Medium', low: 'Low' } as const;
  * @param props      The card.
  * @param props.card The risks.
  */
-export function Risks({ card }: { card: CardProps<'risks'> }) {
+export function Risks({ card }: { card: PropsOf<'Risks'> }) {
   return (
     <Framed kind="risks" title={card.title}>
       <ul className="aipwc-risks">
-        {card.items.map((item) => (
-          <li key={item.risk} className="aipwc-risk">
+        {list(card.items).map((item, index) => (
+          <li key={index} className="aipwc-risk">
             <span className={`aipwc-risk__level aipwc-risk__level--${item.level}`}>
               <i aria-hidden="true" />
-              {LEVELS[item.level]}
+              {LEVELS[item.level] ?? ''}
             </span>
             <b>{item.risk}</b>
             <p>{item.fix}</p>
@@ -39,12 +40,12 @@ export function Risks({ card }: { card: CardProps<'risks'> }) {
  * @param props      The card.
  * @param props.card The flow.
  */
-export function Flow({ card }: { card: CardProps<'flow'> }) {
+export function Flow({ card }: { card: PropsOf<'Flow'> }) {
   return (
     <Framed kind="flow" title={card.title}>
       <ol className="aipwc-flow">
-        {card.nodes.map((node, index) => (
-          <Fragment key={node.name}>
+        {list(card.nodes).map((node, index) => (
+          <Fragment key={index}>
             {index > 0 && (
               <li className="aipwc-flow__arrow" aria-hidden="true">
                 <ArrowRight className="aipwc-icon aipwc-icon--sm" />

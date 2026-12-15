@@ -10,8 +10,9 @@ import {
 } from 'lucide-react';
 
 import { Bare } from '@/cards/Frame';
+import { DataCard, list } from '@/cards/shared';
 import { useCardActions } from '@/context';
-import type { CardProps } from '@/schemas';
+import type { PropsOf } from '@/core/specs';
 
 const ICONS: [RegExp, LucideIcon][] = [
   [/migrat|move/i, ArrowRightLeft],
@@ -33,35 +34,41 @@ export function serviceIcon(name: string): LucideIcon {
 
 /**
  * Our service lines as tiles, the ones that fit the visitor marked; a tile
- * sends its name as the visitor's message.
+ * sends its name through OpenUI's continue-conversation action. A skeleton
+ * while its Query loads.
  *
  * @param props      The card.
- * @param props.card The service lines.
+ * @param props.card The service lines, from their Query.
  */
-export function Services({ card }: { card: CardProps<'services'> }) {
+export function Services({ card }: { card: PropsOf<'Services'> }) {
   const { send } = useCardActions();
-  const focus = card.focus ?? [];
+  const items = list(card.data?.items);
+  const focus = list(card.data?.focus);
   return (
-    <Bare>
-      <div className="aipwc-services" role="group" aria-label="Service lines">
-        {card.items.map((item) => {
-          const Icon = serviceIcon(item.name);
-          const fits = focus.includes(item.name);
-          return (
-            <button
-              key={item.name}
-              type="button"
-              className={`aipwc-service${fits ? ' is-focus' : ''}`}
-              onClick={() => send(item.name)}
-            >
-              <Icon className="aipwc-service__icon" aria-hidden="true" />
-              <span className="aipwc-service__name">{item.name}</span>
-              <span className="aipwc-service__line">{item.line}</span>
-              {fits && <span className="aipwc-service__fit">Fits what you told us</span>}
-            </button>
-          );
-        })}
-      </div>
-    </Bare>
+    <DataCard kind="services" empty={items.length === 0}>
+      {() => (
+        <Bare>
+          <div className="aipwc-services" role="group" aria-label="Service lines">
+            {items.map((item, index) => {
+              const Icon = serviceIcon(item.name ?? '');
+              const fits = focus.includes(item.name);
+              return (
+                <button
+                  key={index}
+                  type="button"
+                  className={`aipwc-service${fits ? ' is-focus' : ''}`}
+                  onClick={() => send(item.name)}
+                >
+                  <Icon className="aipwc-service__icon" aria-hidden="true" />
+                  <span className="aipwc-service__name">{item.name}</span>
+                  <span className="aipwc-service__line">{item.line}</span>
+                  {fits && <span className="aipwc-service__fit">Fits what you told us</span>}
+                </button>
+              );
+            })}
+          </div>
+        </Bare>
+      )}
+    </DataCard>
   );
 }

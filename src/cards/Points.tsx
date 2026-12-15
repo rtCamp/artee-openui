@@ -1,5 +1,6 @@
 import { Framed } from '@/cards/Frame';
-import type { CardProps } from '@/schemas';
+import { list } from '@/cards/shared';
+import type { PropsOf } from '@/core/specs';
 
 /**
  * Two to four parallel facts, each a short lead and one sentence.
@@ -7,12 +8,12 @@ import type { CardProps } from '@/schemas';
  * @param props      The card.
  * @param props.card The key points.
  */
-export function KeyPoints({ card }: { card: CardProps<'keypoints'> }) {
+export function KeyPoints({ card }: { card: PropsOf<'KeyPoints'> }) {
   return (
     <Framed kind="keypoints" title={card.title}>
       <dl className="aipwc-points">
-        {card.points.map((point) => (
-          <div key={point.lead} className="aipwc-points__item">
+        {list(card.points).map((point, index) => (
+          <div key={index} className="aipwc-points__item">
             <dt>{point.lead}</dt>
             <dd>{point.detail}</dd>
           </div>
@@ -29,12 +30,12 @@ export function KeyPoints({ card }: { card: CardProps<'keypoints'> }) {
  * @param props      The card.
  * @param props.card The phases.
  */
-export function Timeline({ card }: { card: CardProps<'timeline'> }) {
+export function Timeline({ card }: { card: PropsOf<'Timeline'> }) {
   return (
     <Framed kind="timeline" title={card.title}>
       <ol className="aipwc-phases">
-        {card.phases.map((phase, index) => (
-          <li key={phase.name} className="aipwc-phases__item">
+        {list(card.phases).map((phase, index) => (
+          <li key={index} className="aipwc-phases__item">
             <span className="aipwc-phases__dot" aria-hidden="true">
               {index + 1}
             </span>
@@ -54,17 +55,63 @@ export function Timeline({ card }: { card: CardProps<'timeline'> }) {
  * @param props      The card.
  * @param props.card The stat row.
  */
-export function Stats({ card }: { card: CardProps<'stats'> }) {
+export function Stats({ card }: { card: PropsOf<'Stats'> }) {
   return (
     <Framed kind="stats" title={card.title}>
       <dl className="aipwc-stats">
-        {card.items.map((item) => (
-          <div key={`${item.value} ${item.label}`} className="aipwc-stats__item">
+        {list(card.items).map((item, index) => (
+          <div key={index} className="aipwc-stats__item">
             <dt>{item.label}</dt>
             <dd>{item.value}</dd>
           </div>
         ))}
       </dl>
+    </Framed>
+  );
+}
+
+/**
+ * Options side by side against the same criteria, the recommended column
+ * marked in words as well as colour. Scrolls sideways on narrow screens.
+ *
+ * @param props      The card.
+ * @param props.card The comparison.
+ */
+export function Compare({ card }: { card: PropsOf<'Compare'> }) {
+  const marked = (index: number) => (index === card.highlight ? 'is-recommended' : undefined);
+  const columns = list(card.columns);
+  return (
+    <Framed kind="compare" title={card.title}>
+      <div className="aipwc-compare">
+        <table>
+          {card.title && <caption className="aipwc-visually-hidden">{card.title}</caption>}
+          <thead>
+            <tr>
+              <td />
+              {columns.map((column, index) => (
+                <th key={index} scope="col" className={marked(index)}>
+                  {column}
+                  {index === card.highlight && (
+                    <span className="aipwc-compare__note">(recommended)</span>
+                  )}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {list(card.rows).map((row, rowIndex) => (
+              <tr key={rowIndex}>
+                <th scope="row">{row.label}</th>
+                {columns.map((column, index) => (
+                  <td key={`${index} ${column}`} className={marked(index)}>
+                    {list(row.values)[index] ?? ''}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </Framed>
   );
 }

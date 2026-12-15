@@ -1,0 +1,158 @@
+import {
+  FormNameContext,
+  FormValidationContext,
+  useCreateFormValidation,
+  useIsStreaming,
+} from '@openuidev/react-lang';
+import { Check, Sparkles } from 'lucide-react';
+
+import { BriefRows } from '@/cards/handoff/BriefRows';
+import { TextField, TrapField } from '@/cards/handoff/fields';
+import { list } from '@/cards/shared';
+import { useArteeCards, useCardActions, type HandoffState, type TeamInfo } from '@/context';
+import type { PropsOf } from '@/core/specs';
+
+const NAME_RULES = { required: true, maxLength: 120 };
+const EMAIL_RULES = { required: true, email: true, maxLength: 254 };
+const NOTES_RULES = { maxLength: 2000 };
+
+/**
+ * Who reads the visitor's message, with their photo and how soon they reply.
+ *
+ * @param props       The team and the line to show.
+ * @param props.team  The team's details from the page.
+ * @param props.title The line naming who reads it.
+ */
+function TeamHead({ team, title }: { team: TeamInfo | undefined; title: string }) {
+  return (
+    <div className="aipwc-handoff__head">
+      {team?.photo && <img className="aipwc-handoff__photo" src={team.photo} alt="" />}
+      <p className="aipwc-handoff__lead">
+        <b className="aipwc-handoff__title">{title}</b>
+        {team?.responseTime}
+      </p>
+    </div>
+  );
+}
+
+/**
+ * The handoff as an OpenUI form: the brief filled in from the chat and
+ * editable, the visitor's name, work email and notes, checked with OpenUI's
+ * validators. Sending runs the `artee.handoff` action with the form's state;
+ * the page posts it and reports back through `handoffs`.
+ *
+ * @param props       The card, its id and the page's state for it.
+ * @param props.card  The handoff card.
+ * @param props.id    The handoff's id.
+ * @param props.state The page's sending and error state for it.
+ * @param props.team  The team's details.
+ */
+function HandoffForm({
+  card,
+  id,
+  state,
+  team,
+}: {
+  card: PropsOf<'Handoff'>;
+  id: string;
+  state: HandoffState | undefined;
+  team: TeamInfo | undefined;
+}) {
+  const { handoff } = useCardActions();
+  const validation = useCreateFormValidation();
+  const streaming = useIsStreaming();
+  const formName = `handoff.${id}`;
+  const rows = list(card.rows);
+  const sending = state?.sending === true;
+  const who = team?.name || 'Our team';
+
+  return (
+    <FormNameContext.Provider value={formName}>
+      <FormValidationContext.Provider value={validation}>
+        <form
+          className="aipwc-card aipwc-handoff aipwc-stage aipwc-stage--3"
+          aria-label="Talk to the team"
+          noValidate
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (!streaming && !sending && validation.validateForm()) {
+              handoff(id, formName);
+            }
+          }}
+        >
+          <TeamHead team={team} title={`${who} reads every message.`} />
+          <div className="aipwc-handoff__body">
+            {rows.length > 0 && (
+              <div className="aipwc-handoff__summary">
+                <p className="aipwc-handoff__prefill">
+                  <Sparkles className="aipwc-icon" aria-hidden="true" />
+                  Filled in from our chat
+                </p>
+                <BriefRows rows={rows} />
+              </div>
+            )}
+            <TextField name="name" label="Full name" rules={NAME_RULES} autoComplete="name" />
+            <TextField
+              name="email"
+              label="Work email"
+              type="email"
+              rules={EMAIL_RULES}
+              autoComplete="email"
+            />
+            <TextField name="notes" label="Anything else?" rules={NOTES_RULES} multiline full />
+            <TrapField name="website" />
+            {state?.error && (
+              <p className="aipwc-error aipwc-handoff__full" role="alert">
+                {state.error}
+              </p>
+            )}
+          </div>
+          <div className="aipwc-handoff__foot">
+            <span>We use your details only to reply to this message.</span>
+            <button
+              type="submit"
+              className="aipwc-button aipwc-button--primary aipwc-button--sm"
+              disabled={streaming || sending}
+            >
+              {sending ? 'Sending…' : 'Send message'}
+            </button>
+          </div>
+        </form>
+      </FormValidationContext.Provider>
+    </FormNameContext.Provider>
+  );
+}
+
+/**
+ * The way to the team: the handoff form, then, once the page says it was
+ * sent, the confirmation with what the page shows under it (a booking
+ * calendar, say).
+ *
+ * @param props      The card and its id.
+ * @param props.card The handoff card.
+ * @param props.id   The handoff's id.
+ */
+export function Handoff({ card, id }: { card: PropsOf<'Handoff'>; id: string }) {
+  const { team, handoffs, renderBooking } = useArteeCards();
+  const state = handoffs?.[id];
+  if (state?.sent !== true) {
+    return <HandoffForm card={card} id={id} state={state} team={team} />;
+  }
+  return (
+    <div
+      className="aipwc-card aipwc-handoff aipwc-handoff--sent aipwc-stage aipwc-stage--3"
+      role="status"
+    >
+      <div className="aipwc-handoff__sent">
+        <span className="aipwc-handoff__ok" aria-hidden="true">
+          <Check className="aipwc-icon aipwc-icon--lg" />
+        </span>
+        <div>
+          <h2 className="aipwc-handoff__title">Message sent</h2>
+          <p className="aipwc-handoff__lead">{team?.responseTime}</p>
+        </div>
+      </div>
+      {renderBooking?.(id)}
+    </div>
+  );
+}

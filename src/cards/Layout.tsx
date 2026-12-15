@@ -1,7 +1,8 @@
 import { useStateField } from '@openuidev/react-lang';
-import { Fragment, useId, type ReactNode } from 'react';
+import { Fragment, useId, useRef, type KeyboardEvent, type ReactNode } from 'react';
 
 import { list } from '@/cards/shared';
+import { useCardKey } from '@/context';
 
 type Render = (value: unknown) => ReactNode;
 
@@ -92,14 +93,18 @@ export function Section({
  * Groups of cards behind tabs. The open tab lives in OpenUI's state, so it
  * survives a re-render and a stored reply's state.
  *
- * @param props            The tabs, where their state lives and how to draw them.
+ * Follows the ARIA tabs pattern: arrow keys, Home and End move between tabs
+ * and open them, and only the open tab is in the tab order.
+ *
+ * @param props            The tabs and how to draw them.
  * @param props.tabs       The tabs, each a label and its children.
- * @param props.at         The statement that holds the tabs, naming their state.
  * @param props.renderNode Draws one child.
  */
-export function Tabs({ tabs, at, renderNode }: { tabs: unknown; at: string; renderNode: Render }) {
+export function Tabs({ tabs, renderNode }: { tabs: unknown; renderNode: Render }) {
   const id = useId();
-  const field = useStateField(`${at}.tab`, 0);
+  const key = useCardKey();
+  const field = useStateField(`${key}.tab`, 0);
+  const buttons = useRef<(HTMLButtonElement | null)[]>([]);
   const all = list(Array.isArray(tabs) ? (tabs as unknown[]) : null).flatMap((tab) =>
     typeof tab === 'object' && tab !== null && 'label' in tab
       ? [{ label: String(tab.label), children: 'children' in tab ? tab.children : null }]
@@ -107,17 +112,39 @@ export function Tabs({ tabs, at, renderNode }: { tabs: unknown; at: string; rend
   );
   const open = typeof field.value === 'number' && field.value < all.length ? field.value : 0;
   const shown = all[open];
+  const go = (index: number) => {
+    field.setValue(index);
+    buttons.current[index]?.focus();
+  };
+  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    const last = all.length - 1;
+    const to: Record<string, number> = {
+      ArrowRight: open === last ? 0 : open + 1,
+      ArrowLeft: open === 0 ? last : open - 1,
+      Home: 0,
+      End: last,
+    };
+    const index = to[event.key];
+    if (index !== undefined && all.length > 0) {
+      event.preventDefault();
+      go(index);
+    }
+  };
   return (
     <div className="artee-tabs">
-      <div className="artee-tabs__list" role="tablist">
+      <div className="artee-tabs__list" role="tablist" onKeyDown={onKeyDown}>
         {all.map((tab, index) => (
           <button
             key={index}
+            ref={(element) => {
+              buttons.current[index] = element;
+            }}
             type="button"
             role="tab"
             id={`${id}-tab-${index}`}
             aria-selected={index === open}
             aria-controls={`${id}-panel`}
+            tabIndex={index === open ? 0 : -1}
             className="artee-tabs__tab"
             onClick={() => field.setValue(index)}
           >
@@ -130,6 +157,7 @@ export function Tabs({ tabs, at, renderNode }: { tabs: unknown; at: string; rend
         role="tabpanel"
         id={`${id}-panel`}
         aria-labelledby={`${id}-tab-${open}`}
+        tabIndex={0}
       >
         {shown !== undefined && drawn(shown.children, renderNode)}
       </div>

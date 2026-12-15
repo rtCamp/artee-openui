@@ -54,6 +54,25 @@ describe('a card the visitor uses', () => {
     expect(actions).toEqual([{ type: 'open', url: 'https://docs.example/' }]);
   });
 
+  it('switches between tabs of cards, the open tab kept in OpenUI state', async () => {
+    const program = [
+      'root = Reply([t])',
+      't = Tabs([{label: "Plan", children: [p]}, {label: "Risks", children: [r, s]}, {label: "Steps", children: [f]}])',
+      'p = KeyPoints(null, [{lead: "Plan", detail: "First."}])',
+      'r = Risks(null, [{level: "high", risk: "Downtime", fix: "A staged cutover."}])',
+      's = Stats(null, [{value: "40", label: "sites"}])',
+      'f = Flow(null, [{name: "Audit"}, {name: "Move"}])',
+    ].join('\n');
+    const { container, button } = await draw({ program });
+    expect(container.querySelectorAll('[role="tab"]')).toHaveLength(3);
+    expect(container.querySelector('.aipwc-points')).not.toBeNull();
+    await click(button('Risks'));
+    expect(container.querySelector('.aipwc-points')).toBeNull();
+    expect(container.querySelector('.aipwc-risks')).not.toBeNull();
+    expect(container.querySelector('.aipwc-stats')).not.toBeNull();
+    expect(button('Risks')?.getAttribute('aria-selected')).toBe('true');
+  });
+
   it('keeps the clients filter in OpenUI state', async () => {
     const items = ['Media', 'Media', 'Retail', 'Retail', 'Media', 'Retail'].map(
       (industry, index) => ({ name: `Client ${index}`, industry }),
@@ -135,5 +154,17 @@ describe('the handoff form', () => {
     });
     expect(button('Sending…')?.hasAttribute('disabled')).toBe(true);
     expect(container.textContent).toContain('We could not send it.');
+  });
+
+  it('opens from its invitation when the reply only offers it', async () => {
+    const invited =
+      'root = Reply([h])\nh = Handoff([{label: "Project", value: "A move"}], "h1", true)';
+    const { container, button } = await draw({ program: invited, team: { name: 'Sam' } });
+    expect(container.textContent).toContain('Sam can take it from here.');
+    expect(container.querySelector('.aipwc-handoff--invite')).not.toBeNull();
+    expect(container.querySelector('form')).toBeNull();
+    await click(button('Talk to the team'));
+    expect(container.querySelector('form')).not.toBeNull();
+    expect(container.textContent).toContain('Sam reads every message.');
   });
 });

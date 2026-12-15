@@ -29,17 +29,18 @@ src/
     data.ts         #   Zod shapes of the tools' results and the data cards' props
     layout.ts       #   Reply and the layouts, and the children they hold
     specs.ts        #   COMPONENTS: every component's props and description, in order
+    groups.ts       #   COMPONENT_GROUPS, and the model-facing Ask and Handoff props
     tools.ts        #   TOOLS: each tool's args, result and empty value; ToolSpec descriptors
-    library.ts      #   arteeCoreLibrary (no renderers) and arteeCorePrompt
+    library.ts      #   arteeCoreLibrary (no renderers), arteeModelLibrary and arteeCorePrompt
     serialize.ts    #   render-shape cards -> OpenUI Lang (cardsToOpenUI)
     program.ts      #   finalProgram: a final program merged over the streamed one
   library.tsx       # arteeLibrary: the core list with a renderer for each component
   ArteeCards.tsx    # the renderer wrapper (Renderer.Root and its slots)
-  context.tsx       # page state the cards read (questions, handoffs, team, ...)
-  actions.ts        # card actions through OpenUI's action system, read back for the page
-  toolProvider.ts   # arteeToolProvider: the Query tools over HTTP
+  context.tsx       # page state the cards read (questions, handoffs, team, ...) and each card's key
+  actions.ts        # card actions as OpenUI action plans, read back for the page
+  toolProvider.ts   # arteeToolProvider: the Query tools over HTTP, answers cached by args
   cards/            # one file per card family; handoff/ is the OpenUI form
-  styles/           # SCSS partials, compiled to dist/artee-cards.css
+  styles/           # SCSS partials, compiled to dist/artee-cards.css; card rules load under .artee-cards
 scripts/            # build helpers, TypeScript
 test/               # Vitest, in happy-dom
 ```

@@ -88,6 +88,17 @@ export type ToolResults = {
 export const TOOL_NAMES = Object.keys(TOOLS) as ToolName[];
 
 /**
+ * Pure: a tool's result schema as it can come back: null for a tool whose
+ * empty value is null (nothing found), else its result.
+ *
+ * @param name The tool's name.
+ */
+export function toolOutput(name: ToolName): z.ZodType {
+  const { result, empty } = TOOLS[name];
+  return empty === null ? result.nullable() : result;
+}
+
+/**
  * Pure: the tool descriptors for OpenUI's prompt: each tool's name, what it
  * returns, its arguments and its result, as JSON Schema. A tool that finds
  * nothing returns its empty value, which is also the Query default to write.
@@ -97,7 +108,7 @@ export function toolSpecs(): ToolSpec[] {
     name,
     description: TOOLS[name].description,
     inputSchema: z.toJSONSchema(TOOLS[name].args),
-    outputSchema: z.toJSONSchema(TOOLS[name].result),
+    outputSchema: z.toJSONSchema(toolOutput(name)),
     annotations: { readOnlyHint: true },
   }));
 }

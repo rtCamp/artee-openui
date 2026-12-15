@@ -89,7 +89,8 @@ export const COMPONENTS = {
   },
   Handoff: {
     props: handoffProps,
-    description: 'A form to reach the team, filled in with the brief rows so far.',
+    description:
+      'A form to reach the team, filled in with the brief rows so far; with invite, a button that opens it.',
   },
   Cases: {
     props: casesProps,

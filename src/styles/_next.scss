@@ -150,13 +150,6 @@
     animation: artee-next-nudge var(--artee-motion-next-nudge) ease-in-out
       var(--artee-motion-next-nudge-delay) var(--artee-motion-next-nudge-count);
   }
-
-  .is-entering .aipwc-next__option {
-    animation: artee-pill-in var(--artee-motion-pill) var(--artee-motion-out-quint) both;
-    animation-delay: calc(
-      var(--artee-motion-stage-1) + var(--artee-next-i, 0) * var(--artee-motion-next-stagger)
-    );
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

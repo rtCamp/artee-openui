@@ -3,7 +3,7 @@
   --artee-stack-gap-m: var(--artee-space-4);
   --artee-stack-gap-l: var(--artee-space-6);
   --artee-row-gap: var(--artee-space-4);
-  --artee-row-min: 260px;
+  --artee-row-columns: repeat(2, minmax(0, 1fr));
   --artee-section-gap: var(--artee-space-3);
   --artee-text-section: var(--artee-text-ui);
   --artee-weight-section: var(--artee-weight-semibold);
@@ -11,4 +11,6 @@
   --artee-tabs-panel-gap: var(--artee-space-3);
   --artee-field-error-ink: var(--artee-accent-ink);
   --artee-text-field-error: var(--artee-text-note);
+  --artee-layer-raised: 1;
+  --artee-flow-arrow-turn: rotate(90deg);
 }

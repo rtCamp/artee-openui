@@ -25,10 +25,19 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--artee-row-gap);
-  align-items: start;
+  align-items: stretch;
+  min-width: 0;
+
+  > * {
+    min-width: 0;
+  }
 
   @include from(md) {
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--artee-row-min)), 1fr));
+    grid-template-columns: var(--artee-row-columns);
+
+    > :last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+    }
   }
 }
 

@@ -21,9 +21,10 @@ export interface ArteeCardsProps extends ArteeCardsContextValue {
  * A reply drawn by OpenUI's renderer: its OpenUI Lang program as the model
  * writes it (streaming or final), or, for a reply stored before programs, its
  * render-shape cards turned into one. Data cards load through the tool
- * provider; loading and failed queries use OpenUI's own states, with a retry.
- * What a card does comes back as an ArTee action, and what only the page
- * knows reaches the cards through context.
+ * provider; each shows its own query's loading and failure from OpenUI's data
+ * sources, with OpenUI's retry. Everything renders inside the `.artee-cards`
+ * scope that carries the tokens. What a card does comes back as an ArTee
+ * action, and what only the page knows reaches the cards through context.
  *
  * @param props The program or cards, the renderer's options and the page's state.
  */
@@ -49,35 +50,31 @@ export function ArteeCards({
   }
   return (
     <ArteeCardsProvider {...page}>
-      <Renderer.Root
-        response={response}
-        library={arteeLibrary}
-        isStreaming={streaming}
-        toolProvider={toolProvider ?? null}
-        publishObservability={false}
-        queryLoader={
-          <span className="aipwc-visually-hidden" role="status">
-            Loading cards
-          </span>
-        }
-        onAction={(event) => {
-          const action = readAction(event);
-          if (action !== null) {
-            onAction(action);
+      <div className="artee-cards artee-cards--root">
+        <Renderer.Root
+          response={response}
+          library={arteeLibrary}
+          isStreaming={streaming}
+          toolProvider={toolProvider ?? null}
+          publishObservability={false}
+          queryLoader={
+            <span className="aipwc-visually-hidden" role="status">
+              Loading cards
+            </span>
           }
-        }}
-        {...(onError !== undefined ? { onError } : {})}
-        {...(onStateUpdate !== undefined ? { onStateUpdate } : {})}
-        {...(initialState !== undefined ? { initialState } : {})}
-      >
-        <Renderer.DefaultContent />
-        <Renderer.QueryError>
-          <div className="aipwc-error artee-query-error" role="alert">
-            <span>Some of these cards did not load.</span>
-            <Renderer.Retry className="aipwc-link-button">Try again</Renderer.Retry>
-          </div>
-        </Renderer.QueryError>
-      </Renderer.Root>
+          onAction={(event) => {
+            const action = readAction(event);
+            if (action !== null) {
+              onAction(action);
+            }
+          }}
+          {...(onError !== undefined ? { onError } : {})}
+          {...(onStateUpdate !== undefined ? { onStateUpdate } : {})}
+          {...(initialState !== undefined ? { initialState } : {})}
+        >
+          <Renderer.DefaultContent />
+        </Renderer.Root>
+      </div>
     </ArteeCardsProvider>
   );
 }

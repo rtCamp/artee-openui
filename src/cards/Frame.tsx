@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react';
 
-const STAGE = 'aipwc-stage aipwc-stage--1';
+import { useStage } from '@/context';
 
 /**
- * A show card's frame: the card, its heading when it has one, and its body.
+ * A show card's frame: the card, its heading when it has one, and its body;
+ * it rises in with its reply unless it was already on screen.
  *
  * @param props          The card's kind, heading and body.
  * @param props.kind     The kind, as the frame's modifier class.
@@ -19,8 +20,9 @@ export function Framed({
   title?: string | undefined;
   children: ReactNode;
 }) {
+  const stage = useStage();
   return (
-    <section className={`aipwc-show aipwc-show--${kind} ${STAGE}`}>
+    <section className={`aipwc-show aipwc-show--${kind} ${stage}`.trim()}>
       {title && <h3 className="aipwc-show__head">{title}</h3>}
       {children}
     </section>
@@ -34,5 +36,6 @@ export function Framed({
  * @param props.children The card's markup.
  */
 export function Bare({ children }: { children: ReactNode }) {
-  return <div className={STAGE}>{children}</div>;
+  const stage = useStage();
+  return stage === '' ? <div>{children}</div> : <div className={stage}>{children}</div>;
 }

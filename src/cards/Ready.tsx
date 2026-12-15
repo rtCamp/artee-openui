@@ -2,7 +2,7 @@ import { useStateField } from '@openuidev/react-lang';
 
 import { READY_ANSWERS, readyBand, readyMessage, readyPicks, scoreIn } from '@/cards/readiness';
 import { DataCard, list } from '@/cards/shared';
-import { useCardActions, useQuestion } from '@/context';
+import { useArteeCards, useCardActions, useQuestion } from '@/context';
 import type { PropsOf } from '@/core/specs';
 
 type ReadyCheck = NonNullable<PropsOf<'Ready'>['data']>;
@@ -12,18 +12,31 @@ const ARC_LENGTH = Math.PI * 60;
 
 /**
  * A readiness check once answered: the score on a gauge, its band and what
- * the band means.
+ * the band means, with the id the page's outline jumps to when it gives one.
  *
- * @param props        The check and the visitor's answer.
+ * @param props        The check, the visitor's answer and its anchor.
  * @param props.card   The readiness check.
  * @param props.answer The visitor's answer, which states the score.
+ * @param props.anchor The element id the page links to, if any.
  */
-export function ReadyResult({ card, answer }: { card: ReadyCheck; answer: string }) {
+export function ReadyResult({
+  card,
+  answer,
+  anchor,
+}: {
+  card: ReadyCheck;
+  answer: string;
+  anchor?: string | undefined;
+}) {
   const score = scoreIn(answer) ?? 0;
   const band = readyBand(card, score);
   const gradient = `aipwc-gauge-${card.id}`;
   return (
-    <section className="aipwc-ready aipwc-ready--done" data-answered={card.id}>
+    <section
+      className="aipwc-ready aipwc-ready--done"
+      data-answered={card.id}
+      {...(anchor !== undefined ? { id: anchor } : {})}
+    >
       <div className="aipwc-ready__head">
         <h3 className="aipwc-ready__title">{card.question}</h3>
       </div>
@@ -75,7 +88,7 @@ function ReadyQuestions({ card, disabled }: { card: ReadyCheck; disabled: boolea
     field.setValue(picks.map((value, at) => (at === index ? choice : value)));
 
   return (
-    <section className="aipwc-ready aipwc-stage aipwc-stage--3" data-ask={card.id}>
+    <section className="aipwc-ready aipwc-stage aipwc-stage--1" data-ask={card.id}>
       <div className="aipwc-ready__head">
         <h3 className="aipwc-ready__title">{card.question}</h3>
         <span className="aipwc-ready__count">{`${answered} of ${questions.length} answered`}</span>
@@ -124,7 +137,8 @@ function ReadyQuestions({ card, disabled }: { card: ReadyCheck; disabled: boolea
 
 /**
  * A readiness check from its Query: its questions while it is open, its
- * score once answered, nothing once closed, and a skeleton while it loads.
+ * score once answered, nothing once closed or while the page hides what
+ * comes next, and a skeleton while it loads.
  *
  * @param props      The card.
  * @param props.card The readiness check, from its Query.
@@ -132,6 +146,10 @@ function ReadyQuestions({ card, disabled }: { card: ReadyCheck; disabled: boolea
 export function Ready({ card }: { card: PropsOf<'Ready'> }) {
   const check = card.data;
   const state = useQuestion(check?.id ?? '');
+  const { next } = useArteeCards();
+  if (next?.show === false) {
+    return null;
+  }
   return (
     <DataCard kind="ready" empty={!check?.id || list(check.questions).length === 0}>
       {() => {
@@ -139,7 +157,7 @@ export function Ready({ card }: { card: PropsOf<'Ready'> }) {
           return null;
         }
         if (state.answer !== undefined) {
-          return <ReadyResult card={check} answer={state.answer} />;
+          return <ReadyResult card={check} answer={state.answer} anchor={state.anchor} />;
         }
         return state.open ? <ReadyQuestions card={check} disabled={state.disabled} /> : null;
       }}

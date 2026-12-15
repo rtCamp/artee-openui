@@ -15,10 +15,14 @@ packages, `@openuidev/lang-core` and `@openuidev/react-lang`.
 ## Two entries
 
 - **`@rtcamp/artee-openui/core`** has no React. It holds each component's
-  name, Zod props and description (`COMPONENTS`), a lang-core library with
-  no renderers (`arteeCoreLibrary`), the prompt helper (`arteeCorePrompt`),
-  and the data tools: their names, argument and result schemas, and types
-  (`TOOLS`, `ToolArgs`, `ToolResults`). A server parses and prompts with it.
+  name, Zod props and description (`COMPONENTS`) in groups
+  (`COMPONENT_GROUPS`), a lang-core library with no renderers to parse with
+  (`arteeCoreLibrary`), the library a model is prompted with
+  (`arteeModelLibrary`, without the `id` and `invite` only a server sets),
+  the prompt helper (`arteeCorePrompt`), and the data tools: their names,
+  argument and result schemas, and types (`TOOLS`, `ToolArgs`,
+  `ToolResults`). A server parses and prompts with it, with
+  `@openuidev/lang-core` and `zod` as peers; React is an optional peer.
 - **`@rtcamp/artee-openui`** is the React side: the same components with
   their renderers (`arteeLibrary`, built from the core list so names and
   argument order cannot drift), `ArteeCards`, the page context and the tool
@@ -28,13 +32,13 @@ packages, `@openuidev/lang-core` and `@openuidev/react-lang`.
 
 Arguments are positional, in this order; `?` marks an optional one.
 
-| Kind    | Components                                                                                                                                                                         |
-| ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Root    | `Reply(children)`                                                                                                                                                                  |
-| Layout  | `Stack(children, gap?)`, `Row(children)`, `Section(title, children)`, `Tabs(tabs: {label, children}[])`                                                                            |
-| Content | `KeyPoints(title?, points)`, `Timeline(title?, phases)`, `Compare(title?, columns, rows, highlight?)`, `Stats(title?, items)`, `Risks(title?, items)`, `Flow(title?, nodes, key?)` |
-|         | `Meme(top, bottom, prop?, pose?)`, `Ask(q, style?, about?, options, id?)`, `Range(q, min, max, step?, value?, unit, unit1?, about?)`, `Follow(items)`, `Handoff(rows?, id?)`       |
-| Data    | `Cases(data)`, `Quote(data)`, `Reading(data)`, `Clients(data, industry?)`, `Services(data)`, `Product(data)`, `Products(data)`, `Redirect(data)`, `Ready(data)`                    |
+| Kind    | Components                                                                                                                                                                            |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Root    | `Reply(children)`                                                                                                                                                                     |
+| Layout  | `Stack(children, gap?)`, `Row(children)`, `Section(title, children)`, `Tabs(tabs: {label, children}[])`                                                                               |
+| Content | `KeyPoints(title?, points)`, `Timeline(title?, phases)`, `Compare(title?, columns, rows, highlight?)`, `Stats(title?, items)`, `Risks(title?, items)`, `Flow(title?, nodes, key?)`    |
+|         | `Meme(top, bottom, prop?, pose?)`, `Ask(q, style?, about?, options, id?)`, `Range(q, min, max, step?, value?, unit, unit1?, about?)`, `Follow(items)`, `Handoff(rows?, id?, invite?)` |
+| Data    | `Cases(data)`, `Quote(data)`, `Reading(data)`, `Clients(data, industry?)`, `Services(data)`, `Product(data)`, `Products(data)`, `Redirect(data)`, `Ready(data)`                       |
 
 Each data card takes the result of a `Query` on its tool, and shows a
 skeleton while the query loads:
@@ -49,15 +53,22 @@ The tools are `case_studies`, `quote`, `reading`, `clients`, `services`,
 `product`, `products`, `redirect` and `ready`. `Clients` also takes a
 `$binding` for its industry filter, which a `Query` can read too.
 
+A `Row` puts its cards two to a row from `md` up, an odd last card taking
+the full width, and one under another below that. `Tabs` wrap their labels.
+`Handoff` with `invite` shows an invitation first, and its button opens the
+form.
+
 ## Use
 
 ```tsx
 import { ArteeCards, arteeToolProvider } from '@rtcamp/artee-openui';
 import '@rtcamp/artee-openui/styles.css';
 
-const tools = arteeToolProvider('https://service.example/');
-
-function Reply({ program, streaming, questions, handoffs, onSend, onSkip, onHandoff }) {
+function Reply({ program, streaming, ids, questions, handoffs, onSend, onSkip, onHandoff }) {
+  const tools = useMemo(
+    () => arteeToolProvider('https://service.example/', ids),
+    [ids.sessionId, ids.userId],
+  );
   return (
     <ArteeCards
       program={program}
@@ -91,21 +102,45 @@ function Reply({ program, streaming, questions, handoffs, onSend, onSkip, onHand
   (`{ kind, … }`); they go through `cardsToOpenUI`.
 - `streaming`: whether the reply is still streaming. Question cards and the
   handoff form are off while it is.
-- `toolProvider`: what loads the data cards' queries; `arteeToolProvider(url)`
-  posts `{ args }` to `{url}aipwc/v1/openui/tools/{name}` and reads `{ result }`.
+- `toolProvider`: what loads the data cards' queries.
+  `arteeToolProvider(url, { sessionId, userId, path }, fetch?)` posts
+  `{ args, session_id, user_id }` to `{url}{path}{name}` (the path is
+  `aipwc/v1/openui/tools/` unless you name another) and reads `{ result }`;
+  the ids let the service fill a card for the conversation. The same call
+  is answered once; a failed one is fetched again on retry.
 - `onAction`: one of these actions:
   - `send` and `answer` (with `id`, the card's `answer_to`) and `book` come
-    from OpenUI's continue-conversation action;
-  - `open` (a `url`) comes from OpenUI's open-URL action, for every link in a
-    card;
+    from OpenUI's `ToAssistant` step, its context carrying `answer_to` or
+    `action: 'book_call'`;
+  - `open` (a `url`, web addresses only) comes from OpenUI's `OpenUrl` step,
+    for every link in a card;
   - `skip` (an `id`) and `handoff` (an `id` and the form's `details`: `name`,
-    `email`, `notes`, `website`, `rows`) are this package's own.
+    `email`, `notes`, `website`, `rows`) are this package's own steps,
+    `ArteeSkip` and `ArteeHandoff`.
 - `onError`, `onStateUpdate`, `initialState`: passed to OpenUI's renderer.
-- `questions`: per question card id, `{ answer?, open?, disabled? }`.
+  Cards keep their interactive state (a tab, a filter, readiness picks, an
+  opened handoff, its draft) in OpenUI's state, so storing what
+  `onStateUpdate` reports and passing it back as `initialState` restores it.
+- `questions`: per question card id, `{ answer?, open?, disabled?, anchor? }`;
+  an answered readiness check takes `anchor` as its element id.
 - `handoffs`: per handoff id, `{ sending?, error?, sent? }`.
-- `mascot`, `team`, `image`: the mascot's image, the team's details, and a
+- `mascot`, `team`, `image`: the mascot's image, the team's details
+  (`name`, `company` for the form's label, `photo`, `responseTime`), and a
   page's featured image by its URL.
 - `renderBooking`: what shows under "Message sent", by handoff id.
+- `follow`: `{ show?, disabled? }` for the reply's `Follow` card. It shows
+  by default; `show: false` hides it (an older reply, or a question still
+  open) and `disabled: true` turns it off (another tab sends). It is also off
+  while the reply streams.
+- `next`: `{ show? }`; `show: false` hides what comes next (questions,
+  follow-ups, the handoff), as a page does while a reply is still written.
+- `still`: true when the reply's cards were already on screen while it was
+  written, so its show cards don't rise in again.
+
+Each data card shows its own query's state from OpenUI's data sources: a
+skeleton until its query has run, and a notice with OpenUI's retry when it
+failed. The cards' rules are scoped to `.artee-cards`, so a page's own
+elements with the same class names are never touched.
 
 An `Ask` answers to its `id`, else the statement that holds it, else its
 `about`, else its question.

@@ -1,6 +1,7 @@
 import { createLibrary, defineComponent, type ComponentRenderProps } from '@openuidev/react-lang';
 import type { ReactNode } from 'react';
 
+import { handoffAction, skipAction } from '@/actions';
 import { Ask, askId, Follow, Range } from '@/cards/Ask';
 import { Cases } from '@/cards/Cases';
 import { Clients } from '@/cards/Clients';
@@ -13,17 +14,32 @@ import { Product, Products, Redirect } from '@/cards/Products';
 import { Quote, Reading } from '@/cards/Proof';
 import { Ready } from '@/cards/Ready';
 import { Services } from '@/cards/Services';
+import { CardScope } from '@/context';
+import { COMPONENT_GROUPS } from '@/core/groups';
 import { COMPONENT_NAMES, COMPONENTS, type ComponentName, type PropsOf } from '@/core/specs';
 
-type Draw = (render: ComponentRenderProps<Record<string, unknown>>) => ReactNode;
+type Render = ComponentRenderProps<Record<string, unknown>>;
+
+type Draw = (render: Render) => ReactNode;
 
 /**
  * Pure: a component's props as its card takes them.
  *
  * @param render The renderer's props for the component.
  */
-function of<N extends ComponentName>(render: ComponentRenderProps<Record<string, unknown>>) {
+function of<N extends ComponentName>(render: Render) {
   return render.props as PropsOf<N>;
+}
+
+/**
+ * Pure: a card's key in the program: its statement, else the component id
+ * OpenUI gives a component written inside another one, else its name.
+ *
+ * @param render The renderer's props for the component.
+ * @param name   The component's name.
+ */
+export function cardKey(render: Render, name: string): string {
+  return render.statementId ?? render.bindSource?.()['data-openui-source'] ?? name;
 }
 
 const RENDERERS: Record<ComponentName, Draw> = {
@@ -35,9 +51,7 @@ const RENDERERS: Record<ComponentName, Draw> = {
   Section: ({ props, renderNode }) => (
     <Section title={props['title']} nodes={props['children']} renderNode={renderNode} />
   ),
-  Tabs: ({ props, renderNode, statementId }) => (
-    <Tabs tabs={props['tabs']} at={statementId ?? 'tabs'} renderNode={renderNode} />
-  ),
+  Tabs: ({ props, renderNode }) => <Tabs tabs={props['tabs']} renderNode={renderNode} />,
   KeyPoints: (render) => <KeyPoints card={of<'KeyPoints'>(render)} />,
   Timeline: (render) => <Timeline card={of<'Timeline'>(render)} />,
   Compare: (render) => <Compare card={of<'Compare'>(render)} />,
@@ -59,9 +73,7 @@ const RENDERERS: Record<ComponentName, Draw> = {
   Cases: (render) => <Cases card={of<'Cases'>(render)} />,
   Quote: (render) => <Quote card={of<'Quote'>(render)} />,
   Reading: (render) => <Reading card={of<'Reading'>(render)} />,
-  Clients: (render) => (
-    <Clients card={of<'Clients'>(render)} at={render.statementId ?? 'clients'} />
-  ),
+  Clients: (render) => <Clients card={of<'Clients'>(render)} />,
   Services: (render) => <Services card={of<'Services'>(render)} />,
   Product: (render) => <Product card={of<'Product'>(render)} />,
   Products: (render) => <Products card={of<'Products'>(render)} />,
@@ -71,17 +83,24 @@ const RENDERERS: Record<ComponentName, Draw> = {
 
 /**
  * The OpenUI component library of ArTee's cards, built from the core list:
- * the same names, props and order as `arteeCoreLibrary`, each with the React
- * markup that draws it. Built once, as OpenUI parsers memoize by library.
+ * the same names, props, order and groups as `arteeCoreLibrary`, each with
+ * the React markup that draws it, under its key in the program. Its two
+ * custom actions type the renderer's `onAction`; a model is prompted with
+ * the core library, so they never reach its prompt. Built once, as OpenUI
+ * parsers memoize by library.
  */
 export const arteeLibrary = createLibrary({
   root: 'Reply',
+  componentGroups: COMPONENT_GROUPS,
+  actions: [skipAction, handoffAction],
   components: COMPONENT_NAMES.map((name) =>
     defineComponent({
       name,
       props: COMPONENTS[name].props,
       description: COMPONENTS[name].description,
-      component: RENDERERS[name],
+      component: (render) => (
+        <CardScope id={cardKey(render, name)}>{RENDERERS[name](render)}</CardScope>
+      ),
     }),
   ),
 });

@@ -1,3 +1,4 @@
+import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { ArteeCards, type ArteeCardsProps } from '@/ArteeCards';
@@ -58,7 +59,7 @@ describe('a program drawn by ArteeCards', () => {
     expect(html).not.toContain('aipwc-skeleton');
   });
 
-  it('offers a retry when a query fails, keeping the other cards', async () => {
+  it('offers a retry on the card whose query failed, keeping the other cards', async () => {
     const program = [
       'root = Reply([k, c])',
       'k = KeyPoints(null, [{lead: "Plan", detail: "First."}])',
@@ -66,10 +67,85 @@ describe('a program drawn by ArteeCards', () => {
       'c = Cases(found)',
     ].join('\n');
     const failing = { case_studies: async () => Promise.reject(new Error('down')) };
-    const html = (await draw({ program, toolProvider: failing })).innerHTML;
-    expect(html).toContain('Some of these cards did not load.');
-    expect(html).toContain('Try again');
-    expect(html).toContain('aipwc-points');
+    const container = await draw({ program, toolProvider: failing });
+    const notice = container.querySelector('.artee-query-error');
+    expect(notice?.getAttribute('data-kind')).toBe('cases');
+    expect(notice?.textContent).toContain('This card did not load.');
+    expect(notice?.textContent).toContain('Try again');
+    expect(notice?.closest('.artee-cards')).not.toBeNull();
+    expect(container.innerHTML).toContain('aipwc-points');
+  });
+
+  it("shows each data card's own state: one loading, one loaded", async () => {
+    const program = [
+      'root = Reply([c, q])',
+      'found = Query("case_studies", {items: []}, {items: []})',
+      'c = Cases(found)',
+      'said = Query("quote", {name: "Sam"}, null)',
+      'q = Quote(said)',
+    ].join('\n');
+    const tools = {
+      case_studies: async () => CASES,
+      quote: () => new Promise<never>(() => undefined),
+    };
+    const container = await draw({ program, toolProvider: tools });
+    expect(container.textContent).toContain('A newsroom on one platform');
+    const skeletons = container.querySelectorAll('.aipwc-skeleton');
+    expect(skeletons).toHaveLength(1);
+    expect(skeletons[0]?.getAttribute('data-kind')).toBe('quote');
+  });
+
+  it('draws the skeleton on the first render, before its query starts', () => {
+    const program =
+      'root = Reply([c])\nfound = Query("case_studies", {items: []}, {items: []})\nc = Cases(found)';
+    const html = renderToStaticMarkup(
+      <ArteeCards program={program} toolProvider={loaded} onAction={() => undefined} />,
+    );
+    expect(html).toContain('data-kind="cases"');
+  });
+
+  it('keeps cards drawn live from rising in again, but not what comes next', async () => {
+    const program =
+      'root = Reply([k, f])\nk = KeyPoints(null, [{lead: "Plan", detail: "First."}])\nf = Follow(["Next?"])';
+    const container = await draw({ program, still: true });
+    expect(container.querySelector('.aipwc-show')?.className).not.toContain('aipwc-stage');
+    expect(container.querySelector('.aipwc-next')?.className).toContain('aipwc-stage--1');
+  });
+
+  it('hides what comes next while the page says so', async () => {
+    const program = [
+      'root = Reply([k, a, f, h])',
+      'k = KeyPoints(null, [{lead: "Plan", detail: "First."}])',
+      'a = Ask("Which one?", "one", null, ["A", "B"], "q1")',
+      'f = Follow(["Next?"])',
+      'h = Handoff(null, "h1")',
+    ].join('\n');
+    const container = await draw({ program, next: { show: false } });
+    expect(container.querySelector('.aipwc-points')).not.toBeNull();
+    expect(container.querySelector('.aipwc-next')).toBeNull();
+    expect(container.querySelector('.aipwc-handoff')).toBeNull();
+  });
+
+  it("gives an answered readiness check the page's anchor", async () => {
+    const ready = {
+      id: 'r1',
+      question: 'Ready?',
+      questions: [{ text: 'An owner?', weight: 1 }],
+      bands: [{ min: 0, label: 'Early', meaning: 'Start small.' }],
+    };
+    const container = await draw({
+      program: `root = Reply([r])\nr = Ready(${JSON.stringify(ready)})`,
+      questions: { r1: { answer: 'Readiness score: 0 of 100, Early.', anchor: 'turn-m2' } },
+    });
+    expect(container.querySelector('#turn-m2')?.className).toContain('aipwc-ready--done');
+  });
+
+  it('shows a link that is not a web address as text', async () => {
+    const program =
+      'root = Reply([r])\nr = Redirect({name: "Docs", url: "javascript:alert(1)", reason: "Not here."})';
+    const container = await draw({ program });
+    expect(container.querySelector('a')).toBeNull();
+    expect(container.textContent).toContain('Docs');
   });
 });
 
@@ -93,6 +169,30 @@ describe('a reply while it streams', () => {
       );
       expect(mounted?.container.innerHTML).toContain('artee-cards');
     }
+  });
+});
+
+describe('follow-up questions', () => {
+  const program = 'root = Reply([f])\nf = Follow(["How long does it take?"])';
+  const options = (html: HTMLElement) => [...html.querySelectorAll('.aipwc-next__option')];
+
+  it('show and take a pick by default', async () => {
+    const container = await draw({ program });
+    expect(options(container)).toHaveLength(1);
+    expect(options(container)[0]?.hasAttribute('disabled')).toBe(false);
+  });
+
+  it('show nothing when the page hides them', async () => {
+    const container = await draw({ program, follow: { show: false } });
+    expect(container.textContent).not.toContain('How long does it take?');
+  });
+
+  it('are off when the page turns them off or the reply streams', async () => {
+    const off = await draw({ program, follow: { show: true, disabled: true } });
+    expect(options(off)[0]?.hasAttribute('disabled')).toBe(true);
+    mounted?.unmount();
+    const streaming = await draw({ program, streaming: true });
+    expect(options(streaming)[0]?.hasAttribute('disabled')).toBe(true);
   });
 });
 

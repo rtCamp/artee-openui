@@ -74,4 +74,5 @@ export const followProps = z.object({
 export const handoffProps = z.object({
   rows: z.array(briefRow).optional(),
   id: z.string().optional(),
+  invite: z.boolean().optional(),
 });

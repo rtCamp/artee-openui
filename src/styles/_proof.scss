@@ -265,7 +265,7 @@
 }
 
 .aipwc-flow__arrow .aipwc-icon {
-  transform: rotate(90deg);
+  transform: var(--artee-flow-arrow-turn);
 }
 
 @include from(md) {

@@ -66,4 +66,33 @@ describe('the tool provider', () => {
       'https://a.example/aipwc/v1/openui/tools/ready',
     );
   });
+
+  it('takes the tools from another path', async () => {
+    expect(toolUrl('https://a.example/', 'ready', '/api/tools')).toBe(
+      'https://a.example/api/tools/ready',
+    );
+    expect(toolUrl('https://a.example/tools/', 'ready', '')).toBe('https://a.example/tools/ready');
+    const { calls, fetcher } = fakeFetch(200, { result: null });
+    const provider = arteeToolProvider('https://a.example/', { path: 'data/' }, fetcher);
+    await provider.ready({ title: 'Move' });
+    expect(calls[0]?.url).toBe('https://a.example/data/ready');
+  });
+
+  it('answers the same call once, and fetches again after a failure', async () => {
+    const { calls, fetcher } = fakeFetch(200, { result: CASES });
+    const provider = arteeToolProvider('https://a.example/', {}, fetcher);
+    await provider.case_studies({ items: [{ id: 'c1' }] });
+    await provider.case_studies({ items: [{ id: 'c1' }] });
+    expect(calls).toHaveLength(1);
+    await provider.case_studies({ items: [{ id: 'c2' }] });
+    expect(calls).toHaveLength(2);
+
+    let status = 500;
+    const flaky: ToolFetch = async () =>
+      new Response(JSON.stringify({ result: CASES }), { status });
+    const retried = arteeToolProvider('https://a.example/', {}, flaky);
+    await expect(retried.case_studies({ items: [] })).rejects.toThrow('status 500');
+    status = 200;
+    await expect(retried.case_studies({ items: [] })).resolves.toEqual(CASES);
+  });
 });

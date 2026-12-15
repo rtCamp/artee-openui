@@ -61,11 +61,11 @@ export function Ask({ card, id }: { card: PropsOf<'Ask'>; id: string }) {
  */
 export function Follow({ card }: { card: PropsOf<'Follow'> }) {
   const { send } = useCardActions();
-  const { follow } = useArteeCards();
+  const { follow, next } = useArteeCards();
   const id = useId();
   const streaming = useIsStreaming();
   const items = list(card.items);
-  if (items.length === 0 || follow?.show === false) {
+  if (items.length === 0 || follow?.show === false || next?.show === false) {
     return null;
   }
   const disabled = streaming || follow?.disabled === true;

@@ -112,7 +112,7 @@ export function ChoiceCard({
             key={option}
             type="button"
             className="aipwc-next__option"
-            style={{ '--artee-next-i': index } as CSSProperties}
+            style={{ '--artee-next-i': index, '--aipwc-next-i': index } as CSSProperties}
             disabled={disabled}
             {...(multi ? { 'aria-pressed': selected.includes(option) } : {})}
             onClick={() => pick(option)}

@@ -7,10 +7,12 @@ export interface QuestionState {
   answer?: string | undefined;
   open?: boolean | undefined;
   disabled?: boolean | undefined;
+  anchor?: string | undefined;
 }
 
 export interface TeamInfo {
   name?: string | undefined;
+  company?: string | undefined;
   photo?: string | undefined;
   responseTime?: string | undefined;
 }
@@ -26,10 +28,16 @@ export interface FollowState {
   disabled?: boolean | undefined;
 }
 
+export interface NextState {
+  show?: boolean | undefined;
+}
+
 export interface ArteeCardsContextValue {
   questions?: Readonly<Record<string, QuestionState>> | undefined;
   handoffs?: Readonly<Record<string, HandoffState>> | undefined;
   follow?: FollowState | undefined;
+  next?: NextState | undefined;
+  still?: boolean | undefined;
   mascot?: string | undefined;
   team?: TeamInfo | undefined;
   image?: ((url: string) => string | undefined) | undefined;
@@ -38,12 +46,15 @@ export interface ArteeCardsContextValue {
 
 const ArteeCardsContext = createContext<ArteeCardsContextValue>({});
 
+const CardKey = createContext('card');
+
 /**
  * What only the page knows, for the cards under it: each question card's
  * state, each handoff form's sending, error and sent state, whether the
- * follow-up questions show and take a pick, the mascot's image, the team's
- * details, pages' featured images, and the booking calendar shown once a
- * handoff is sent.
+ * follow-up questions and what comes next show, whether the cards were
+ * already on screen (so they don't rise in again), the mascot's image, the
+ * team's details, pages' featured images, and the booking calendar shown
+ * once a handoff is sent.
  *
  * @param props The page's state and the cards' tree.
  */
@@ -52,14 +63,16 @@ export function ArteeCardsProvider({
   questions,
   handoffs,
   follow,
+  next,
+  still,
   mascot,
   team,
   image,
   renderBooking,
 }: ArteeCardsContextValue & { children: ReactNode }) {
   const value = useMemo(
-    () => ({ questions, handoffs, follow, mascot, team, image, renderBooking }),
-    [questions, handoffs, follow, mascot, team, image, renderBooking],
+    () => ({ questions, handoffs, follow, next, still, mascot, team, image, renderBooking }),
+    [questions, handoffs, follow, next, still, mascot, team, image, renderBooking],
   );
   return <ArteeCardsContext.Provider value={value}>{children}</ArteeCardsContext.Provider>;
 }
@@ -72,18 +85,53 @@ export function useArteeCards(): ArteeCardsContextValue {
 }
 
 /**
+ * Gives the card under it its key in the program: its statement, or its
+ * component id when it is written inside another one.
+ *
+ * @param props          The key and the card.
+ * @param props.id       The card's key.
+ * @param props.children The card.
+ */
+export function CardScope({ id, children }: { id: string; children: ReactNode }) {
+  return <CardKey.Provider value={id}>{children}</CardKey.Provider>;
+}
+
+/**
+ * The key of the card being drawn, for its OpenUI state and its queries.
+ */
+export function useCardKey(): string {
+  return useContext(CardKey);
+}
+
+/**
+ * The classes that rise a card in when its reply settles: none when the
+ * page says the cards were already on screen.
+ */
+export function useStage(): string {
+  return useArteeCards().still === true ? '' : 'aipwc-stage aipwc-stage--1';
+}
+
+/**
  * A question card's state: the visitor's answer when there is one, whether
- * it still waits for one (yes unless the page says not), and whether
- * answering is off, as it is while the reply streams.
+ * it still waits for one (yes unless the page says not, or hides what comes
+ * next), whether answering is off (as it is while the reply streams), and
+ * the id its answered state takes.
  *
  * @param id The question card's id.
  */
-export function useQuestion(id: string): { answer?: string; open: boolean; disabled: boolean } {
-  const state = useArteeCards().questions?.[id];
+export function useQuestion(id: string): {
+  answer?: string;
+  anchor?: string;
+  open: boolean;
+  disabled: boolean;
+} {
+  const { questions, next } = useArteeCards();
+  const state = questions?.[id];
   const streaming = useIsStreaming();
   return {
     ...(state?.answer !== undefined ? { answer: state.answer } : {}),
-    open: state?.open ?? true,
+    ...(state?.anchor !== undefined ? { anchor: state.anchor } : {}),
+    open: (state?.open ?? true) && next?.show !== false,
     disabled: (state?.disabled ?? false) || streaming,
   };
 }

@@ -46,6 +46,18 @@ export async function click(element: Element | null | undefined) {
 }
 
 /**
+ * Presses a key on an element inside `act`.
+ *
+ * @param element The element with focus.
+ * @param key     The key, as `KeyboardEvent.key` names it.
+ */
+export async function press(element: Element | null | undefined, key: string) {
+  await act(async () => {
+    element?.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+  });
+}
+
+/**
  * Types a value into a field inside `act`, as React's change event expects.
  *
  * @param field The input or text area.

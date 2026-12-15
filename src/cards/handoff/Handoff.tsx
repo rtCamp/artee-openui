@@ -6,6 +6,7 @@ import {
   useStateField,
 } from '@openuidev/react-lang';
 import { Check, Sparkles } from 'lucide-react';
+import { useEffect, useRef } from 'react';
 
 import { BriefRows } from '@/cards/handoff/BriefRows';
 import { TextField, TrapField } from '@/cards/handoff/fields';
@@ -39,8 +40,9 @@ function TeamHead({ team, title }: { team: TeamInfo | undefined; title: string }
 /**
  * The handoff as an OpenUI form: the brief filled in from the chat and
  * editable, the visitor's name, work email and notes, checked with OpenUI's
- * validators. Sending runs the `artee.handoff` action with the form's state;
- * the page posts it and reports back through `handoffs`.
+ * validators; a failed send moves focus to the first field in error. Sending
+ * runs the `ArteeHandoff` action with the form's state; the page posts it and
+ * reports back through `handoffs`.
  *
  * @param props       The card, its id and the page's state for it.
  * @param props.card  The handoff card.
@@ -62,22 +64,38 @@ function HandoffForm({
   const { handoff } = useCardActions();
   const validation = useCreateFormValidation();
   const streaming = useIsStreaming();
+  const form = useRef<HTMLFormElement>(null);
+  const focusInvalid = useRef(false);
   const formName = `handoff.${id}`;
   const rows = list(card.rows);
   const sending = state?.sending === true;
   const who = team?.name || 'Our team';
+  const label = team?.company ? `Talk to the ${team.company} team` : 'Talk to the team';
+
+  useEffect(() => {
+    if (focusInvalid.current) {
+      focusInvalid.current = false;
+      form.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+    }
+  }, [validation.errors]);
 
   return (
     <FormNameContext.Provider value={formName}>
       <FormValidationContext.Provider value={validation}>
         <form
-          className="aipwc-card aipwc-handoff aipwc-stage aipwc-stage--3"
-          aria-label="Talk to the team"
+          ref={form}
+          className="aipwc-card aipwc-handoff aipwc-stage aipwc-stage--1"
+          aria-label={label}
           noValidate
           onSubmit={(event) => {
             event.preventDefault();
-            if (!streaming && !sending && validation.validateForm()) {
+            if (streaming || sending) {
+              return;
+            }
+            if (validation.validateForm()) {
               handoff(id, formName);
+            } else {
+              focusInvalid.current = true;
             }
           }}
         >
@@ -135,12 +153,15 @@ function HandoffForm({
  * @param props.id   The handoff's id.
  */
 export function Handoff({ card, id }: { card: PropsOf<'Handoff'>; id: string }) {
-  const { team, handoffs, renderBooking } = useArteeCards();
+  const { team, handoffs, renderBooking, next } = useArteeCards();
   const opened = useStateField(`handoff.${id}.open`, false);
   const state = handoffs?.[id];
+  if (next?.show === false) {
+    return null;
+  }
   if (state?.sent !== true && card.invite === true && opened.value !== true) {
     return (
-      <div className="aipwc-card aipwc-handoff aipwc-handoff--invite aipwc-stage aipwc-stage--3">
+      <div className="aipwc-card aipwc-handoff aipwc-handoff--invite aipwc-stage aipwc-stage--1">
         <TeamHead team={team} title={`${team?.name || 'Our team'} can take it from here.`} />
         <button
           type="button"
@@ -157,7 +178,7 @@ export function Handoff({ card, id }: { card: PropsOf<'Handoff'>; id: string }) 
   }
   return (
     <div
-      className="aipwc-card aipwc-handoff aipwc-handoff--sent aipwc-stage aipwc-stage--3"
+      className="aipwc-card aipwc-handoff aipwc-handoff--sent aipwc-stage aipwc-stage--1"
       role="status"
     >
       <div className="aipwc-handoff__sent">

@@ -1,7 +1,9 @@
 import { useStateField } from '@openuidev/react-lang';
+import { useEffect, useMemo } from 'react';
 
 import { Framed } from '@/cards/Frame';
 import { DataCard, Link, list } from '@/cards/shared';
+import { useCardKey } from '@/context';
 import type { PropsOf } from '@/core/specs';
 
 type ClientItem = NonNullable<PropsOf<'Clients'>['data']>['items'][number];
@@ -31,22 +33,56 @@ export function industryFilters(items: readonly ClientItem[]): string[] {
 }
 
 /**
+ * Pure: the industries and size of a whole wall as the card's state keeps
+ * them, or null when it keeps none.
+ *
+ * @param value The stored value.
+ */
+export function storedWall(value: unknown): { industries: string[]; total: number } | null {
+  if (typeof value !== 'object' || value === null) {
+    return null;
+  }
+  const industries = 'industries' in value ? value.industries : null;
+  const total = 'total' in value ? value.total : null;
+  return Array.isArray(industries) && typeof total === 'number'
+    ? { industries: industries.map(String), total }
+    : null;
+}
+
+/**
  * The clients we have worked with, each a link to its case study, with an
  * industry filter once the wall is long enough to need one. The filter and
  * "show all" live in OpenUI's state: a `$binding` the program passes as the
- * industry, or the card's own field.
+ * industry (a Query reading it then fetches only that industry), or the
+ * card's own field. The filter's industries come from the whole wall, kept
+ * in the card's state, so picking one still offers "All" and the others.
  *
- * @param props      The card and where its state lives.
+ * @param props      The card.
  * @param props.card The client wall, from its Query.
- * @param props.at   The statement that holds the card, naming its state.
  */
-export function Clients({ card, at }: { card: PropsOf<'Clients'>; at: string }) {
-  const industry = useStateField(`${at}.industry`, card.industry);
-  const all = useStateField(`${at}.all`, false);
+export function Clients({ card }: { card: PropsOf<'Clients'> }) {
+  const key = useCardKey();
+  const industry = useStateField(`${key}.industry`, card.industry);
+  const all = useStateField(`${key}.all`, false);
+  const wall = useStateField<unknown>(`${key}.wall`);
   const items = list(card.data?.items);
   const picked = typeof industry.value === 'string' ? industry.value : '';
-  const industries = industryFilters(items);
-  const filtering = items.length >= FILTER_MIN && industries.length > 1;
+  const kept = storedWall(wall.value);
+  const whole = useMemo(
+    () =>
+      picked === '' && items.length > 0
+        ? { industries: industryFilters(items), total: items.length }
+        : null,
+    [picked, items],
+  );
+  const shown = whole ?? kept ?? { industries: industryFilters(items), total: items.length };
+  useEffect(() => {
+    if (whole !== null && JSON.stringify(whole) !== JSON.stringify(storedWall(wall.value))) {
+      wall.setValue(whole);
+    }
+  }, [whole, wall]);
+  const industries = shown.industries;
+  const filtering = shown.total >= FILTER_MIN && industries.length > 1;
   const matching = picked === '' ? items : items.filter((item) => item.industry === picked);
   const visible = all.value === true || picked !== '' ? matching : matching.slice(0, SHOWN);
 

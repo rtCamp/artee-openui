@@ -40,7 +40,9 @@ describe('the core and React libraries', () => {
     expect(model['Ask']?.signature).toMatch(
       /^Ask\(q: string, style\?: "one" \| "multi", about\?: string, options: string\[\]\)/,
     );
-    expect(model['Handoff']?.signature).toMatch(/^Handoff\(rows\?: [^,]*\)/);
+    expect(model['Handoff']?.signature).toMatch(
+      /^Handoff\(rows\?: \{label: string, value: string\}\[\]\)/,
+    );
     expect(Object.keys(model)).toEqual(COMPONENT_NAMES);
     expect(model['Cases']?.signature).toMatch(/^Cases\(data: CasesData\)/);
     expect(model['Stats']?.signature).toContain('{value: string, label: string}[]');

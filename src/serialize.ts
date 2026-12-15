@@ -1,6 +1,7 @@
 import { jsonToOpenUI, type ElementNode, type Library } from '@openuidev/lang-core';
 
-import { COMPONENT_NAMES } from './library.js';
+import { arteeLibrary } from './library.js';
+import { COMPONENT_NAMES } from './names.js';
 import { CARD_SCHEMAS, type ModelledKind, type WireCard } from './schemas.js';
 
 function isModelled(kind: string): kind is ModelledKind {
@@ -34,8 +35,8 @@ export function cardElement(card: WireCard): ElementNode {
  * OpenUI renderer to draw.
  *
  * @param cards   The reply's cards, in order.
- * @param library The ArTee library, for each component's argument order.
+ * @param library The library, for each component's argument order; ArTee's by default.
  */
-export function cardsToOpenUI(cards: readonly WireCard[], library: Library): string {
+export function cardsToOpenUI(cards: readonly WireCard[], library: Library = arteeLibrary): string {
   return jsonToOpenUI(element('Reply', { cards: cards.map(cardElement) }), library);
 }

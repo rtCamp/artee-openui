@@ -1,8 +1,8 @@
 import { ArrowRight } from 'lucide-react';
 import { Fragment } from 'react';
 
-import type { CardProps } from '../schemas.js';
-import { Framed } from './Frame.js';
+import { Framed } from '@/cards/Frame';
+import type { CardProps } from '@/schemas';
 
 const LEVELS = { high: 'High', medium: 'Medium', low: 'Low' } as const;
 

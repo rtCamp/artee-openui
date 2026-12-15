@@ -9,9 +9,9 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 
-import type { CardProps } from '../schemas.js';
-import { Framed } from './Frame.js';
-import { initials, readingMeta } from './text.js';
+import { Framed } from '@/cards/Frame';
+import { initials, readingMeta } from '@/cards/text';
+import type { CardProps } from '@/schemas';
 
 const READING_ICONS: Record<string, LucideIcon> = {
   Handbook: BookOpen,

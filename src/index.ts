@@ -1,6 +1,6 @@
-export { ACTIONS, cardActions, readAction, type ArteeAction, type CardActions } from './actions.js';
-export { ArteeCards, type ArteeCardsProps } from './ArteeCards.js';
-export { AnsweredCard, CardSkeleton } from './cards/Standalone.js';
+export { ACTIONS, cardActions, readAction, type ArteeAction, type CardActions } from '@/actions';
+export { ArteeCards, type ArteeCardsProps } from '@/ArteeCards';
+export { AnsweredCard, CardSkeleton } from '@/cards/Standalone';
 export {
   ArteeCardsProvider,
   useArteeCards,
@@ -9,14 +9,14 @@ export {
   type QuestionState,
   type RenderHandoffForm,
   type TeamInfo,
-} from './context.js';
-export { arteeLibrary, COMPONENT_NAMES, type ArteeLibrary } from './library.js';
-export { arteePrompt } from './prompt.js';
+} from '@/context';
+export { arteeLibrary, COMPONENT_NAMES, type ArteeLibrary } from '@/library';
+export { arteePrompt } from '@/prompt';
 export {
   CARD_SCHEMAS,
   type CardOf,
   type CardProps,
   type ModelledKind,
   type WireCard,
-} from './schemas.js';
-export { cardElement, cardsToOpenUI } from './serialize.js';
+} from '@/schemas';
+export { cardElement, cardsToOpenUI } from '@/serialize';

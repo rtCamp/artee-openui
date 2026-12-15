@@ -1,7 +1,7 @@
 import { ArrowRight, Check } from 'lucide-react';
 import { useState, type CSSProperties } from 'react';
 
-import { useNumberKeys } from './numberKeys.js';
+import { useNumberKeys } from '@/cards/numberKeys';
 
 const SHORT_OPTION = 48;
 

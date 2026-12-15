@@ -1,8 +1,8 @@
 import { useState } from 'react';
 
-import { useCardActions, useQuestion } from '../context.js';
-import type { CardProps } from '../schemas.js';
-import { READY_ANSWERS, readyBand, readyMessage, scoreIn } from './readiness.js';
+import { READY_ANSWERS, readyBand, readyMessage, scoreIn } from '@/cards/readiness';
+import { useCardActions, useQuestion } from '@/context';
+import type { CardProps } from '@/schemas';
 
 type ReadyCheck = CardProps<'ready'>;
 

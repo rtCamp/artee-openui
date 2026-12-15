@@ -1,8 +1,8 @@
 import { Check, Sparkles } from 'lucide-react';
 import { useState } from 'react';
 
-import { useArteeCards, type HandoffCard, type TeamInfo } from '../context.js';
-import { BriefRows } from './BriefRows.js';
+import { BriefRows } from '@/cards/BriefRows';
+import { useArteeCards, type HandoffCard, type TeamInfo } from '@/context';
 
 /**
  * Who reads the visitor's message, with their photo and how soon they reply.

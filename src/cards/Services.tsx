@@ -9,9 +9,9 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 
-import { useCardActions } from '../context.js';
-import type { CardProps } from '../schemas.js';
-import { Bare } from './Frame.js';
+import { Bare } from '@/cards/Frame';
+import { useCardActions } from '@/context';
+import type { CardProps } from '@/schemas';
 
 const ICONS: [RegExp, LucideIcon][] = [
   [/migrat|move/i, ArrowRightLeft],

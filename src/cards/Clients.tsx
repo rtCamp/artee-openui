@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
-import type { CardProps } from '../schemas.js';
-import { Framed } from './Frame.js';
+import { Framed } from '@/cards/Frame';
+import type { CardProps } from '@/schemas';
 
 const SHOWN = 12;
 const FILTER_MIN = 6;

@@ -1,6 +1,6 @@
-import { useArteeCards } from '../context.js';
-import type { CardProps } from '../schemas.js';
-import { Bare } from './Frame.js';
+import { Bare } from '@/cards/Frame';
+import { useArteeCards } from '@/context';
+import type { CardProps } from '@/schemas';
 
 /**
  * A slice of pizza, drawn in the card's colours.

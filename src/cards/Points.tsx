@@ -1,5 +1,5 @@
-import type { CardProps } from '../schemas.js';
-import { Framed } from './Frame.js';
+import { Framed } from '@/cards/Frame';
+import type { CardProps } from '@/schemas';
 
 /**
  * Two to four parallel facts, each a short lead and one sentence.

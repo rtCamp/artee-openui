@@ -1,10 +1,10 @@
 import { ArrowUpRight, Check, ExternalLink } from 'lucide-react';
 import { useState } from 'react';
 
-import { useArteeCards, useCardActions } from '../context.js';
-import type { CardProps } from '../schemas.js';
-import { Framed } from './Frame.js';
-import { siteHost } from './text.js';
+import { Framed } from '@/cards/Frame';
+import { siteHost } from '@/cards/text';
+import { useArteeCards, useCardActions } from '@/context';
+import type { CardProps } from '@/schemas';
 
 /**
  * A product's logo, or its first letter on a tile when it has none or the

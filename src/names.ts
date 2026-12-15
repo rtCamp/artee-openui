@@ -1,4 +1,4 @@
-import type { ModelledKind } from './schemas.js';
+import type { ModelledKind } from '@/schemas';
 
 export const COMPONENT_NAMES: Record<ModelledKind, string> = {
   compare: 'Compare',

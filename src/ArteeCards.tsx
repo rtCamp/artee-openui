@@ -1,11 +1,11 @@
 import { Renderer } from '@openuidev/react-lang';
 import { useMemo } from 'react';
 
-import { readAction, type ArteeAction } from './actions.js';
-import { ArteeCardsProvider, type ArteeCardsContextValue } from './context.js';
-import { arteeLibrary } from './library.js';
-import type { WireCard } from './schemas.js';
-import { cardsToOpenUI } from './serialize.js';
+import { readAction, type ArteeAction } from '@/actions';
+import { ArteeCardsProvider, type ArteeCardsContextValue } from '@/context';
+import { arteeLibrary } from '@/library';
+import type { WireCard } from '@/schemas';
+import { cardsToOpenUI } from '@/serialize';
 
 export interface ArteeCardsProps extends ArteeCardsContextValue {
   cards: readonly WireCard[];

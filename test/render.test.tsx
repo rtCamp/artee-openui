@@ -1,8 +1,9 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 
-import { ArteeCards, type ArteeCardsProps } from '../src/ArteeCards.js';
-import { CARDS, ask, compare, handoff } from './fixtures.js';
+import { ArteeCards, type ArteeCardsProps } from '@/ArteeCards';
+
+import { CARDS, ask, compare, handoff } from './fixtures';
 
 function render(props: Omit<ArteeCardsProps, 'onAction'>): string {
   return renderToStaticMarkup(<ArteeCards {...props} onAction={() => undefined} />);

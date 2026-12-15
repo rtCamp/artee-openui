@@ -1,8 +1,8 @@
 import { useIsStreaming, useTriggerAction } from '@openuidev/react-lang';
 import { createContext, useContext, useMemo, type ReactNode } from 'react';
 
-import { cardActions, type CardActions } from './actions.js';
-import type { CardProps } from './schemas.js';
+import { cardActions, type CardActions } from '@/actions';
+import type { CardProps } from '@/schemas';
 
 export interface QuestionState {
   answer?: string | undefined;

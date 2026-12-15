@@ -1,4 +1,4 @@
-import type { CardProps } from '../schemas.js';
+import type { CardProps } from '@/schemas';
 
 type ReadyCheck = CardProps<'ready'>;
 

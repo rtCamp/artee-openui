@@ -1,6 +1,6 @@
 import type { PromptOptions } from '@openuidev/lang-core';
 
-import { arteeLibrary } from './library.js';
+import { arteeLibrary } from '@/library';
 
 /**
  * The instructions that teach a model to answer in ArTee's components, as

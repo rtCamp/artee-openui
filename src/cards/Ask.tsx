@@ -1,8 +1,8 @@
 import { useId } from 'react';
 
-import { useCardActions, useQuestion } from '../context.js';
-import type { CardProps } from '../schemas.js';
-import { ChoiceCard } from './ChoiceCard.js';
+import { ChoiceCard } from '@/cards/ChoiceCard';
+import { useCardActions, useQuestion } from '@/context';
+import type { CardProps } from '@/schemas';
 
 /**
  * A question the assistant asked, while it waits for an answer: its options

@@ -1,10 +1,11 @@
 import { createParser } from '@openuidev/lang-core';
 import { describe, expect, it } from 'vitest';
 
-import { readAction } from '../src/actions.js';
-import { arteeLibrary } from '../src/library.js';
-import { cardElement, cardsToOpenUI } from '../src/serialize.js';
-import { CARDS, ask, compare } from './fixtures.js';
+import { readAction } from '@/actions';
+import { arteeLibrary } from '@/library';
+import { cardElement, cardsToOpenUI } from '@/serialize';
+
+import { CARDS, ask, compare } from './fixtures';
 
 type Parsed = { typeName: string; props: Record<string, unknown> };
 

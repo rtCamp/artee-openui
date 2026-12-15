@@ -1,8 +1,8 @@
 import { jsonToOpenUI, type ElementNode, type Library } from '@openuidev/lang-core';
 
-import { arteeLibrary } from './library.js';
-import { COMPONENT_NAMES } from './names.js';
-import { CARD_SCHEMAS, type ModelledKind, type WireCard } from './schemas.js';
+import { arteeLibrary } from '@/library';
+import { COMPONENT_NAMES } from '@/names';
+import { CARD_SCHEMAS, type ModelledKind, type WireCard } from '@/schemas';
 
 function isModelled(kind: string): kind is ModelledKind {
   return Object.hasOwn(CARD_SCHEMAS, kind);

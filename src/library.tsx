@@ -2,22 +2,22 @@ import { createLibrary, defineComponent } from '@openuidev/react-lang';
 import { Fragment, type ReactNode } from 'react';
 import { z } from 'zod';
 
-import { Ask, Range, Suggestions } from './cards/Ask.js';
-import { Cases } from './cards/Cases.js';
-import { Clients } from './cards/Clients.js';
-import { Compare } from './cards/Compare.js';
-import { Handoff } from './cards/Handoff.js';
-import { Meme } from './cards/Meme.js';
-import { Flow, Risks } from './cards/Plan.js';
-import { KeyPoints, Stats, Timeline } from './cards/Points.js';
-import { Product, Products, Redirect } from './cards/Products.js';
-import { Quote, Reading } from './cards/Proof.js';
-import { Ready } from './cards/Ready.js';
-import { Services } from './cards/Services.js';
-import { COMPONENT_NAMES, DESCRIPTIONS } from './names.js';
-import { CARD_SCHEMAS, cardProps, type CardProps, type ModelledKind } from './schemas.js';
+import { Ask, Range, Suggestions } from '@/cards/Ask';
+import { Cases } from '@/cards/Cases';
+import { Clients } from '@/cards/Clients';
+import { Compare } from '@/cards/Compare';
+import { Handoff } from '@/cards/Handoff';
+import { Meme } from '@/cards/Meme';
+import { Flow, Risks } from '@/cards/Plan';
+import { KeyPoints, Stats, Timeline } from '@/cards/Points';
+import { Product, Products, Redirect } from '@/cards/Products';
+import { Quote, Reading } from '@/cards/Proof';
+import { Ready } from '@/cards/Ready';
+import { Services } from '@/cards/Services';
+import { COMPONENT_NAMES, DESCRIPTIONS } from '@/names';
+import { CARD_SCHEMAS, cardProps, type CardProps, type ModelledKind } from '@/schemas';
 
-export { COMPONENT_NAMES } from './names.js';
+export { COMPONENT_NAMES } from '@/names';
 
 /**
  * One card kind as an OpenUI component: its name, its props and the markup

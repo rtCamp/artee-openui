@@ -1,10 +1,10 @@
 import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useRef, useState } from 'react';
 
-import { useArteeCards } from '../context.js';
-import type { CardProps } from '../schemas.js';
-import { Bare } from './Frame.js';
-import { initials, prefersReducedMotion } from './text.js';
+import { Bare } from '@/cards/Frame';
+import { initials, prefersReducedMotion } from '@/cards/text';
+import { useArteeCards } from '@/context';
+import type { CardProps } from '@/schemas';
 
 type CaseStudy = CardProps<'cases'>['items'][number];
 

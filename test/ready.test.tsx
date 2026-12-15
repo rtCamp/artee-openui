@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import type { ArteeAction } from '@/actions';
 import { ArteeCards, type ArteeCardsProps } from '@/ArteeCards';
 import { readyDone } from '@/cards/readiness';
+import { bandStarts, gaugePoint } from '@/cards/ReadyResult';
 import { click, mount } from './mount';
 
 type Mounted = Awaited<ReturnType<typeof mount>>;
@@ -74,6 +75,18 @@ describe('the readiness check', () => {
     expect(container.querySelector('.artee-gauge__meaning')?.textContent).toBe('Start planning.');
   });
 
+  it('draws the score on a half-circle with a tick at each band start', async () => {
+    const { container } = await draw({
+      questions: { r1: { answer: 'Readiness score: 50 of 100, Ready with prep work.' } },
+    });
+    expect(container.querySelectorAll('.artee-gauge__tick')).toHaveLength(2);
+    const marker = container.querySelector('.artee-gauge__marker');
+    expect(marker?.getAttribute('cx')).toBe('75');
+    expect(marker?.getAttribute('cy')).toBe('20');
+    expect(container.querySelector('.artee-gauge__score')?.textContent).toBe('50');
+    expect(container.querySelector('.artee-gauge__band')?.textContent).toBe('Ready with prep work');
+  });
+
   it("prefers the page's answer and anchor over its own", async () => {
     const { container } = await draw({
       questions: { r1: { answer: 'Readiness score: 20 of 100, Early.', anchor: 'turn-9' } },
@@ -111,7 +124,19 @@ describe('the readiness check', () => {
   });
 });
 
-describe('the readiness state', () => {
+describe('the gauge geometry', () => {
+  it('runs from the left end at 0 over the top at 50 to the right end at 100', () => {
+    expect(gaugePoint(0, 60)).toEqual({ x: 15, y: 80 });
+    expect(gaugePoint(50, 60)).toEqual({ x: 75, y: 20 });
+    expect(gaugePoint(100, 60)).toEqual({ x: 135, y: 80 });
+    expect(gaugePoint(140, 60)).toEqual(gaugePoint(100, 60));
+  });
+
+  it('marks each band start above the lowest, once, in order', () => {
+    expect(bandStarts(READY)).toEqual([40, 70]);
+    expect(bandStarts({ ...READY, bands: [{ min: 0, label: 'Any', meaning: '' }] })).toEqual([]);
+  });
+
   it('reads how a check was closed from its state', () => {
     expect(readyDone({ answer: 'Readiness score: 5 of 100, Early.' })).toEqual({
       answer: 'Readiness score: 5 of 100, Early.',

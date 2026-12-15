@@ -112,6 +112,17 @@
   stroke: var(--artee-line-soft);
 }
 
+.artee-gauge__tick {
+  stroke: var(--artee-white);
+  stroke-width: var(--artee-gauge-tick);
+}
+
+.artee-gauge__marker {
+  fill: var(--artee-white);
+  stroke: var(--artee-black);
+  stroke-width: var(--artee-gauge-marker-stroke);
+}
+
 .artee-gauge__from {
   stop-color: var(--artee-red);
 }

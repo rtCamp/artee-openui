@@ -27,6 +27,7 @@ export interface ArteeCardsContextValue {
   sent?: readonly string[] | undefined;
   image?: ((url: string) => string | undefined) | undefined;
   renderHandoffForm?: RenderHandoffForm | undefined;
+  handoffFormCard?: boolean | undefined;
 }
 
 const ArteeCardsContext = createContext<ArteeCardsContextValue>({});
@@ -34,7 +35,8 @@ const ArteeCardsContext = createContext<ArteeCardsContextValue>({});
 /**
  * What only the page knows, for the cards under it: each question card's
  * state, the mascot's image, the team's details, the handoffs already sent,
- * the pages' featured images and the handoff form.
+ * the pages' featured images, the handoff form, and whether that form draws
+ * the whole open handoff card.
  *
  * @param props The page's state and the cards' tree.
  */
@@ -46,10 +48,11 @@ export function ArteeCardsProvider({
   sent,
   image,
   renderHandoffForm,
+  handoffFormCard,
 }: ArteeCardsContextValue & { children: ReactNode }) {
   const value = useMemo(
-    () => ({ questions, mascot, team, sent, image, renderHandoffForm }),
-    [questions, mascot, team, sent, image, renderHandoffForm],
+    () => ({ questions, mascot, team, sent, image, renderHandoffForm, handoffFormCard }),
+    [questions, mascot, team, sent, image, renderHandoffForm, handoffFormCard],
   );
   return <ArteeCardsContext.Provider value={value}>{children}</ArteeCardsContext.Provider>;
 }

@@ -75,6 +75,22 @@ describe('a reply drawn by ArteeCards', () => {
     expect(sent).toContain('<p>Book a call</p>');
   });
 
+  it("leaves the whole open handoff card to a page's form that draws it", () => {
+    const html = render({
+      cards: [handoff],
+      handoffFormCard: true,
+      renderHandoffForm: (card) => <form className="page-card">{card.id}</form>,
+    });
+    expect(html).toContain('<form class="page-card">h1</form>');
+    expect(html).not.toContain('aipwc-handoff');
+  });
+
+  it('turns suggestions off while the reply streams', () => {
+    const suggestions = { kind: 'suggestions', items: [{ label: 'How long does it take?' }] };
+    expect(render({ cards: [suggestions] })).not.toContain('disabled');
+    expect(render({ cards: [suggestions], streaming: true })).toContain('disabled');
+  });
+
   it('draws nothing for a kind it does not model', () => {
     expect(render({ cards: [{ kind: 'pattern', pattern: 'hero', data: {} }] })).toContain(
       '<div class="artee-cards"></div>',

@@ -1,3 +1,4 @@
+import { useIsStreaming } from '@openuidev/react-lang';
 import { useId } from 'react';
 
 import { ChoiceCard } from '@/cards/ChoiceCard';
@@ -37,7 +38,8 @@ export function Ask({ card }: { card: CardProps<'ask'> }) {
 
 /**
  * The follow-up questions a reply suggests: one to a row, each sent with a
- * tap or its number key as the visitor's message.
+ * tap or its number key as the visitor's message; off while the reply
+ * streams.
  *
  * @param props      The card.
  * @param props.card The suggestions.
@@ -45,6 +47,7 @@ export function Ask({ card }: { card: CardProps<'ask'> }) {
 export function Suggestions({ card }: { card: CardProps<'suggestions'> }) {
   const { send } = useCardActions();
   const id = useId();
+  const disabled = useIsStreaming();
   if (card.items.length === 0) {
     return null;
   }
@@ -59,6 +62,7 @@ export function Suggestions({ card }: { card: CardProps<'suggestions'> }) {
           send(label);
         }
       }}
+      disabled={disabled}
     />
   );
 }

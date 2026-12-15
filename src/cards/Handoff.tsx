@@ -26,14 +26,15 @@ function TeamHead({ team, title }: { team: TeamInfo | undefined; title: string }
 /**
  * The way to the team: an invitation with a button when the reply only
  * offers it, then the brief filled in from the chat with the page's form in
- * its place, and a confirmation once the page says it was sent. Nothing when
- * the page has no form.
+ * its place (or the page's form alone, when it draws the whole card), and a
+ * confirmation once the page says it was sent. Nothing when the page has no
+ * form.
  *
  * @param props      The card.
  * @param props.card The handoff card.
  */
 export function Handoff({ card }: { card: HandoffCard }) {
-  const { team, sent, renderHandoffForm } = useArteeCards();
+  const { team, sent, renderHandoffForm, handoffFormCard } = useArteeCards();
   const [open, setOpen] = useState(card.invite !== true);
   const [rows, setRows] = useState(card.rows);
   if (renderHandoffForm === undefined) {
@@ -75,6 +76,10 @@ export function Handoff({ card }: { card: HandoffCard }) {
         </button>
       </div>
     );
+  }
+
+  if (handoffFormCard === true) {
+    return <>{renderHandoffForm(card, { sent: false })}</>;
   }
 
   return (

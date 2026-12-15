@@ -78,6 +78,9 @@ function Reply({ cards, questions, sent, onSend, onSkip }) {
 - `renderHandoffForm`: `(card, { sent }) => ReactNode`, your form (its
   submission, reCAPTCHA) under the brief, or what follows "Message sent".
   Without it, `Handoff` draws nothing.
+- `handoffFormCard`: true when your form draws the whole open handoff card
+  (the team, the brief and the fields); the package then draws only the
+  invitation and the "Message sent" confirmation around it.
 
 `card.rows` in `renderHandoffForm` holds the brief as the visitor edited it.
 Inside the handoff card, a form can use the package's classes:

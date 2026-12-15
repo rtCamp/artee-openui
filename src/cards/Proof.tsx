@@ -35,10 +35,10 @@ export function Quote({ card }: { card: PropsOf<'Quote'> }) {
       {() =>
         quote && (
           <Framed kind="quote">
-            <figure className="aipwc-quote">
+            <figure className="artee-quote">
               <blockquote>{quote.text}</blockquote>
-              <figcaption className="aipwc-quote__who">
-                <span className="aipwc-quote__face" aria-hidden="true">
+              <figcaption className="artee-quote__who">
+                <span className="artee-quote__face" aria-hidden="true">
                   {initials(quote.name ?? '')}
                 </span>
                 <span>
@@ -46,9 +46,9 @@ export function Quote({ card }: { card: PropsOf<'Quote'> }) {
                   {quote.role}
                 </span>
                 {quote.url && (
-                  <Link className="aipwc-case__link aipwc-quote__link" href={quote.url}>
+                  <Link className="artee-case__link artee-quote__link" href={quote.url}>
                     Read the case study
-                    <ArrowRight className="aipwc-icon aipwc-icon--xs" aria-hidden="true" />
+                    <ArrowRight className="artee-icon artee-icon--xs" aria-hidden="true" />
                   </Link>
                 )}
               </figcaption>
@@ -74,20 +74,20 @@ export function Reading({ card }: { card: PropsOf<'Reading'> }) {
     <DataCard kind="reading" empty={items.length === 0}>
       {() => (
         <Framed kind="reading" title={title}>
-          <ul className="aipwc-reads" aria-label={title ?? 'Read next'}>
+          <ul className="artee-reads" aria-label={title ?? 'Read next'}>
             {items.map((item, index) => {
               const Icon = READING_ICONS[item.type] ?? FileText;
               return (
                 <li key={index}>
-                  <Link className="aipwc-read" href={item.url}>
-                    <span className="aipwc-read__icon" aria-hidden="true">
-                      <Icon className="aipwc-icon aipwc-icon--md" />
+                  <Link className="artee-read" href={item.url}>
+                    <span className="artee-read__icon" aria-hidden="true">
+                      <Icon className="artee-icon artee-icon--md" />
                     </span>
-                    <span className="aipwc-read__text">
+                    <span className="artee-read__text">
                       <b>{item.title}</b>
-                      <span className="aipwc-read__meta">{readingMeta(item)}</span>
+                      <span className="artee-read__meta">{readingMeta(item)}</span>
                     </span>
-                    <ChevronRight className="aipwc-read__go" aria-hidden="true" />
+                    <ChevronRight className="artee-read__go" aria-hidden="true" />
                   </Link>
                 </li>
               );

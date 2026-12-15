@@ -79,10 +79,10 @@ export function TextField({
   };
 
   return (
-    <label className={`aipwc-field${full ? ' aipwc-handoff__full' : ''}`} htmlFor={`${id}-${name}`}>
-      <span className="aipwc-field__label">
+    <label className={`artee-field${full ? ' artee-handoff__full' : ''}`} htmlFor={`${id}-${name}`}>
+      <span className="artee-field__label">
         {label}
-        {rules.required !== true && <span className="aipwc-field__optional"> (optional)</span>}
+        {rules.required !== true && <span className="artee-field__optional"> (optional)</span>}
       </span>
       {multiline ? (
         <textarea {...common} rows={3} onChange={(event) => change(event.target.value)} />
@@ -96,7 +96,7 @@ export function TextField({
         />
       )}
       {error !== undefined && (
-        <span className="aipwc-field__error" id={`${id}-${name}-error`} role="alert">
+        <span className="artee-field__error" id={`${id}-${name}-error`} role="alert">
           {error}
         </span>
       )}
@@ -117,7 +117,7 @@ export function TrapField({ name }: { name: string }) {
   const setFieldValue = useSetFieldValue();
   const raw: unknown = getFieldValue(formName, name);
   return (
-    <label className="aipwc-visually-hidden" aria-hidden="true">
+    <label className="artee-visually-hidden" aria-hidden="true">
       Website
       <input
         type="text"

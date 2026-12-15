@@ -98,9 +98,9 @@ export function DataCard({
   const { waiting, failed } = useCardData();
   if (failed) {
     return (
-      <div className="aipwc-error artee-query-error" role="alert" data-kind={kind}>
+      <div className="artee-error artee-query-error" role="alert" data-kind={kind}>
         <span>This card did not load.</span>
-        <Renderer.Retry className="aipwc-link-button">Try again</Renderer.Retry>
+        <Renderer.Retry className="artee-link-button">Try again</Renderer.Retry>
       </div>
     );
   }

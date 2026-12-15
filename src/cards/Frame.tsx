@@ -22,8 +22,8 @@ export function Framed({
 }) {
   const stage = useStage();
   return (
-    <section className={`aipwc-show aipwc-show--${kind} ${stage}`.trim()}>
-      {title && <h3 className="aipwc-show__head">{title}</h3>}
+    <section className={`artee-show artee-show--${kind} ${stage}`.trim()}>
+      {title && <h3 className="artee-show__head">{title}</h3>}
       {children}
     </section>
   );

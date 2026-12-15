@@ -32,26 +32,26 @@ function CaseCard({
 }) {
   const metrics = list(item.metrics);
   return (
-    <li className="aipwc-show aipwc-case">
-      <div className={`aipwc-case__face${image !== '' ? ' has-image' : ''}`}>
+    <li className="artee-show artee-case">
+      <div className={`artee-case__face${image !== '' ? ' has-image' : ''}`}>
         {image !== '' ? (
-          <img className="aipwc-case__image" src={image} alt="" loading="lazy" onError={onBroken} />
+          <img className="artee-case__image" src={image} alt="" loading="lazy" onError={onBroken} />
         ) : (
-          <span className="aipwc-case__initials" aria-hidden="true">
+          <span className="artee-case__initials" aria-hidden="true">
             {initials(item.client ?? '')}
           </span>
         )}
-        {item.industry && <span className="aipwc-case__industry">{item.industry}</span>}
+        {item.industry && <span className="artee-case__industry">{item.industry}</span>}
       </div>
-      <div className="aipwc-case__body">
-        {item.match && <span className="aipwc-case__match">{item.match}</span>}
-        {item.client !== item.title && <span className="aipwc-case__client">{item.client}</span>}
-        <h4 className="aipwc-case__title">{item.title}</h4>
+      <div className="artee-case__body">
+        {item.match && <span className="artee-case__match">{item.match}</span>}
+        {item.client !== item.title && <span className="artee-case__client">{item.client}</span>}
+        <h4 className="artee-case__title">{item.title}</h4>
         {metrics.length === 0 && item.summary && (
-          <p className="aipwc-case__summary">{item.summary}</p>
+          <p className="artee-case__summary">{item.summary}</p>
         )}
         {metrics.length > 0 && (
-          <dl className="aipwc-case__metrics">
+          <dl className="artee-case__metrics">
             {metrics.map((metric, index) => (
               <div key={index}>
                 <dt>{metric.label}</dt>
@@ -61,9 +61,9 @@ function CaseCard({
           </dl>
         )}
         {item.url && (
-          <Link className="aipwc-case__link" href={item.url}>
+          <Link className="artee-case__link" href={item.url}>
             Read the case study
-            <ArrowRight className="aipwc-icon aipwc-icon--xs" aria-hidden="true" />
+            <ArrowRight className="artee-icon artee-icon--xs" aria-hidden="true" />
           </Link>
         )}
       </div>
@@ -99,7 +99,7 @@ export function Cases({ card }: { card: PropsOf<'Cases'> }) {
         <Bare>
           <ul
             ref={scroller}
-            className={`aipwc-cases${one ? ' aipwc-cases--one' : ''}`}
+            className={`artee-cases${one ? ' artee-cases--one' : ''}`}
             aria-label="Case studies"
           >
             {items.map((item, index) => (
@@ -112,12 +112,12 @@ export function Cases({ card }: { card: PropsOf<'Cases'> }) {
             ))}
           </ul>
           {!one && (
-            <div className="aipwc-cases__nav">
+            <div className="artee-cases__nav">
               <button type="button" aria-label="Previous case study" onClick={() => scroll(-1)}>
-                <ChevronLeft className="aipwc-icon aipwc-icon--sm" aria-hidden="true" />
+                <ChevronLeft className="artee-icon artee-icon--sm" aria-hidden="true" />
               </button>
               <button type="button" aria-label="Next case study" onClick={() => scroll(1)}>
-                <ChevronRight className="aipwc-icon aipwc-icon--sm" aria-hidden="true" />
+                <ChevronRight className="artee-icon artee-icon--sm" aria-hidden="true" />
               </button>
             </div>
           )}

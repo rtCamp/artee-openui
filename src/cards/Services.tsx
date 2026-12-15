@@ -49,7 +49,7 @@ export function Services({ card }: { card: PropsOf<'Services'> }) {
     <DataCard kind="services" empty={items.length === 0}>
       {() => (
         <Bare>
-          <div className="aipwc-services" role="group" aria-label="Service lines">
+          <div className="artee-services" role="group" aria-label="Service lines">
             {items.map((item, index) => {
               const Icon = serviceIcon(item.name ?? '');
               const fits = focus.includes(item.name);
@@ -57,14 +57,14 @@ export function Services({ card }: { card: PropsOf<'Services'> }) {
                 <button
                   key={index}
                   type="button"
-                  className={`aipwc-service${fits ? ' is-focus' : ''}`}
+                  className={`artee-service${fits ? ' is-focus' : ''}`}
                   disabled={readOnly}
                   onClick={() => send(item.name)}
                 >
-                  <Icon className="aipwc-service__icon" aria-hidden="true" />
-                  <span className="aipwc-service__name">{item.name}</span>
-                  <span className="aipwc-service__line">{item.line}</span>
-                  {fits && <span className="aipwc-service__fit">Fits what you told us</span>}
+                  <Icon className="artee-service__icon" aria-hidden="true" />
+                  <span className="artee-service__name">{item.name}</span>
+                  <span className="artee-service__line">{item.line}</span>
+                  {fits && <span className="artee-service__fit">Fits what you told us</span>}
                 </button>
               );
             })}

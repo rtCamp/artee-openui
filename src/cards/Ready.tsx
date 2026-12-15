@@ -30,39 +30,39 @@ export function ReadyResult({
 }) {
   const score = scoreIn(answer) ?? 0;
   const band = readyBand(card, score);
-  const gradient = `aipwc-gauge-${card.id}`;
+  const gradient = `artee-gauge-${card.id}`;
   return (
     <section
-      className="aipwc-ready aipwc-ready--done"
+      className="artee-ready artee-ready--done"
       data-answered={card.id}
       {...(anchor !== undefined ? { id: anchor } : {})}
     >
-      <div className="aipwc-ready__head">
-        <h3 className="aipwc-ready__title">{card.question}</h3>
+      <div className="artee-ready__head">
+        <h3 className="artee-ready__title">{card.question}</h3>
       </div>
-      <div className="aipwc-gauge">
+      <div className="artee-gauge">
         <svg viewBox="0 0 150 88" role="img" aria-label={`Score ${score} out of 100`}>
           <defs>
             <linearGradient id={gradient} x1="0" x2="1">
-              <stop offset="0" className="aipwc-gauge__from" />
-              <stop offset="1" className="aipwc-gauge__to" />
+              <stop offset="0" className="artee-gauge__from" />
+              <stop offset="1" className="artee-gauge__to" />
             </linearGradient>
           </defs>
-          <path className="aipwc-gauge__track" d={ARC} />
+          <path className="artee-gauge__track" d={ARC} />
           <path
-            className="aipwc-gauge__value"
+            className="artee-gauge__value"
             d={ARC}
             stroke={`url(#${gradient})`}
             strokeDasharray={`${((score / 100) * ARC_LENGTH).toFixed(1)} 999`}
           />
-          <text x="75" y="76" textAnchor="middle" className="aipwc-gauge__score">
+          <text x="75" y="76" textAnchor="middle" className="artee-gauge__score">
             {score}
           </text>
         </svg>
         {band && (
           <div>
-            <p className="aipwc-gauge__band">{band.label}</p>
-            <p className="aipwc-gauge__meaning">{band.meaning}</p>
+            <p className="artee-gauge__band">{band.label}</p>
+            <p className="artee-gauge__meaning">{band.meaning}</p>
           </div>
         )}
       </div>
@@ -88,16 +88,16 @@ function ReadyQuestions({ card, disabled }: { card: ReadyCheck; disabled: boolea
     field.setValue(picks.map((value, at) => (at === index ? choice : value)));
 
   return (
-    <section className="aipwc-ready aipwc-stage aipwc-stage--1" data-ask={card.id}>
-      <div className="aipwc-ready__head">
-        <h3 className="aipwc-ready__title">{card.question}</h3>
-        <span className="aipwc-ready__count">{`${answered} of ${questions.length} answered`}</span>
+    <section className="artee-ready artee-stage artee-stage--1" data-ask={card.id}>
+      <div className="artee-ready__head">
+        <h3 className="artee-ready__title">{card.question}</h3>
+        <span className="artee-ready__count">{`${answered} of ${questions.length} answered`}</span>
       </div>
-      <ol className="aipwc-ready__list">
+      <ol className="artee-ready__list">
         {questions.map((question, index) => (
-          <li key={index} className="aipwc-ready__row">
+          <li key={index} className="artee-ready__row">
             <span>{question.text}</span>
-            <span className="aipwc-segm" role="group" aria-label={question.text}>
+            <span className="artee-segm" role="group" aria-label={question.text}>
               {READY_ANSWERS.map((word, choice) => (
                 <button
                   key={word}
@@ -113,10 +113,10 @@ function ReadyQuestions({ card, disabled }: { card: ReadyCheck; disabled: boolea
           </li>
         ))}
       </ol>
-      <div className="aipwc-ready__foot">
+      <div className="artee-ready__foot">
         <button
           type="button"
-          className="aipwc-button aipwc-button--primary aipwc-button--sm"
+          className="artee-button artee-button--primary artee-button--sm"
           disabled={disabled || answered < questions.length}
           onClick={() => answer(card.id, readyMessage(card, picks))}
         >
@@ -124,7 +124,7 @@ function ReadyQuestions({ card, disabled }: { card: ReadyCheck; disabled: boolea
         </button>
         <button
           type="button"
-          className="aipwc-link-button"
+          className="artee-link-button"
           disabled={disabled}
           onClick={() => skip(card.id)}
         >

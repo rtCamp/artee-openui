@@ -33,10 +33,10 @@ const NOTES_RULES = { maxLength: 2000 };
  */
 function TeamHead({ team, title }: { team: TeamInfo | undefined; title: string }) {
   return (
-    <div className="aipwc-handoff__head">
-      {team?.photo && <img className="aipwc-handoff__photo" src={team.photo} alt="" />}
-      <p className="aipwc-handoff__lead">
-        <b className="aipwc-handoff__title">{title}</b>
+    <div className="artee-handoff__head">
+      {team?.photo && <img className="artee-handoff__photo" src={team.photo} alt="" />}
+      <p className="artee-handoff__lead">
+        <b className="artee-handoff__title">{title}</b>
         {team?.responseTime}
       </p>
     </div>
@@ -92,7 +92,7 @@ function HandoffForm({
       <FormValidationContext.Provider value={validation}>
         <form
           ref={form}
-          className="aipwc-card aipwc-handoff aipwc-stage aipwc-stage--1"
+          className="artee-card artee-handoff artee-stage artee-stage--1"
           aria-label={label}
           noValidate
           onSubmit={(event) => {
@@ -108,11 +108,11 @@ function HandoffForm({
           }}
         >
           <TeamHead team={team} title={`${who} reads every message.`} />
-          <div className="aipwc-handoff__body">
+          <div className="artee-handoff__body">
             {rows.length > 0 && (
-              <div className="aipwc-handoff__summary">
-                <p className="aipwc-handoff__prefill">
-                  <Sparkles className="aipwc-icon" aria-hidden="true" />
+              <div className="artee-handoff__summary">
+                <p className="artee-handoff__prefill">
+                  <Sparkles className="artee-icon" aria-hidden="true" />
                   Filled in from our chat
                 </p>
                 <BriefRows rows={rows} />
@@ -129,16 +129,16 @@ function HandoffForm({
             <TextField name="notes" label="Anything else?" rules={NOTES_RULES} multiline full />
             <TrapField name="website" />
             {state?.error && (
-              <p className="aipwc-error aipwc-handoff__full" role="alert">
+              <p className="artee-error artee-handoff__full" role="alert">
                 {state.error}
               </p>
             )}
           </div>
-          <div className="aipwc-handoff__foot">
+          <div className="artee-handoff__foot">
             <span>We use your details only to reply to this message.</span>
             <button
               type="submit"
-              className="aipwc-button aipwc-button--primary aipwc-button--sm"
+              className="artee-button artee-button--primary artee-button--sm"
               disabled={off}
             >
               {sending ? 'Sending…' : 'Send message'}
@@ -170,11 +170,11 @@ export function Handoff({ card, id }: { card: PropsOf<'Handoff'>; id: string }) 
   }
   if (state?.sent !== true && card.invite === true && opened.value !== true) {
     return (
-      <div className="aipwc-card aipwc-handoff aipwc-handoff--invite aipwc-stage aipwc-stage--1">
+      <div className="artee-card artee-handoff artee-handoff--invite artee-stage artee-stage--1">
         <TeamHead team={team} title={`${team?.name || 'Our team'} can take it from here.`} />
         <button
           type="button"
-          className="aipwc-button aipwc-button--primary aipwc-button--sm"
+          className="artee-button artee-button--primary artee-button--sm"
           disabled={readOnly === true}
           onClick={() => opened.setValue(true)}
         >
@@ -188,16 +188,16 @@ export function Handoff({ card, id }: { card: PropsOf<'Handoff'>; id: string }) 
   }
   return (
     <div
-      className="aipwc-card aipwc-handoff aipwc-handoff--sent aipwc-stage aipwc-stage--1"
+      className="artee-card artee-handoff artee-handoff--sent artee-stage artee-stage--1"
       role="status"
     >
-      <div className="aipwc-handoff__sent">
-        <span className="aipwc-handoff__ok" aria-hidden="true">
-          <Check className="aipwc-icon aipwc-icon--lg" />
+      <div className="artee-handoff__sent">
+        <span className="artee-handoff__ok" aria-hidden="true">
+          <Check className="artee-icon artee-icon--lg" />
         </span>
         <div>
-          <h2 className="aipwc-handoff__title">Message sent</h2>
-          <p className="aipwc-handoff__lead">{team?.responseTime}</p>
+          <h2 className="artee-handoff__title">Message sent</h2>
+          <p className="artee-handoff__lead">{team?.responseTime}</p>
         </div>
       </div>
       {renderBooking?.(id)}

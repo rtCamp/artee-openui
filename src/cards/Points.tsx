@@ -11,9 +11,9 @@ import type { PropsOf } from '@/core/specs';
 export function KeyPoints({ card }: { card: PropsOf<'KeyPoints'> }) {
   return (
     <Framed kind="keypoints" title={card.title}>
-      <dl className="aipwc-points">
+      <dl className="artee-points">
         {list(card.points).map((point, index) => (
-          <div key={index} className="aipwc-points__item">
+          <div key={index} className="artee-points__item">
             <dt>{point.lead}</dt>
             <dd>{point.detail}</dd>
           </div>
@@ -33,14 +33,14 @@ export function KeyPoints({ card }: { card: PropsOf<'KeyPoints'> }) {
 export function Timeline({ card }: { card: PropsOf<'Timeline'> }) {
   return (
     <Framed kind="timeline" title={card.title}>
-      <ol className="aipwc-phases">
+      <ol className="artee-phases">
         {list(card.phases).map((phase, index) => (
-          <li key={index} className="aipwc-phases__item">
-            <span className="aipwc-phases__dot" aria-hidden="true">
+          <li key={index} className="artee-phases__item">
+            <span className="artee-phases__dot" aria-hidden="true">
               {index + 1}
             </span>
             <h4>{phase.name}</h4>
-            {phase.duration && <span className="aipwc-phases__time">{phase.duration}</span>}
+            {phase.duration && <span className="artee-phases__time">{phase.duration}</span>}
             <p>{phase.detail}</p>
           </li>
         ))}
@@ -58,9 +58,9 @@ export function Timeline({ card }: { card: PropsOf<'Timeline'> }) {
 export function Stats({ card }: { card: PropsOf<'Stats'> }) {
   return (
     <Framed kind="stats" title={card.title}>
-      <dl className="aipwc-stats">
+      <dl className="artee-stats">
         {list(card.items).map((item, index) => (
-          <div key={index} className="aipwc-stats__item">
+          <div key={index} className="artee-stats__item">
             <dt>{item.label}</dt>
             <dd>{item.value}</dd>
           </div>
@@ -82,9 +82,9 @@ export function Compare({ card }: { card: PropsOf<'Compare'> }) {
   const columns = list(card.columns);
   return (
     <Framed kind="compare" title={card.title}>
-      <div className="aipwc-compare">
+      <div className="artee-compare">
         <table>
-          {card.title && <caption className="aipwc-visually-hidden">{card.title}</caption>}
+          {card.title && <caption className="artee-visually-hidden">{card.title}</caption>}
           <thead>
             <tr>
               <td />
@@ -92,7 +92,7 @@ export function Compare({ card }: { card: PropsOf<'Compare'> }) {
                 <th key={index} scope="col" className={marked(index)}>
                   {column}
                   {index === card.highlight && (
-                    <span className="aipwc-compare__note">(recommended)</span>
+                    <span className="artee-compare__note">(recommended)</span>
                   )}
                 </th>
               ))}

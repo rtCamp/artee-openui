@@ -40,8 +40,8 @@ describe('the meme card', () => {
         return <span className="page-rig" data-pose={pose} />;
       },
     });
-    expect(container.querySelector('.aipwc-meme__art .page-rig')).not.toBeNull();
-    expect(container.querySelector('.aipwc-mascot__image')).toBeNull();
+    expect(container.querySelector('.artee-meme__art .page-rig')).not.toBeNull();
+    expect(container.querySelector('.artee-mascot__image')).toBeNull();
     expect(poses).toContain('working');
   });
 
@@ -55,13 +55,13 @@ describe('the meme card', () => {
 
   it("falls back to the mascot's image, and to none", async () => {
     const image = await draw({ program: working, mascot: '/images/mascot.webp' });
-    expect(image.container.querySelector('.aipwc-mascot__image')?.getAttribute('src')).toBe(
+    expect(image.container.querySelector('.artee-mascot__image')?.getAttribute('src')).toBe(
       '/images/mascot.webp',
     );
     mounted?.unmount();
     const none = await draw({ program: working });
-    expect(none.container.querySelector('.aipwc-mascot')).toBeNull();
-    expect(none.container.querySelector('.aipwc-meme__prop')).not.toBeNull();
+    expect(none.container.querySelector('.artee-mascot')).toBeNull();
+    expect(none.container.querySelector('.artee-meme__prop')).not.toBeNull();
   });
 });
 
@@ -81,27 +81,27 @@ describe('a read-only chat', () => {
     const { container } = await draw({ program, readOnly: true });
     const off = (selector: string) =>
       [...container.querySelectorAll(selector)].map((node) => node.hasAttribute('disabled'));
-    expect(off('.aipwc-service')).toEqual([true]);
-    expect(off('.aipwc-products__pick')).toEqual([true]);
-    expect(off('.aipwc-next__option')).toEqual([true, true, true]);
-    expect(off('.aipwc-next__skip')).toEqual([true]);
-    expect(off('.aipwc-handoff button[type="submit"]')).toEqual([true]);
+    expect(off('.artee-service')).toEqual([true]);
+    expect(off('.artee-products__pick')).toEqual([true]);
+    expect(off('.artee-next__option')).toEqual([true, true, true]);
+    expect(off('.artee-next__skip')).toEqual([true]);
+    expect(off('.artee-handoff button[type="submit"]')).toEqual([true]);
     expect(container.textContent).not.toContain('Book a demo');
-    expect(container.querySelector('.aipwc-products__link')?.getAttribute('href')).toBe(PAGE_URL);
+    expect(container.querySelector('.artee-products__link')?.getAttribute('href')).toBe(PAGE_URL);
   });
 
   it('sends nothing but the links it opens', async () => {
     const { actions, container } = await draw({ program, readOnly: true });
-    await click(container.querySelector('.aipwc-service'));
-    await click(container.querySelector('.aipwc-products__pick'));
-    await click(container.querySelector('.aipwc-products__link'));
+    await click(container.querySelector('.artee-service'));
+    await click(container.querySelector('.artee-products__pick'));
+    await click(container.querySelector('.artee-products__link'));
     expect(actions).toEqual([{ type: 'open', url: PAGE_URL }]);
   });
 
   it('keeps every button live in a chat that sends', async () => {
     const { actions, container } = await draw({ program });
     expect(container.textContent).toContain('Book a demo');
-    await click(container.querySelector('.aipwc-service'));
+    await click(container.querySelector('.artee-service'));
     expect(actions).toEqual([{ type: 'send', message: 'Migrations' }]);
   });
 });
@@ -110,7 +110,7 @@ describe('the invitation in a read-only chat', () => {
   it('does not open the handoff form', async () => {
     const program = 'root = Reply([h])\nh = Handoff(null, "h1", true)';
     const { container } = await draw({ program, readOnly: true });
-    const invite = container.querySelector('.aipwc-handoff--invite button');
+    const invite = container.querySelector('.artee-handoff--invite button');
     expect(invite?.hasAttribute('disabled')).toBe(true);
     await click(invite);
     expect(container.querySelector('form')).toBeNull();

@@ -32,7 +32,7 @@ describe('the element an action leaves from', () => {
 
   it('is the option tapped', async () => {
     const { sent, container } = await draw(follow);
-    const option = container.querySelectorAll('.aipwc-next__option')[1];
+    const option = container.querySelectorAll('.artee-next__option')[1];
     await click(option);
     expect(sent).toHaveLength(1);
     expect(sent[0]?.action).toEqual({ type: 'send', message: 'What does it cost?' });
@@ -44,7 +44,7 @@ describe('the element an action leaves from', () => {
     await press(document.body, '2');
     expect(sent).toHaveLength(1);
     expect(sent[0]?.action).toEqual({ type: 'send', message: 'What does it cost?' });
-    expect(sent[0]?.source).toBe(container.querySelector('.aipwc-next'));
+    expect(sent[0]?.source).toBe(container.querySelector('.artee-next'));
   });
 
   it('is the card for an answer picked by number key', async () => {
@@ -72,8 +72,8 @@ describe('the element an action leaves from', () => {
     const { sent, container } = await draw(
       'root = Reply([s])\ns = Services({items: [{name: "Migrations", line: "Move sites."}]})',
     );
-    const tile = container.querySelector('.aipwc-service');
-    await click(tile?.querySelector('.aipwc-service__name'));
+    const tile = container.querySelector('.artee-service');
+    await click(tile?.querySelector('.artee-service__name'));
     expect(sent[0]?.source).toBe(tile);
   });
 });

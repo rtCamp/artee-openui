@@ -17,10 +17,10 @@ const LEVELS: Record<string, string> = { high: 'High', medium: 'Medium', low: 'L
 export function Risks({ card }: { card: PropsOf<'Risks'> }) {
   return (
     <Framed kind="risks" title={card.title}>
-      <ul className="aipwc-risks">
+      <ul className="artee-risks">
         {list(card.items).map((item, index) => (
-          <li key={index} className="aipwc-risk">
-            <span className={`aipwc-risk__level aipwc-risk__level--${item.level}`}>
+          <li key={index} className="artee-risk">
+            <span className={`artee-risk__level artee-risk__level--${item.level}`}>
               <i aria-hidden="true" />
               {LEVELS[item.level] ?? ''}
             </span>
@@ -43,15 +43,15 @@ export function Risks({ card }: { card: PropsOf<'Risks'> }) {
 export function Flow({ card }: { card: PropsOf<'Flow'> }) {
   return (
     <Framed kind="flow" title={card.title}>
-      <ol className="aipwc-flow">
+      <ol className="artee-flow">
         {list(card.nodes).map((node, index) => (
           <Fragment key={index}>
             {index > 0 && (
-              <li className="aipwc-flow__arrow" aria-hidden="true">
-                <ArrowRight className="aipwc-icon aipwc-icon--sm" />
+              <li className="artee-flow__arrow" aria-hidden="true">
+                <ArrowRight className="artee-icon artee-icon--sm" />
               </li>
             )}
-            <li className={`aipwc-flow__node${index === card.key ? ' is-key' : ''}`}>
+            <li className={`artee-flow__node${index === card.key ? ' is-key' : ''}`}>
               <b>{node.name}</b>
               {node.detail && <span>{node.detail}</span>}
             </li>

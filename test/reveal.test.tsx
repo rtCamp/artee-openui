@@ -56,9 +56,9 @@ const CASES_THEN_FOLLOW = [
 ].join('\n');
 
 const order = (container: HTMLElement) =>
-  [...container.querySelectorAll('.aipwc-skeleton, .aipwc-cases, .aipwc-next, .aipwc-quote')].map(
+  [...container.querySelectorAll('.artee-skeleton, .artee-cases, .artee-next, .artee-quote')].map(
     (node) =>
-      node.classList.contains('aipwc-skeleton')
+      node.classList.contains('artee-skeleton')
         ? `skeleton:${node.getAttribute('data-kind')}`
         : node.className.split(' ')[0],
   );
@@ -73,8 +73,8 @@ describe('cards in reading order', () => {
     expect(order(container)).toEqual(['skeleton:cases']);
     expect(container.textContent).not.toContain('How long does a move take?');
     await answer(tool, CASES);
-    expect(order(container)).toEqual(['aipwc-cases', 'aipwc-next']);
-    expect(container.querySelector('.aipwc-next')?.className).toContain('aipwc-stage');
+    expect(order(container)).toEqual(['artee-cases', 'artee-next']);
+    expect(container.querySelector('.artee-next')?.className).toContain('artee-stage');
   });
 
   it('show one loading state, for the first card still loading', async () => {
@@ -94,9 +94,9 @@ describe('cards in reading order', () => {
     });
     expect(order(container)).toEqual(['skeleton:cases']);
     await answer(cases, CASES);
-    expect(order(container)).toEqual(['aipwc-cases', 'skeleton:quote']);
+    expect(order(container)).toEqual(['artee-cases', 'skeleton:quote']);
     await answer(quote, { text: 'They moved us in a week.', name: 'Sam Lee' });
-    expect(order(container)).toEqual(['aipwc-cases', 'aipwc-quote', 'aipwc-next']);
+    expect(order(container)).toEqual(['artee-cases', 'artee-quote', 'artee-next']);
   });
 
   it('hold the cards after a layout with a card still loading inside it', async () => {
@@ -112,7 +112,7 @@ describe('cards in reading order', () => {
     expect(container.textContent).toContain('Proof');
     expect(order(container)).toEqual(['skeleton:cases']);
     await answer(tool, CASES);
-    expect(order(container)).toEqual(['aipwc-cases', 'aipwc-next']);
+    expect(order(container)).toEqual(['artee-cases', 'artee-next']);
   });
 
   it('let the cards after a failed query show', async () => {
@@ -133,7 +133,7 @@ describe('cards in reading order', () => {
     await act(async () => {
       await new Promise((resolve) => setTimeout(resolve, 60));
     });
-    expect(order(container)).toEqual(['aipwc-next']);
+    expect(order(container)).toEqual(['artee-next']);
   });
 
   it('keep the cards after a card that loads again once shown', async () => {
@@ -196,6 +196,6 @@ describe('cards in reading order while the reply streams', () => {
     await mounted?.settle();
     expect(order(container)).toEqual(['skeleton:cases']);
     await answer(tool, CASES);
-    expect(order(container)).toEqual(['aipwc-cases', 'aipwc-next']);
+    expect(order(container)).toEqual(['artee-cases', 'artee-next']);
   });
 });

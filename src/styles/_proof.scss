@@ -1,12 +1,12 @@
 @use 'breakpoints' as *;
 
-.aipwc-stats {
+.artee-stats {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(var(--artee-stat-min), 1fr));
   margin: 0 calc(var(--artee-hairline) * -1) calc(var(--artee-hairline) * -1) 0;
 }
 
-.aipwc-stats__item {
+.artee-stats__item {
   display: flex;
   flex-direction: column-reverse;
   justify-content: flex-end;
@@ -15,7 +15,7 @@
   box-shadow: var(--artee-stat-divider);
 }
 
-.aipwc-stats__item dd {
+.artee-stats__item dd {
   margin: 0;
   font-size: var(--artee-text-stat);
   font-weight: var(--artee-weight-display);
@@ -24,28 +24,28 @@
   color: var(--artee-black);
 }
 
-.aipwc-stats__item dt {
+.artee-stats__item dt {
   font-size: var(--artee-text-status);
   line-height: var(--artee-leading-cell);
   color: var(--artee-ink-2);
 }
 
 @supports (background-clip: text) {
-  .aipwc-stats__item dd {
+  .artee-stats__item dd {
     color: transparent;
     background: var(--artee-stat-ink);
     background-clip: text;
   }
 }
 
-.aipwc-quote {
+.artee-quote {
   display: grid;
   gap: var(--artee-space-4);
   margin: 0;
   padding: var(--artee-quote-pad);
 }
 
-.aipwc-quote blockquote {
+.artee-quote blockquote {
   position: relative;
   margin: 0;
   padding-left: var(--artee-quote-indent);
@@ -55,7 +55,7 @@
   letter-spacing: var(--artee-tracking-quote);
 }
 
-.aipwc-quote blockquote::before {
+.artee-quote blockquote::before {
   position: absolute;
   top: var(--artee-quote-mark-y);
   left: var(--artee-quote-mark-x);
@@ -66,7 +66,7 @@
   content: '\201C';
 }
 
-.aipwc-quote__who {
+.artee-quote__who {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -77,13 +77,13 @@
   color: var(--artee-ink-2);
 }
 
-.aipwc-quote__who b {
+.artee-quote__who b {
   display: block;
   font-weight: var(--artee-weight-semibold);
   color: var(--artee-black);
 }
 
-.aipwc-quote__face {
+.artee-quote__face {
   display: grid;
   flex: none;
   place-items: center;
@@ -96,18 +96,18 @@
   background: var(--artee-case-face);
 }
 
-.aipwc-quote__link {
+.artee-quote__link {
   margin-top: 0;
   margin-inline-start: auto;
 }
 
-.aipwc-reads {
+.artee-reads {
   margin: 0;
   padding: var(--artee-space-1-5);
   list-style: none;
 }
 
-.aipwc-read {
+.artee-read {
   display: flex;
   align-items: center;
   gap: var(--artee-space-3-5);
@@ -117,12 +117,12 @@
   color: inherit;
 }
 
-.aipwc-read:hover {
+.artee-read:hover {
   color: inherit;
   background: var(--artee-pill);
 }
 
-.aipwc-read__icon {
+.artee-read__icon {
   display: grid;
   flex: none;
   place-items: center;
@@ -134,25 +134,25 @@
   background: var(--artee-case-face);
 }
 
-.aipwc-read__text {
+.artee-read__text {
   display: flex;
   flex-direction: column;
   gap: var(--artee-space-0-5);
   min-width: 0;
 }
 
-.aipwc-read__text b {
+.artee-read__text b {
   font-size: var(--artee-text-show-title);
   font-weight: var(--artee-weight-emphasis);
   line-height: var(--artee-leading-show-title);
 }
 
-.aipwc-read__meta {
+.artee-read__meta {
   font-size: var(--artee-text-show-meta);
   color: var(--artee-ink-3);
 }
 
-.aipwc-read__go {
+.artee-read__go {
   flex: none;
   width: var(--artee-read-go);
   height: var(--artee-read-go);
@@ -160,13 +160,13 @@
   color: var(--artee-ink-3);
 }
 
-.aipwc-risks {
+.artee-risks {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.aipwc-risk {
+.artee-risk {
   display: grid;
   grid-template-columns: var(--artee-risk-level) minmax(0, 1fr);
   gap: var(--artee-space-0-75) var(--artee-space-3-5);
@@ -174,24 +174,24 @@
   border-top: var(--artee-hairline) solid var(--artee-line-soft);
 }
 
-.aipwc-risk:first-child {
+.artee-risk:first-child {
   border-top: 0;
 }
 
-.aipwc-risk b {
+.artee-risk b {
   font-size: var(--artee-text-show-title);
   font-weight: var(--artee-weight-semibold);
   line-height: var(--artee-leading-show-title);
 }
 
-.aipwc-risk p {
+.artee-risk p {
   margin: 0;
   font-size: var(--artee-text-show-detail);
   line-height: var(--artee-leading-bubble);
   color: var(--artee-ink-2);
 }
 
-.aipwc-risk__level {
+.artee-risk__level {
   display: flex;
   grid-row: span 2;
   align-items: center;
@@ -201,24 +201,24 @@
   font-weight: var(--artee-weight-semibold);
 }
 
-.aipwc-risk__level i {
+.artee-risk__level i {
   width: var(--artee-risk-dot);
   height: var(--artee-risk-dot);
   border-radius: var(--artee-radius-round);
   background: var(--artee-taupe);
 }
 
-.aipwc-risk__level--high i {
+.artee-risk__level--high i {
   background: var(--artee-red);
   box-shadow: var(--artee-risk-high-ring);
 }
 
-.aipwc-risk__level--medium i {
+.artee-risk__level--medium i {
   background: var(--artee-orange);
   box-shadow: var(--artee-risk-medium-ring);
 }
 
-.aipwc-flow {
+.artee-flow {
   display: flex;
   flex-direction: column;
   align-items: stretch;
@@ -227,7 +227,7 @@
   list-style: none;
 }
 
-.aipwc-flow__node {
+.artee-flow__node {
   flex: 1 1 0;
   min-width: 0;
   padding: var(--artee-space-3-5);
@@ -236,14 +236,14 @@
   background: var(--artee-flow-node);
 }
 
-.aipwc-flow__node b {
+.artee-flow__node b {
   display: block;
   font-size: var(--artee-text-button);
   font-weight: var(--artee-weight-semibold);
   line-height: var(--artee-leading-show-title);
 }
 
-.aipwc-flow__node span {
+.artee-flow__node span {
   display: block;
   margin-top: var(--artee-space-1-25);
   font-size: var(--artee-text-show-meta);
@@ -251,33 +251,33 @@
   color: var(--artee-ink-2);
 }
 
-.aipwc-flow__node.is-key {
+.artee-flow__node.is-key {
   border-color: var(--artee-red);
   background: var(--artee-tint);
   box-shadow: var(--artee-flow-key-ring);
 }
 
-.aipwc-flow__arrow {
+.artee-flow__arrow {
   display: grid;
   flex: 0 0 var(--artee-flow-arrow-down);
   place-items: center;
   color: var(--artee-red);
 }
 
-.aipwc-flow__arrow .aipwc-icon {
+.artee-flow__arrow .artee-icon {
   transform: var(--artee-flow-arrow-turn);
 }
 
 @include from(md) {
-  .aipwc-flow {
+  .artee-flow {
     flex-direction: row;
   }
 
-  .aipwc-flow__arrow {
+  .artee-flow__arrow {
     flex-basis: var(--artee-flow-arrow);
   }
 
-  .aipwc-flow__arrow .aipwc-icon {
+  .artee-flow__arrow .artee-icon {
     transform: none;
   }
 }

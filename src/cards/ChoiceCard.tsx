@@ -78,7 +78,7 @@ export function ChoiceCard({
   const [selected, setSelected] = useState<string[]>([]);
   const card = useRef<HTMLElement>(null);
   const mark = useMarkSource();
-  const titleId = `aipwc-next-${id}`;
+  const titleId = `artee-next-${id}`;
   const send = (labels: string[], from: HTMLElement | null) => {
     mark(from ?? card.current);
     onPick(labels);
@@ -101,50 +101,50 @@ export function ChoiceCard({
     !disabled,
   );
   const named = title !== undefined ? { 'aria-labelledby': titleId } : { 'aria-label': label };
-  const grid = columns && gridOptions(options) ? ' aipwc-next__options--grid' : '';
+  const grid = columns && gridOptions(options) ? ' artee-next__options--grid' : '';
 
   return (
     <section
       ref={card}
-      className="aipwc-next aipwc-stage aipwc-stage--1"
+      className="artee-next artee-stage artee-stage--1"
       {...named}
       {...(dataAsk !== undefined ? { 'data-ask': dataAsk } : {})}
     >
       {title !== undefined && (
-        <p className="aipwc-next__question" id={titleId}>
+        <p className="artee-next__question" id={titleId}>
           {title}
         </p>
       )}
-      {multi && <p className="aipwc-hint">Select all that apply.</p>}
-      <div className={`aipwc-next__options${grid}`} role="group" {...named}>
+      {multi && <p className="artee-hint">Select all that apply.</p>}
+      <div className={`artee-next__options${grid}`} role="group" {...named}>
         {options.map((option, index) => (
           <button
             key={option}
             type="button"
-            className="aipwc-next__option"
-            style={{ '--artee-next-i': index, '--aipwc-next-i': index } as CSSProperties}
+            className="artee-next__option"
+            style={{ '--artee-next-i': index } as CSSProperties}
             disabled={disabled}
             {...(multi ? { 'aria-pressed': selected.includes(option) } : {})}
             onClick={(event) => pick(option, event.currentTarget)}
           >
-            <kbd className="aipwc-next__key" aria-hidden="true">
+            <kbd className="artee-next__key" aria-hidden="true">
               {selected.includes(option) ? (
-                <Check className="aipwc-icon aipwc-icon--xs" />
+                <Check className="artee-icon artee-icon--xs" />
               ) : (
                 index + 1
               )}
             </kbd>
-            <span className="aipwc-next__label">{option}</span>
-            {!multi && <ArrowRight className="aipwc-next__go" aria-hidden="true" />}
+            <span className="artee-next__label">{option}</span>
+            {!multi && <ArrowRight className="artee-next__go" aria-hidden="true" />}
           </button>
         ))}
       </div>
       {(multi || onSkip !== undefined) && (
-        <div className="aipwc-next__foot">
+        <div className="artee-next__foot">
           {multi && (
             <button
               type="button"
-              className="aipwc-button aipwc-button--primary aipwc-button--sm"
+              className="artee-button artee-button--primary artee-button--sm"
               disabled={disabled || selected.length === 0}
               onClick={() => send(selected, card.current)}
             >
@@ -154,7 +154,7 @@ export function ChoiceCard({
           {onSkip !== undefined && (
             <button
               type="button"
-              className="aipwc-link-button aipwc-next__skip"
+              className="artee-link-button artee-next__skip"
               disabled={disabled}
               onClick={onSkip}
             >

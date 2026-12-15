@@ -51,7 +51,7 @@ async function draw(props: Omit<ArteeCardsProps, 'onAction'>) {
   return mounted.container;
 }
 
-const rises = (node: Element | null) => (node?.closest('.aipwc-stage') ?? null) !== null;
+const rises = (node: Element | null) => (node?.closest('.artee-stage') ?? null) !== null;
 
 describe('a card while the reply streams in', () => {
   it('keeps one skeleton as the statements after it arrive, then rises once', async () => {
@@ -61,18 +61,18 @@ describe('a card while the reply streams in', () => {
       streaming: true,
       toolProvider: tools,
     });
-    const skeleton = container.querySelector('.aipwc-skeleton');
+    const skeleton = container.querySelector('.artee-skeleton');
     expect(skeleton).not.toBeNull();
     await draw({ program: STATEMENTS.join('\n'), streaming: true, toolProvider: tools });
-    expect(container.querySelector('.aipwc-skeleton')).toBe(skeleton);
+    expect(container.querySelector('.artee-skeleton')).toBe(skeleton);
     await draw({ program: STATEMENTS.join('\n'), toolProvider: tools });
-    expect(container.querySelector('.aipwc-skeleton')).toBe(skeleton);
-    expect(container.querySelector('.aipwc-next')).toBeNull();
+    expect(container.querySelector('.artee-skeleton')).toBe(skeleton);
+    expect(container.querySelector('.artee-next')).toBeNull();
     await act(async () => answer(CASES));
     await mounted?.settle();
-    expect(container.querySelector('.aipwc-skeleton')).toBeNull();
-    expect(rises(container.querySelector('.aipwc-cases'))).toBe(true);
-    expect(container.querySelector('.aipwc-next')?.className).toContain('aipwc-stage');
+    expect(container.querySelector('.artee-skeleton')).toBeNull();
+    expect(rises(container.querySelector('.artee-cases'))).toBe(true);
+    expect(container.querySelector('.artee-next')?.className).toContain('artee-stage');
   });
 });
 
@@ -84,21 +84,21 @@ describe('a reply drawn again once its cards were on screen', () => {
       toolProvider: tools,
       still: true,
     });
-    expect(container.querySelector('.aipwc-skeleton')?.className).not.toContain('aipwc-stage');
-    expect(container.querySelector('.aipwc-next')).toBeNull();
+    expect(container.querySelector('.artee-skeleton')?.className).not.toContain('artee-stage');
+    expect(container.querySelector('.artee-next')).toBeNull();
     await act(async () => answer(CASES));
     await mounted?.settle();
-    expect(rises(container.querySelector('.aipwc-cases'))).toBe(true);
-    expect(container.querySelector('.aipwc-next')).not.toBeNull();
+    expect(rises(container.querySelector('.artee-cases'))).toBe(true);
+    expect(container.querySelector('.artee-next')).not.toBeNull();
   });
 
   it('keeps a card that rose as it is when the page marks the reply still', async () => {
     const program = 'root = Reply([k])\nk = KeyPoints(null, [{lead: "Plan", detail: "First."}])';
     const container = await draw({ program, streaming: true });
-    const card = container.querySelector('.aipwc-show');
-    expect(card?.className).toContain('aipwc-stage');
+    const card = container.querySelector('.artee-show');
+    expect(card?.className).toContain('artee-stage');
     await draw({ program, still: true });
-    expect(container.querySelector('.aipwc-show')).toBe(card);
-    expect(card?.className).toContain('aipwc-stage');
+    expect(container.querySelector('.artee-show')).toBe(card);
+    expect(card?.className).toContain('artee-stage');
   });
 });

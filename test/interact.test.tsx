@@ -65,11 +65,11 @@ describe('a card the visitor uses', () => {
     ].join('\n');
     const { container, button } = await draw({ program });
     expect(container.querySelectorAll('[role="tab"]')).toHaveLength(3);
-    expect(container.querySelector('.aipwc-points')).not.toBeNull();
+    expect(container.querySelector('.artee-points')).not.toBeNull();
     await click(button('Risks'));
-    expect(container.querySelector('.aipwc-points')).toBeNull();
-    expect(container.querySelector('.aipwc-risks')).not.toBeNull();
-    expect(container.querySelector('.aipwc-stats')).not.toBeNull();
+    expect(container.querySelector('.artee-points')).toBeNull();
+    expect(container.querySelector('.artee-risks')).not.toBeNull();
+    expect(container.querySelector('.artee-stats')).not.toBeNull();
     expect(button('Risks')?.getAttribute('aria-selected')).toBe('true');
   });
 
@@ -79,9 +79,9 @@ describe('a card the visitor uses', () => {
     );
     const program = `root = Reply([w])\nw = Clients(${JSON.stringify({ items })})`;
     const { container, button } = await draw({ program });
-    expect(container.querySelectorAll('.aipwc-clients__item')).toHaveLength(6);
+    expect(container.querySelectorAll('.artee-clients__item')).toHaveLength(6);
     await click(button('Retail'));
-    expect(container.querySelectorAll('.aipwc-clients__item')).toHaveLength(3);
+    expect(container.querySelectorAll('.artee-clients__item')).toHaveLength(3);
     expect(button('Retail')?.getAttribute('aria-pressed')).toBe('true');
   });
 
@@ -100,7 +100,7 @@ describe('a card the visitor uses', () => {
     };
     const program = `root = Reply([r])\nr = Ready(${JSON.stringify(ready)})`;
     const { actions, container, button } = await draw({ program });
-    const answers = container.querySelectorAll('.aipwc-segm button');
+    const answers = container.querySelectorAll('.artee-segm button');
     await click(answers[0]);
     await click(answers[5]);
     expect(container.textContent).toContain('2 of 2 answered');
@@ -117,7 +117,7 @@ describe('the handoff form', () => {
     const { actions, container, button } = await draw({ program });
     await click(button('Send message'));
     expect(actions).toEqual([]);
-    expect(container.querySelectorAll('.aipwc-field__error')).toHaveLength(2);
+    expect(container.querySelectorAll('.artee-field__error')).toHaveLength(2);
     expect(container.textContent).toContain('This field is required');
   });
 
@@ -130,7 +130,7 @@ describe('the handoff form', () => {
     await type(container.querySelector('input[name="email"]'), 'sam@example.com');
     await type(container.querySelector('textarea[name="notes"]'), 'Soon, please.');
     await click(container.querySelector('button[aria-label="Edit Project"]'));
-    await type(container.querySelector('.aipwc-brief__row input'), 'A move to WordPress');
+    await type(container.querySelector('.artee-brief__row input'), 'A move to WordPress');
     await click(button('Send message'));
     expect(actions).toEqual([
       {
@@ -161,7 +161,7 @@ describe('the handoff form', () => {
       'root = Reply([h])\nh = Handoff([{label: "Project", value: "A move"}], "h1", true)';
     const { container, button } = await draw({ program: invited, team: { name: 'Sam' } });
     expect(container.textContent).toContain('Sam can take it from here.');
-    expect(container.querySelector('.aipwc-handoff--invite')).not.toBeNull();
+    expect(container.querySelector('.artee-handoff--invite')).not.toBeNull();
     expect(container.querySelector('form')).toBeNull();
     await click(button('Talk to the team'));
     expect(container.querySelector('form')).not.toBeNull();

@@ -1,0 +1,60 @@
+name: Publish
+
+# A pushed tag `v<version>` checks the package and publishes it to GitHub
+# Packages; the tag must match package.json. A manual run checks and packs
+# without publishing.
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Check and publish @rtcamp/artee-openui
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    container:
+      image: node:24-bookworm@sha256:be23f54a88d34e8824c741b19b91064094f92c1c97b194144bfc8b50d67258e2 # 24.20.0-bookworm
+    permissions:
+      contents: read
+      packages: write
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - run: pnpm install --frozen-lockfile
+      - name: Check the tag matches the package version
+        if: github.ref_type == 'tag'
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          version=$(node -p "require('./package.json').version")
+          if [ "v${version}" != "$TAG" ]; then
+            echo "::error::tag $TAG does not match the package version $version"
+            exit 1
+          fi
+      - run: pnpm run check
+      - run: pnpm pack --pack-destination "$RUNNER_TEMP/pack"
+      # The token goes into pnpm's user config: pnpm does not expand
+      # ${NODE_AUTH_TOKEN} in a project .npmrc.
+      - name: Publish to GitHub Packages
+        if: github.ref_type == 'tag'
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          pnpm config set '//npm.pkg.github.com/:_authToken' "$NODE_AUTH_TOKEN"
+          pnpm publish --no-git-checks

@@ -1,0 +1,53 @@
+@keyframes artee-card-in {
+  from {
+    opacity: 0;
+    filter: blur(var(--artee-motion-card-blur));
+    transform: translateY(var(--artee-motion-card-distance)) scale(var(--artee-motion-card-scale));
+  }
+
+  to {
+    opacity: 1;
+    filter: none;
+    transform: none;
+  }
+}
+
+@keyframes artee-pill-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--artee-motion-pill-distance));
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes artee-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: -100% 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .is-entering .aipwc-stage {
+    animation: artee-card-in var(--artee-motion-card) var(--artee-motion-out-quint) both;
+  }
+
+  .is-entering .aipwc-stage--1 {
+    animation-delay: var(--artee-motion-stage-1);
+  }
+
+  .is-entering .aipwc-stage--3 {
+    animation-delay: var(--artee-motion-stage-3);
+  }
+
+  .aipwc-handoff--sent {
+    animation: artee-card-in var(--artee-motion-card) var(--artee-motion-out-quint) both;
+  }
+}

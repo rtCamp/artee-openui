@@ -1,3 +1,4 @@
+import { tagSchemaId } from '@openuidev/lang-core';
 import { reactive } from '@openuidev/lang-core/runtime';
 import { z } from 'zod';
 
@@ -82,6 +83,22 @@ export const readyData = z.object({
   questions: z.array(z.object({ text: z.string(), weight: z.number() })),
   bands: z.array(z.object({ min: z.number(), label: z.string(), meaning: z.string() })),
 });
+
+const NAMES: [z.ZodObject, string][] = [
+  [casesData, 'CasesData'],
+  [quoteData, 'QuoteData'],
+  [readingData, 'ReadingData'],
+  [clientsData, 'ClientsData'],
+  [servicesData, 'ServicesData'],
+  [productData, 'ProductData'],
+  [productsData, 'ProductsData'],
+  [redirectData, 'RedirectData'],
+  [readyData, 'ReadyData'],
+];
+
+for (const [schema, name] of NAMES) {
+  tagSchemaId(schema, name);
+}
 
 export const casesProps = z.object({ data: casesData });
 

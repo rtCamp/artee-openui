@@ -1,7 +1,8 @@
 import { createParser, type ElementNode } from '@openuidev/lang-core';
 import { describe, expect, it } from 'vitest';
 
-import { arteeCoreLibrary, arteeCorePrompt } from '@/core/library';
+import { COMPONENT_GROUPS } from '@/core/groups';
+import { arteeCoreLibrary, arteeCorePrompt, arteeModelLibrary } from '@/core/library';
 import { finalProgram } from '@/core/program';
 import { cardsToOpenUI } from '@/core/serialize';
 import { COMPONENT_NAMES } from '@/core/specs';
@@ -16,12 +17,33 @@ const children = (node: ElementNode | null): ElementNode[] =>
   (node?.props['children'] as ElementNode[] | undefined) ?? [];
 
 describe('the core and React libraries', () => {
-  it('have the same components, in the same order, with the same props', () => {
+  it('have the same components, in the same order, with the same props and groups', () => {
     expect(Object.keys(arteeCoreLibrary.components)).toEqual(COMPONENT_NAMES);
     expect(Object.keys(arteeLibrary.components)).toEqual(COMPONENT_NAMES);
     expect(arteeLibrary.root).toBe(arteeCoreLibrary.root);
-    expect(arteeLibrary.toJSONSchema()).toEqual(arteeCoreLibrary.toJSONSchema());
+    expect(arteeLibrary.toJSONSchema().$defs).toEqual(arteeCoreLibrary.toJSONSchema().$defs);
     expect(arteeLibrary.toSpec().components).toEqual(arteeCoreLibrary.toSpec().components);
+    expect(arteeLibrary.componentGroups).toEqual(arteeCoreLibrary.componentGroups);
+    expect(arteeModelLibrary.componentGroups).toEqual(COMPONENT_GROUPS);
+    expect(COMPONENT_GROUPS.flatMap((group) => group.components).sort()).toEqual(
+      [...COMPONENT_NAMES].sort(),
+    );
+  });
+
+  it('type the actions only the React side sends, without adding them to the prompt', () => {
+    expect(Object.keys(arteeLibrary.actions)).toEqual(['ArteeSkip', 'ArteeHandoff']);
+    expect(arteeCorePrompt()).not.toContain('ArteeSkip');
+  });
+
+  it('prompt a model without the props only the service sets', () => {
+    const model = arteeModelLibrary.toSpec().components;
+    expect(model['Ask']?.signature).toMatch(
+      /^Ask\(q: string, style\?: "one" \| "multi", about\?: string, options: string\[\]\)/,
+    );
+    expect(model['Handoff']?.signature).toMatch(/^Handoff\(rows\?: [^,]*\)/);
+    expect(Object.keys(model)).toEqual(COMPONENT_NAMES);
+    expect(model['Cases']?.signature).toMatch(/^Cases\(data: CasesData\)/);
+    expect(model['Stats']?.signature).toContain('{value: string, label: string}[]');
   });
 
   it('take each prop in the order the model writes it', () => {
@@ -46,6 +68,17 @@ describe('the prompt', () => {
     }
     expect(TOOL_SPECS.map((tool) => tool.name)).toEqual(TOOL_NAMES);
     expect(prompt).not.toMatch(/cloud/i);
+    expect(prompt).toContain('write the Query line first');
+  });
+
+  it('gives a tool that can find nothing a null result and a null Query default', () => {
+    const prompt = arteeCorePrompt();
+    for (const name of ['quote', 'product', 'redirect', 'ready'] as const) {
+      const spec = TOOL_SPECS.find((tool) => tool.name === name);
+      expect(JSON.stringify(spec?.outputSchema)).toContain('"null"');
+      expect(prompt).toContain(`- ${name}: \`null\``);
+    }
+    expect(prompt).toContain('- case_studies: `{"items":[]}`');
   });
 });
 

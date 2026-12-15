@@ -1,5 +1,5 @@
-import { Renderer, type OpenUIError } from '@openuidev/react-lang';
-import { useMemo, useRef, type MouseEvent } from 'react';
+import { Renderer, useRendererQuery, type OpenUIError } from '@openuidev/react-lang';
+import { useMemo, useRef, type CSSProperties, type MouseEvent } from 'react';
 
 import { readAction, type ArteeAction } from '@/actions';
 import { ArteeCardsProvider, type ArteeCardsContextValue } from '@/context';
@@ -18,12 +18,32 @@ export interface ArteeCardsProps extends ArteeCardsContextValue {
   initialState?: Record<string, unknown> | undefined;
 }
 
+const SHOWN: CSSProperties = { opacity: 1 };
+
+/**
+ * The reply's content in OpenUI's content slot, never dimmed while queries
+ * load: each data card shows its own loading state instead. OpenUI's loading
+ * status is kept for screen readers. The content slot hides the reply while
+ * a query has failed, so then the default content draws it, where the failed
+ * card offers its retry beside the others.
+ */
+function ReplyContent() {
+  const { errors } = useRendererQuery();
+  return (
+    <>
+      <Renderer.QueryLoading />
+      {errors.length > 0 ? <Renderer.DefaultContent /> : <Renderer.Content style={SHOWN} />}
+    </>
+  );
+}
+
 /**
  * A reply drawn by OpenUI's renderer: its OpenUI Lang program as the model
  * writes it (streaming or final), or, for a reply stored before programs, its
  * render-shape cards turned into one. Data cards load through the tool
  * provider; each shows its own query's loading and failure from OpenUI's data
- * sources, with OpenUI's retry. Everything renders inside the `.artee-cards`
+ * sources, with OpenUI's retry, while the rest of the reply stays in full
+ * view. Everything renders inside the `.artee-cards`
  * scope that carries the tokens. What a card does comes back as an ArTee
  * action (only links in a read-only chat) with the element it left from (the
  * button pressed, or the card picked from with a number key), and what only
@@ -83,7 +103,7 @@ export function ArteeCards({
             {...(onStateUpdate !== undefined ? { onStateUpdate } : {})}
             {...(initialState !== undefined ? { initialState } : {})}
           >
-            <Renderer.DefaultContent />
+            <ReplyContent />
           </Renderer.Root>
         </div>
       </ActionSourceProvider>

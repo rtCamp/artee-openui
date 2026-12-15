@@ -51,6 +51,22 @@ describe('a program drawn by ArteeCards', () => {
     expect(html).toContain('Loading cards');
   });
 
+  it('keeps the reply fully visible while a card waits for its query', async () => {
+    const pending = { case_studies: () => new Promise<never>(() => undefined) };
+    const program = [
+      'root = Reply([k, c])',
+      'k = KeyPoints(null, [{lead: "Plan", detail: "First."}])',
+      'found = Query("case_studies", {items: []}, {items: []})',
+      'c = Cases(found)',
+    ].join('\n');
+    const container = await draw({ program, toolProvider: pending });
+    const content = container.querySelector<HTMLElement>('[aria-busy="true"]');
+    expect(content?.style.opacity).toBe('1');
+    expect(container.innerHTML).not.toContain('opacity: 0.7');
+    expect(container.querySelector('.aipwc-points')).not.toBeNull();
+    expect(container.querySelector('.aipwc-skeleton')?.getAttribute('data-kind')).toBe('cases');
+  });
+
   it('draws nothing for a data card whose query found nothing', async () => {
     const program =
       'root = Reply([q])\nfound = Query("quote", {name: "Nobody"}, null)\nq = Quote(found)';

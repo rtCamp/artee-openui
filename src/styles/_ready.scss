@@ -1,3 +1,5 @@
+@use 'breakpoints' as *;
+
 .aipwc-ready {
   overflow: hidden;
   border: var(--artee-hairline) solid var(--artee-line-soft);
@@ -138,7 +140,7 @@
   color: var(--artee-ink-2);
 }
 
-@media (min-width: 560px) {
+@include from(sm) {
   .aipwc-ready__row {
     grid-template-columns: minmax(0, 1fr) auto;
   }

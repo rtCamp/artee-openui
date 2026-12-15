@@ -3,7 +3,9 @@ minimumReleaseAge: 10080
 minimumReleaseAgeStrict: true
 minimumReleaseAgeIgnoreMissingTime: false
 
-# pnpm blocks dependency build scripts by default. @openuidev/lang-core's
-# postinstall only sends install telemetry, so it stays off (reviewed, not run).
+# pnpm blocks dependency build scripts by default; both stay off (reviewed,
+# not run). @openuidev/lang-core's postinstall only sends install telemetry.
+# @parcel/watcher (sass's watch mode, unused) ships prebuilt binaries.
 allowBuilds:
   '@openuidev/lang-core': false
+  '@parcel/watcher': false

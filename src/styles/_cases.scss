@@ -1,3 +1,5 @@
+@use 'breakpoints' as *;
+
 .aipwc-cases {
   display: flex;
   gap: var(--artee-space-3);
@@ -188,7 +190,7 @@
   cursor: pointer;
 }
 
-@media (min-width: 560px) {
+@include from(sm) {
   .aipwc-cases--one .aipwc-case:has(.has-image) {
     grid-template-columns: var(--artee-case-image-one) minmax(0, 1fr);
   }

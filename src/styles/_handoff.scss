@@ -1,3 +1,5 @@
+@use 'breakpoints' as *;
+
 .aipwc-handoff {
   gap: 0;
   padding: 0;
@@ -180,7 +182,7 @@
   font-size: var(--artee-text-fine);
 }
 
-@media (min-width: 560px) {
+@include from(sm) {
   .aipwc-handoff {
     padding: 0;
   }

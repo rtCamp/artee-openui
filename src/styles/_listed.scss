@@ -1,3 +1,5 @@
+@use 'breakpoints' as *;
+
 .aipwc-services {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(var(--artee-service-min), 1fr));
@@ -189,7 +191,7 @@
   box-shadow: var(--artee-shadow-card);
 }
 
-@media (min-width: 560px) {
+@include from(sm) {
   .aipwc-service {
     display: flex;
     flex-direction: column;

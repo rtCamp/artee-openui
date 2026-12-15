@@ -94,7 +94,9 @@ their options, like an open question's, answer to the number keys.
 
 ### Styles
 
-`@rtcamp/artee-openui/styles.css` is one plain CSS file. Every colour, size,
+`@rtcamp/artee-openui/styles.css` is one plain CSS file, compiled from the
+SCSS in `src/styles` (one partial per card family, breakpoints through the
+`from()` mixin). Every colour, size,
 space, radius and timing is a custom property on `.artee-cards`
 (`--artee-red`, `--artee-font`, `--artee-radius-card`, …), so you can restyle
 the cards by overriding them:

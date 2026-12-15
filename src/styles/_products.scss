@@ -1,3 +1,5 @@
+@use 'breakpoints' as *;
+
 .aipwc-redirect {
   display: flex;
   flex-wrap: wrap;
@@ -120,7 +122,7 @@
   color: var(--artee-accent-ink);
 }
 
-@media (min-width: 560px) {
+@include from(sm) {
   .aipwc-products {
     grid-template-columns: var(--artee-products-cols-wide);
   }

@@ -1,3 +1,5 @@
+@use 'breakpoints' as *;
+
 .artee-cards {
   display: flex;
   flex-direction: column;
@@ -242,7 +244,7 @@
   background: var(--artee-tint);
 }
 
-@media (min-width: 560px) {
+@include from(sm) {
   .aipwc-card {
     padding: var(--artee-space-5-5);
   }

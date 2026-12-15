@@ -1,5 +1,13 @@
 import { useIsStreaming, useTriggerAction } from '@openuidev/react-lang';
-import { createContext, useContext, useMemo, type ReactNode } from 'react';
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 
 import { cardActions, type CardActions } from '@/actions';
 import type { PropsOf } from '@/core/specs';
@@ -52,6 +60,10 @@ export interface ArteeCardsContextValue {
 const ArteeCardsContext = createContext<ArteeCardsContextValue>({});
 
 const CardKey = createContext('card');
+
+const FirstDrawn = createContext<{ readonly current: boolean }>({ current: false });
+
+const STAGE = 'aipwc-stage aipwc-stage--1';
 
 /**
  * What only the page knows, for the cards under it: each question card's
@@ -107,7 +119,15 @@ export function ArteeCardsProvider({
       renderBooking,
     ],
   );
-  return <ArteeCardsContext.Provider value={value}>{children}</ArteeCardsContext.Provider>;
+  const drawn = useRef(false);
+  useEffect(() => {
+    drawn.current = true;
+  }, []);
+  return (
+    <FirstDrawn.Provider value={drawn}>
+      <ArteeCardsContext.Provider value={value}>{children}</ArteeCardsContext.Provider>
+    </FirstDrawn.Provider>
+  );
 }
 
 /**
@@ -137,11 +157,16 @@ export function useCardKey(): string {
 }
 
 /**
- * The classes that rise a card in when its reply settles: none when the
- * page says the cards were already on screen.
+ * The classes that rise a card in as it mounts, fixed for the card's life so
+ * it rises once: none for a card in the reply's first draw when the page
+ * says the cards were already on screen, while a card that mounts later (its
+ * data came in, or the cards before it did) still rises.
  */
 export function useStage(): string {
-  return useArteeCards().still === true ? '' : 'aipwc-stage aipwc-stage--1';
+  const still = useArteeCards().still === true;
+  const drawn = useContext(FirstDrawn);
+  const [stage] = useState(() => (still && !drawn.current ? '' : STAGE));
+  return stage;
 }
 
 /**

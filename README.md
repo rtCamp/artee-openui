@@ -143,7 +143,12 @@ function Reply({ program, streaming, ids, questions, handoffs, onSend, onSkip, o
 - `next`: `{ show? }`; `show: false` hides what comes next (questions,
   follow-ups, the handoff), as a page does while a reply is still written.
 - `still`: true when the reply's cards were already on screen while it was
-  written, so its show cards don't rise in again.
+  written, so its show cards and skeletons don't rise in again. A card that
+  mounts after the first draw (its data came in, or the cards before it
+  did) still rises, once. Each card keeps the rise it mounted with, so
+  passing `still` to the same `ArteeCards` once the reply settles changes
+  nothing on screen; keeping one `ArteeCards` mounted from the streaming
+  reply to the settled one keeps every card, skeletons included, in place.
 - `readOnly`: true where the chat cannot send (a shared chat). Every button
   that sends or opens a flow is off: service tiles, product picks, question
   and follow-up options, readiness answers, the handoff invitation and form;

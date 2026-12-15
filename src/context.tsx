@@ -2,6 +2,7 @@ import { useIsStreaming, useTriggerAction } from '@openuidev/react-lang';
 import { createContext, useContext, useMemo, type ReactNode } from 'react';
 
 import { cardActions, type CardActions } from '@/actions';
+import type { PropsOf } from '@/core/specs';
 
 export interface QuestionState {
   answer?: string | undefined;
@@ -32,6 +33,8 @@ export interface NextState {
   show?: boolean | undefined;
 }
 
+export type MemePose = NonNullable<PropsOf<'Meme'>['pose']>;
+
 export interface ArteeCardsContextValue {
   questions?: Readonly<Record<string, QuestionState>> | undefined;
   handoffs?: Readonly<Record<string, HandoffState>> | undefined;
@@ -39,6 +42,7 @@ export interface ArteeCardsContextValue {
   next?: NextState | undefined;
   still?: boolean | undefined;
   mascot?: string | undefined;
+  renderMascot?: ((pose: MemePose) => ReactNode) | undefined;
   team?: TeamInfo | undefined;
   image?: ((url: string) => string | undefined) | undefined;
   renderBooking?: ((id: string) => ReactNode) | undefined;
@@ -52,9 +56,9 @@ const CardKey = createContext('card');
  * What only the page knows, for the cards under it: each question card's
  * state, each handoff form's sending, error and sent state, whether the
  * follow-up questions and what comes next show, whether the cards were
- * already on screen (so they don't rise in again), the mascot's image, the
- * team's details, pages' featured images, and the booking calendar shown
- * once a handoff is sent.
+ * already on screen (so they don't rise in again), the mascot's image or
+ * the page's own drawing of it in a pose, the team's details, pages'
+ * featured images, and the booking calendar shown once a handoff is sent.
  *
  * @param props The page's state and the cards' tree.
  */
@@ -66,13 +70,25 @@ export function ArteeCardsProvider({
   next,
   still,
   mascot,
+  renderMascot,
   team,
   image,
   renderBooking,
 }: ArteeCardsContextValue & { children: ReactNode }) {
   const value = useMemo(
-    () => ({ questions, handoffs, follow, next, still, mascot, team, image, renderBooking }),
-    [questions, handoffs, follow, next, still, mascot, team, image, renderBooking],
+    () => ({
+      questions,
+      handoffs,
+      follow,
+      next,
+      still,
+      mascot,
+      renderMascot,
+      team,
+      image,
+      renderBooking,
+    }),
+    [questions, handoffs, follow, next, still, mascot, renderMascot, team, image, renderBooking],
   );
   return <ArteeCardsContext.Provider value={value}>{children}</ArteeCardsContext.Provider>;
 }

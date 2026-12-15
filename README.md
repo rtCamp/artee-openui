@@ -127,6 +127,9 @@ function Reply({ program, streaming, ids, questions, handoffs, onSend, onSkip, o
 - `mascot`, `team`, `image`: the mascot's image, the team's details
   (`name`, `company` for the form's label, `photo`, `responseTime`), and a
   page's featured image by its URL.
+- `renderMascot`: `(pose: MemePose) => ReactNode`, the page's own mascot
+  for the `Meme` card in its pose (`'needs'` or `'working'`), drawn in place
+  of the `mascot` image (a rigged, posed mascot, say).
 - `renderBooking`: what shows under "Message sent", by handoff id.
 - `follow`: `{ show?, disabled? }` for the reply's `Follow` card. It shows
   by default; `show: false` hides it (an older reply, or a question still

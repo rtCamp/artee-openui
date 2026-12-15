@@ -1,5 +1,5 @@
 import { Bare } from '@/cards/Frame';
-import { useArteeCards } from '@/context';
+import { useArteeCards, type MemePose } from '@/context';
 import type { PropsOf } from '@/core/specs';
 
 /**
@@ -31,15 +31,37 @@ function Sheet() {
 }
 
 /**
+ * The meme's mascot in its pose: the page's own drawing of it when the page
+ * gives one, else its image, else nothing.
+ *
+ * @param props      The pose.
+ * @param props.pose The pose the meme asks for.
+ */
+function MemeMascot({ pose }: { pose: MemePose }) {
+  const { mascot, renderMascot } = useArteeCards();
+  if (renderMascot !== undefined) {
+    return <>{renderMascot(pose)}</>;
+  }
+  if (mascot === undefined || mascot === '') {
+    return null;
+  }
+  return (
+    <span className="aipwc-mascot aipwc-mascot--lg" data-pose={pose}>
+      <img className="aipwc-mascot__image" src={mascot} alt="" />
+    </span>
+  );
+}
+
+/**
  * A joke at the assistant's own expense for a question it cannot help with:
  * a caption above and below the mascot holding a prop, a pizza unless the
- * card names the spreadsheet. The mascot shows when the page gives its image.
+ * card names the spreadsheet. The mascot shows as the page draws it in the
+ * meme's pose, or as its image.
  *
  * @param props      The card.
  * @param props.card The meme.
  */
 export function Meme({ card }: { card: PropsOf<'Meme'> }) {
-  const { mascot } = useArteeCards();
   const top = card.top ?? '';
   const bottom = card.bottom ?? '';
   return (
@@ -47,11 +69,7 @@ export function Meme({ card }: { card: PropsOf<'Meme'> }) {
       <figure className="aipwc-meme" role="img" aria-label={`${top}. ${bottom}`}>
         <p className="aipwc-meme__cap">{top}</p>
         <div className="aipwc-meme__art">
-          {mascot !== undefined && mascot !== '' && (
-            <span className="aipwc-mascot aipwc-mascot--lg" data-pose={card.pose ?? 'needs'}>
-              <img className="aipwc-mascot__image" src={mascot} alt="" />
-            </span>
-          )}
+          <MemeMascot pose={card.pose ?? 'needs'} />
           <span className="aipwc-meme__prop">{card.prop === 'sheet' ? <Sheet /> : <Pizza />}</span>
         </div>
         <p className="aipwc-meme__cap">{bottom}</p>

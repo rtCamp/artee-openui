@@ -18,6 +18,7 @@ export {
   type ArteeCardsContextValue,
   type FollowState,
   type HandoffState,
+  type MemePose,
   type NextState,
   type QuestionState,
   type TeamInfo,

@@ -19,4 +19,11 @@ export {
 } from '@/context';
 export * from '@/core/index';
 export { arteeLibrary, type ArteeLibrary } from '@/library';
-export { arteeToolProvider, toolUrl, type ArteeToolProvider, type ToolFetch } from '@/toolProvider';
+export {
+  arteeToolProvider,
+  toolBody,
+  toolUrl,
+  type ArteeToolProvider,
+  type ToolContext,
+  type ToolFetch,
+} from '@/toolProvider';

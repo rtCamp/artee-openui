@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { TOOL_NAMES } from '@/core/tools';
-import { arteeToolProvider, toolUrl, type ToolFetch } from '@/toolProvider';
+import { arteeToolProvider, toolBody, toolUrl, type ToolFetch } from '@/toolProvider';
 import { CASES } from './fixtures';
 
 /**
@@ -21,27 +21,38 @@ function fakeFetch(status: number, body: unknown) {
 
 describe('the tool provider', () => {
   it('has one function per data tool', () => {
-    const provider = arteeToolProvider('https://service.example/', fakeFetch(200, {}).fetcher);
+    const provider = arteeToolProvider('https://service.example/', {}, fakeFetch(200, {}).fetcher);
     expect(Object.keys(provider)).toEqual(TOOL_NAMES);
   });
 
-  it('posts the args to the tool and resolves with its result', async () => {
+  it('posts the args and the conversation to the tool and resolves with its result', async () => {
     const { calls, fetcher } = fakeFetch(200, { result: CASES });
-    const provider = arteeToolProvider('https://service.example', fetcher);
+    const context = { sessionId: 's1', userId: 'u1' };
+    const provider = arteeToolProvider('https://service.example', context, fetcher);
     await expect(provider.case_studies({ items: [{ id: 'c1' }] })).resolves.toEqual(CASES);
     expect(calls).toHaveLength(1);
     expect(calls[0]?.url).toBe('https://service.example/aipwc/v1/openui/tools/case_studies');
     expect(calls[0]?.init.method).toBe('POST');
-    expect(JSON.parse(String(calls[0]?.init.body))).toEqual({ args: { items: [{ id: 'c1' }] } });
+    expect(JSON.parse(String(calls[0]?.init.body))).toEqual({
+      args: { items: [{ id: 'c1' }] },
+      session_id: 's1',
+      user_id: 'u1',
+    });
+  });
+
+  it('sends the args alone when the page has no conversation yet', () => {
+    expect(toolBody({ name: 'Sam' }, undefined)).toEqual({ args: { name: 'Sam' } });
+    expect(toolBody({}, { sessionId: '', userId: 'u1' })).toEqual({ args: {}, user_id: 'u1' });
   });
 
   it('rejects on a failed request or a body without a result', async () => {
-    const failed = arteeToolProvider('https://service.example/', fakeFetch(429, {}).fetcher);
+    const failed = arteeToolProvider('https://service.example/', {}, fakeFetch(429, {}).fetcher);
     await expect(failed.quote({ name: 'Sam' })).rejects.toThrow('status 429');
-    const empty = arteeToolProvider('https://service.example/', fakeFetch(200, {}).fetcher);
+    const empty = arteeToolProvider('https://service.example/', {}, fakeFetch(200, {}).fetcher);
     await expect(empty.products({})).rejects.toThrow('no result');
     const nothing = arteeToolProvider(
       'https://service.example/',
+      {},
       fakeFetch(200, { result: null }).fetcher,
     );
     await expect(nothing.quote({ name: 'Sam' })).resolves.toBeNull();

@@ -1,5 +1,7 @@
 import { Check } from 'lucide-react';
 
+import { useStage } from '@/context';
+
 /**
  * A question the visitor has answered, collapsed: the question and one chip
  * per answer they gave.
@@ -42,15 +44,18 @@ export function AnsweredCard({
 }
 
 /**
- * The place a show card will fill, while the reply is still writing it.
+ * The place a show card will fill, while the reply is still writing it or
+ * its data is on its way. It rises in as a card does, and not again where
+ * the page says the cards were already on screen.
  *
  * @param props      The card on its way.
  * @param props.kind Its kind.
  */
 export function CardSkeleton({ kind }: { kind: string }) {
+  const stage = useStage();
   return (
     <div
-      className="aipwc-show aipwc-skeleton aipwc-stage aipwc-stage--1"
+      className={`aipwc-show aipwc-skeleton ${stage}`.trim()}
       data-kind={kind}
       role="status"
       aria-label="Preparing a card"

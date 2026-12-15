@@ -108,7 +108,12 @@ function Reply({ program, streaming, ids, questions, handoffs, onSend, onSkip, o
   `aipwc/v1/openui/tools/` unless you name another) and reads `{ result }`;
   the ids let the service fill a card for the conversation. The same call
   is answered once; a failed one is fetched again on retry.
-- `onAction`: one of these actions:
+- `onAction`: `(action: ArteeAction, source: HTMLElement | null) => void`.
+  `source` is the element the action left from: the button or link pressed,
+  or, for an option picked with its number key or several sent with
+  Continue, the question card itself. A page that rises a sent message from
+  where it was picked uses it for taps and number keys alike. The action is
+  one of these:
   - `send` and `answer` (with `id`, the card's `answer_to`) and `book` come
     from OpenUI's `ToAssistant` step, its context carrying `answer_to` or
     `action: 'book_call'`;
@@ -127,6 +132,9 @@ function Reply({ program, streaming, ids, questions, handoffs, onSend, onSkip, o
 - `mascot`, `team`, `image`: the mascot's image, the team's details
   (`name`, `company` for the form's label, `photo`, `responseTime`), and a
   page's featured image by its URL.
+- `renderMascot`: `(pose: MemePose) => ReactNode`, the page's own mascot
+  for the `Meme` card in its pose (`'needs'` or `'working'`), drawn in place
+  of the `mascot` image (a rigged, posed mascot, say).
 - `renderBooking`: what shows under "Message sent", by handoff id.
 - `follow`: `{ show?, disabled? }` for the reply's `Follow` card. It shows
   by default; `show: false` hides it (an older reply, or a question still
@@ -135,12 +143,34 @@ function Reply({ program, streaming, ids, questions, handoffs, onSend, onSkip, o
 - `next`: `{ show? }`; `show: false` hides what comes next (questions,
   follow-ups, the handoff), as a page does while a reply is still written.
 - `still`: true when the reply's cards were already on screen while it was
-  written, so its show cards don't rise in again.
+  written, so its show cards and skeletons don't rise in again. A card that
+  mounts after the first draw (its data came in, or the cards before it
+  did) still rises, once. Each card keeps the rise it mounted with, so
+  passing `still` to the same `ArteeCards` once the reply settles changes
+  nothing on screen; keeping one `ArteeCards` mounted from the streaming
+  reply to the settled one keeps every card, skeletons included, in place.
+- `readOnly`: true where the chat cannot send (a shared chat). Every button
+  that sends or opens a flow is off: service tiles, product picks, question
+  and follow-up options, readiness answers, the handoff invitation and form;
+  a product's "Book a demo" is left out. Links still open, and only `open`
+  actions reach `onAction`.
 
 Each data card shows its own query's state from OpenUI's data sources: a
 skeleton until its query has run, and a notice with OpenUI's retry when it
-failed. The cards' rules are scoped to `.artee-cards`, so a page's own
-elements with the same class names are never touched.
+failed. The rest of the reply is never dimmed while a query loads.
+
+Cards show in reading order. In a reply or layout, the cards after one still
+waiting for its data wait with it, so only the first shows a skeleton; once
+its data is in, its query failed, or `queryTimeout` passed, it shows and the
+cards after it follow, each rising in as it mounts. A card once shown stays,
+so one that loads again (a filter, a retry) never hides the cards after it.
+
+- `queryTimeout`: how long a query may hold the cards after it, in
+  milliseconds (default `8000`). A query given up on leaves its card with
+  its default data, which for most cards draws nothing.
+
+The cards' rules are scoped to `.artee-cards`, so a page's own elements with
+the same class names are never touched.
 
 An `Ask` answers to its `id`, else the statement that holds it, else its
 `about`, else its question.

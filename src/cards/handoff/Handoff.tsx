@@ -11,7 +11,13 @@ import { useEffect, useRef } from 'react';
 import { BriefRows } from '@/cards/handoff/BriefRows';
 import { TextField, TrapField } from '@/cards/handoff/fields';
 import { list } from '@/cards/shared';
-import { useArteeCards, useCardActions, type HandoffState, type TeamInfo } from '@/context';
+import {
+  useArteeCards,
+  useCardActions,
+  useReadOnly,
+  type HandoffState,
+  type TeamInfo,
+} from '@/context';
 import type { PropsOf } from '@/core/specs';
 
 const NAME_RULES = { required: true, maxLength: 120 };
@@ -64,11 +70,13 @@ function HandoffForm({
   const { handoff } = useCardActions();
   const validation = useCreateFormValidation();
   const streaming = useIsStreaming();
+  const readOnly = useReadOnly();
   const form = useRef<HTMLFormElement>(null);
   const focusInvalid = useRef(false);
   const formName = `handoff.${id}`;
   const rows = list(card.rows);
   const sending = state?.sending === true;
+  const off = streaming || sending || readOnly;
   const who = team?.name || 'Our team';
   const label = team?.company ? `Talk to the ${team.company} team` : 'Talk to the team';
 
@@ -89,7 +97,7 @@ function HandoffForm({
           noValidate
           onSubmit={(event) => {
             event.preventDefault();
-            if (streaming || sending) {
+            if (off) {
               return;
             }
             if (validation.validateForm()) {
@@ -131,7 +139,7 @@ function HandoffForm({
             <button
               type="submit"
               className="aipwc-button aipwc-button--primary aipwc-button--sm"
-              disabled={streaming || sending}
+              disabled={off}
             >
               {sending ? 'Sending…' : 'Send message'}
             </button>
@@ -146,14 +154,15 @@ function HandoffForm({
  * The way to the team: with `invite`, first an invitation whose button
  * opens the form (kept open in OpenUI state); the handoff form; then, once
  * the page says it was sent, the confirmation with what the page shows under
- * it (a booking calendar, say).
+ * it (a booking calendar, say). In a read-only chat the invitation does not
+ * open and the form does not send.
  *
  * @param props      The card and its id.
  * @param props.card The handoff card.
  * @param props.id   The handoff's id.
  */
 export function Handoff({ card, id }: { card: PropsOf<'Handoff'>; id: string }) {
-  const { team, handoffs, renderBooking, next } = useArteeCards();
+  const { team, handoffs, renderBooking, next, readOnly } = useArteeCards();
   const opened = useStateField(`handoff.${id}.open`, false);
   const state = handoffs?.[id];
   if (next?.show === false) {
@@ -166,6 +175,7 @@ export function Handoff({ card, id }: { card: PropsOf<'Handoff'>; id: string }) 
         <button
           type="button"
           className="aipwc-button aipwc-button--primary aipwc-button--sm"
+          disabled={readOnly === true}
           onClick={() => opened.setValue(true)}
         >
           Talk to the team

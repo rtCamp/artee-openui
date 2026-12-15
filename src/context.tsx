@@ -1,7 +1,16 @@
 import { useIsStreaming, useTriggerAction } from '@openuidev/react-lang';
-import { createContext, useContext, useMemo, type ReactNode } from 'react';
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 
 import { cardActions, type CardActions } from '@/actions';
+import type { PropsOf } from '@/core/specs';
 
 export interface QuestionState {
   answer?: string | undefined;
@@ -32,13 +41,17 @@ export interface NextState {
   show?: boolean | undefined;
 }
 
+export type MemePose = NonNullable<PropsOf<'Meme'>['pose']>;
+
 export interface ArteeCardsContextValue {
   questions?: Readonly<Record<string, QuestionState>> | undefined;
   handoffs?: Readonly<Record<string, HandoffState>> | undefined;
   follow?: FollowState | undefined;
   next?: NextState | undefined;
   still?: boolean | undefined;
+  readOnly?: boolean | undefined;
   mascot?: string | undefined;
+  renderMascot?: ((pose: MemePose) => ReactNode) | undefined;
   team?: TeamInfo | undefined;
   image?: ((url: string) => string | undefined) | undefined;
   renderBooking?: ((id: string) => ReactNode) | undefined;
@@ -48,13 +61,19 @@ const ArteeCardsContext = createContext<ArteeCardsContextValue>({});
 
 const CardKey = createContext('card');
 
+const FirstDrawn = createContext<{ readonly current: boolean }>({ current: false });
+
+const STAGE = 'aipwc-stage aipwc-stage--1';
+
 /**
  * What only the page knows, for the cards under it: each question card's
  * state, each handoff form's sending, error and sent state, whether the
  * follow-up questions and what comes next show, whether the cards were
- * already on screen (so they don't rise in again), the mascot's image, the
- * team's details, pages' featured images, and the booking calendar shown
- * once a handoff is sent.
+ * already on screen (so they don't rise in again), whether the chat is
+ * read-only (a shared chat, where nothing a card does can send), the
+ * mascot's image or the page's own drawing of it in a pose, the team's
+ * details, pages' featured images, and the booking calendar shown once a
+ * handoff is sent.
  *
  * @param props The page's state and the cards' tree.
  */
@@ -65,16 +84,50 @@ export function ArteeCardsProvider({
   follow,
   next,
   still,
+  readOnly,
   mascot,
+  renderMascot,
   team,
   image,
   renderBooking,
 }: ArteeCardsContextValue & { children: ReactNode }) {
   const value = useMemo(
-    () => ({ questions, handoffs, follow, next, still, mascot, team, image, renderBooking }),
-    [questions, handoffs, follow, next, still, mascot, team, image, renderBooking],
+    () => ({
+      questions,
+      handoffs,
+      follow,
+      next,
+      still,
+      readOnly,
+      mascot,
+      renderMascot,
+      team,
+      image,
+      renderBooking,
+    }),
+    [
+      questions,
+      handoffs,
+      follow,
+      next,
+      still,
+      readOnly,
+      mascot,
+      renderMascot,
+      team,
+      image,
+      renderBooking,
+    ],
   );
-  return <ArteeCardsContext.Provider value={value}>{children}</ArteeCardsContext.Provider>;
+  const drawn = useRef(false);
+  useEffect(() => {
+    drawn.current = true;
+  }, []);
+  return (
+    <FirstDrawn.Provider value={drawn}>
+      <ArteeCardsContext.Provider value={value}>{children}</ArteeCardsContext.Provider>
+    </FirstDrawn.Provider>
+  );
 }
 
 /**
@@ -104,18 +157,23 @@ export function useCardKey(): string {
 }
 
 /**
- * The classes that rise a card in when its reply settles: none when the
- * page says the cards were already on screen.
+ * The classes that rise a card in as it mounts, fixed for the card's life so
+ * it rises once: none for a card in the reply's first draw when the page
+ * says the cards were already on screen, while a card that mounts later (its
+ * data came in, or the cards before it did) still rises.
  */
 export function useStage(): string {
-  return useArteeCards().still === true ? '' : 'aipwc-stage aipwc-stage--1';
+  const still = useArteeCards().still === true;
+  const drawn = useContext(FirstDrawn);
+  const [stage] = useState(() => (still && !drawn.current ? '' : STAGE));
+  return stage;
 }
 
 /**
  * A question card's state: the visitor's answer when there is one, whether
  * it still waits for one (yes unless the page says not, or hides what comes
- * next), whether answering is off (as it is while the reply streams), and
- * the id its answered state takes.
+ * next), whether answering is off (as it is while the reply streams and
+ * in a read-only chat), and the id its answered state takes.
  *
  * @param id The question card's id.
  */
@@ -125,15 +183,22 @@ export function useQuestion(id: string): {
   open: boolean;
   disabled: boolean;
 } {
-  const { questions, next } = useArteeCards();
+  const { questions, next, readOnly } = useArteeCards();
   const state = questions?.[id];
   const streaming = useIsStreaming();
   return {
     ...(state?.answer !== undefined ? { answer: state.answer } : {}),
     ...(state?.anchor !== undefined ? { anchor: state.anchor } : {}),
     open: (state?.open ?? true) && next?.show !== false,
-    disabled: (state?.disabled ?? false) || streaming,
+    disabled: (state?.disabled ?? false) || streaming || readOnly === true,
   };
+}
+
+/**
+ * Whether the chat is read-only, so a card's buttons that send are off.
+ */
+export function useReadOnly(): boolean {
+  return useArteeCards().readOnly === true;
 }
 
 /**

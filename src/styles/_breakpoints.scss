@@ -1,0 +1,12 @@
+@use 'sass:map';
+
+$breakpoints: (
+  sm: 560px,
+  md: 768px,
+);
+
+@mixin from($name) {
+  @media (min-width: map.get($breakpoints, $name)) {
+    @content;
+  }
+}

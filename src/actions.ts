@@ -2,18 +2,21 @@ export const ACTIONS = {
   send: 'artee.send',
   answer: 'artee.answer',
   skip: 'artee.skip',
+  book: 'artee.book',
 } as const;
 
 export interface CardActions {
   send: (message: string) => void;
   answer: (id: string, message: string) => void;
   skip: (id: string) => void;
+  book: (message: string) => void;
 }
 
 export type ArteeAction =
   | { type: 'send'; message: string }
   | { type: 'answer'; id: string; message: string }
-  | { type: 'skip'; id: string };
+  | { type: 'skip'; id: string }
+  | { type: 'book'; message: string };
 
 type Trigger = (
   userMessage: string,
@@ -33,6 +36,7 @@ export function cardActions(trigger: Trigger): CardActions {
     answer: (id, message) =>
       void trigger(message, undefined, { type: ACTIONS.answer, params: { id } }),
     skip: (id) => void trigger('', undefined, { type: ACTIONS.skip, params: { id } }),
+    book: (message) => void trigger(message, undefined, { type: ACTIONS.book, params: {} }),
   };
 }
 
@@ -50,6 +54,9 @@ export function readAction(event: {
   const id = typeof event.params['id'] === 'string' ? event.params['id'] : '';
   if (event.type === ACTIONS.send) {
     return { type: 'send', message: event.humanFriendlyMessage };
+  }
+  if (event.type === ACTIONS.book) {
+    return { type: 'book', message: event.humanFriendlyMessage };
   }
   if (event.type === ACTIONS.answer && id !== '') {
     return { type: 'answer', id, message: event.humanFriendlyMessage };

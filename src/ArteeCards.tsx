@@ -1,16 +1,17 @@
 import { Renderer, type OpenUIError } from '@openuidev/react-lang';
-import { useMemo } from 'react';
+import { useMemo, useRef, type MouseEvent } from 'react';
 
 import { readAction, type ArteeAction } from '@/actions';
 import { ArteeCardsProvider, type ArteeCardsContextValue } from '@/context';
 import { cardsToOpenUI, type WireCard } from '@/core/serialize';
 import { arteeLibrary } from '@/library';
+import { ActionSourceProvider } from '@/source';
 
 export interface ArteeCardsProps extends ArteeCardsContextValue {
   program?: string | null | undefined;
   cards?: readonly WireCard[] | undefined;
   streaming?: boolean | undefined;
-  onAction: (action: ArteeAction) => void;
+  onAction: (action: ArteeAction, source: HTMLElement | null) => void;
   toolProvider?: Record<string, (args: Record<string, unknown>) => Promise<unknown>> | undefined;
   onError?: ((errors: OpenUIError[]) => void) | undefined;
   onStateUpdate?: ((state: Record<string, unknown>) => void) | undefined;
@@ -24,8 +25,9 @@ export interface ArteeCardsProps extends ArteeCardsContextValue {
  * provider; each shows its own query's loading and failure from OpenUI's data
  * sources, with OpenUI's retry. Everything renders inside the `.artee-cards`
  * scope that carries the tokens. What a card does comes back as an ArTee
- * action (only links in a read-only chat), and what only the page knows
- * reaches the cards through context.
+ * action (only links in a read-only chat) with the element it left from (the
+ * button pressed, or the card picked from with a number key), and what only
+ * the page knows reaches the cards through context.
  *
  * @param props The program or cards, the renderer's options and the page's state.
  */
@@ -40,6 +42,7 @@ export function ArteeCards({
   initialState,
   ...page
 }: ArteeCardsProps) {
+  const source = useRef<HTMLElement | null>(null);
   const response = useMemo(() => {
     if (typeof program === 'string' && program.trim() !== '') {
       return program;
@@ -49,33 +52,41 @@ export function ArteeCards({
   if (response === null) {
     return null;
   }
+  const onClickCapture = (event: MouseEvent<HTMLDivElement>) => {
+    const target = event.target;
+    source.current = target instanceof Element ? target.closest<HTMLElement>('button, a') : null;
+  };
   return (
     <ArteeCardsProvider {...page}>
-      <div className="artee-cards artee-cards--root">
-        <Renderer.Root
-          response={response}
-          library={arteeLibrary}
-          isStreaming={streaming}
-          toolProvider={toolProvider ?? null}
-          publishObservability={false}
-          queryLoader={
-            <span className="aipwc-visually-hidden" role="status">
-              Loading cards
-            </span>
-          }
-          onAction={(event) => {
-            const action = readAction(event);
-            if (action !== null && (page.readOnly !== true || action.type === 'open')) {
-              onAction(action);
+      <ActionSourceProvider source={source}>
+        <div className="artee-cards artee-cards--root" onClickCapture={onClickCapture}>
+          <Renderer.Root
+            response={response}
+            library={arteeLibrary}
+            isStreaming={streaming}
+            toolProvider={toolProvider ?? null}
+            publishObservability={false}
+            queryLoader={
+              <span className="aipwc-visually-hidden" role="status">
+                Loading cards
+              </span>
             }
-          }}
-          {...(onError !== undefined ? { onError } : {})}
-          {...(onStateUpdate !== undefined ? { onStateUpdate } : {})}
-          {...(initialState !== undefined ? { initialState } : {})}
-        >
-          <Renderer.DefaultContent />
-        </Renderer.Root>
-      </div>
+            onAction={(event) => {
+              const action = readAction(event);
+              const from = source.current;
+              source.current = null;
+              if (action !== null && (page.readOnly !== true || action.type === 'open')) {
+                onAction(action, from);
+              }
+            }}
+            {...(onError !== undefined ? { onError } : {})}
+            {...(onStateUpdate !== undefined ? { onStateUpdate } : {})}
+            {...(initialState !== undefined ? { initialState } : {})}
+          >
+            <Renderer.DefaultContent />
+          </Renderer.Root>
+        </div>
+      </ActionSourceProvider>
     </ArteeCardsProvider>
   );
 }

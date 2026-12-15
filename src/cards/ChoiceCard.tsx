@@ -1,7 +1,8 @@
 import { ArrowRight, Check } from 'lucide-react';
-import { useState, type CSSProperties } from 'react';
+import { useRef, useState, type CSSProperties } from 'react';
 
 import { useNumberKeys } from '@/cards/numberKeys';
+import { useMarkSource } from '@/source';
 
 const SHORT_OPTION = 48;
 
@@ -35,7 +36,9 @@ export function toggleChoice(selected: string[], label: string, multi: boolean):
  * What comes next in a reply: a tray with the question when there is one, and
  * the options as rows with their number and an arrow. One option sends at
  * once (by tap or its number key); several send with Continue. Skip comes
- * last.
+ * last. A send leaves from the option tapped, or from the card when it was
+ * picked with a number key or sent with Continue, so the page can rise the
+ * message from there either way.
  *
  * @param props          The choices and what to do with them.
  * @param props.id       A stable id for the title.
@@ -73,12 +76,18 @@ export function ChoiceCard({
   dataAsk?: string | undefined;
 }) {
   const [selected, setSelected] = useState<string[]>([]);
+  const card = useRef<HTMLElement>(null);
+  const mark = useMarkSource();
   const titleId = `aipwc-next-${id}`;
-  const pick = (option: string) => {
+  const send = (labels: string[], from: HTMLElement | null) => {
+    mark(from ?? card.current);
+    onPick(labels);
+  };
+  const pick = (option: string, from: HTMLElement | null) => {
     if (multi) {
       setSelected(toggleChoice(selected, option, true));
     } else {
-      onPick([option]);
+      send([option], from);
     }
   };
   useNumberKeys(
@@ -86,7 +95,7 @@ export function ChoiceCard({
     (index) => {
       const option = options[index];
       if (option !== undefined) {
-        pick(option);
+        pick(option, null);
       }
     },
     !disabled,
@@ -96,6 +105,7 @@ export function ChoiceCard({
 
   return (
     <section
+      ref={card}
       className="aipwc-next aipwc-stage aipwc-stage--1"
       {...named}
       {...(dataAsk !== undefined ? { 'data-ask': dataAsk } : {})}
@@ -115,7 +125,7 @@ export function ChoiceCard({
             style={{ '--artee-next-i': index, '--aipwc-next-i': index } as CSSProperties}
             disabled={disabled}
             {...(multi ? { 'aria-pressed': selected.includes(option) } : {})}
-            onClick={() => pick(option)}
+            onClick={(event) => pick(option, event.currentTarget)}
           >
             <kbd className="aipwc-next__key" aria-hidden="true">
               {selected.includes(option) ? (
@@ -136,7 +146,7 @@ export function ChoiceCard({
               type="button"
               className="aipwc-button aipwc-button--primary aipwc-button--sm"
               disabled={disabled || selected.length === 0}
-              onClick={() => onPick(selected)}
+              onClick={() => send(selected, card.current)}
             >
               Continue
             </button>

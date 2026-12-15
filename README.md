@@ -108,7 +108,12 @@ function Reply({ program, streaming, ids, questions, handoffs, onSend, onSkip, o
   `aipwc/v1/openui/tools/` unless you name another) and reads `{ result }`;
   the ids let the service fill a card for the conversation. The same call
   is answered once; a failed one is fetched again on retry.
-- `onAction`: one of these actions:
+- `onAction`: `(action: ArteeAction, source: HTMLElement | null) => void`.
+  `source` is the element the action left from: the button or link pressed,
+  or, for an option picked with its number key or several sent with
+  Continue, the question card itself. A page that rises a sent message from
+  where it was picked uses it for taps and number keys alike. The action is
+  one of these:
   - `send` and `answer` (with `id`, the card's `answer_to`) and `book` come
     from OpenUI's `ToAssistant` step, its context carrying `answer_to` or
     `action: 'book_call'`;

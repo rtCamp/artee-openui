@@ -1,94 +1,52 @@
-export const compare = {
-  kind: 'compare',
-  title: 'AEM and WordPress',
-  columns: ['Adobe Experience Manager', 'WordPress VIP'],
-  rows: [{ label: 'Licence fees', values: ['Annual licence', 'Open source'] }],
-  highlight: 1,
-};
+export const PROGRAM = [
+  'root = Reply([intro, work, asked, follow])',
+  'intro = Section("How we work", [Row([points, flow])])',
+  'points = KeyPoints("Why it works", [{lead: "Plan", detail: "We plan the move first."}])',
+  'flow = Flow(null, [{name: "Audit"}, {name: "Move"}], 1)',
+  'work = Tabs([{label: "Proof", children: [cases]}, {label: "Clients", children: [clients]}])',
+  'found = Query("case_studies", {items: [{id: "c1"}]}, {items: []})',
+  'cases = Cases(found)',
+  'wall = Query("clients", {industry: $industry}, {items: []})',
+  'clients = Clients(wall, $industry)',
+  'asked = Ask("Which platform runs your site?", "one", "platform", ["WordPress", "Another CMS"])',
+  'follow = Follow(["How long does a move take?"])',
+].join('\n');
 
-export const ask = {
-  kind: 'ask',
-  id: 'q1',
-  question: 'Which platform does your website run on today?',
-  style: 'single',
-  about: 'platform',
-  options: [
-    { id: 'o1', label: 'WordPress' },
-    { id: 'o2', label: 'Another CMS' },
+export const CASES = {
+  items: [
+    {
+      url: 'https://example.com/work/news/',
+      title: 'A newsroom on one platform',
+      client: 'Example News',
+      industry: 'Media',
+      metrics: [{ value: '40', label: 'sites merged' }],
+    },
   ],
 };
 
-export const handoff = {
-  kind: 'handoff',
-  id: 'h1',
-  rows: [
-    { label: 'Project', value: 'Move a news site to WordPress' },
-    { label: 'Timeline', value: 'This quarter' },
-  ],
-};
-
-export const CARDS = {
-  clients: {
-    kind: 'clients',
-    title: 'Clients in media',
-    items: [
-      { name: 'Example News', url: 'https://example.com/case/news/', industry: 'Media' },
-      { name: 'Example Labs', industry: 'Technology' },
+export const LEGACY = [
+  {
+    kind: 'compare',
+    title: 'Two platforms',
+    columns: ['Platform A', 'Platform B'],
+    rows: [{ label: 'Licence', values: ['Annual', 'Open source'] }],
+    highlight: 1,
+  },
+  {
+    kind: 'ask',
+    id: 'q1',
+    question: 'Which platform runs your site?',
+    style: 'single',
+    options: [
+      { id: 'o1', label: 'WordPress' },
+      { id: 'o2', label: 'Another CMS' },
     ],
   },
-  meme: {
-    kind: 'meme',
-    top: 'When you ask for pizza',
-    bottom: 'I only do spreadsheets',
-    prop: 'sheet',
-    pose: 'working',
-  },
-  services: {
-    kind: 'services',
-    items: [
-      { name: 'Migrations', line: 'Move any site to WordPress.' },
-      { name: 'Headless builds', line: 'Fast front ends on a WordPress back end.' },
-    ],
-    focus: ['Migrations'],
-  },
-  product: {
-    kind: 'product',
-    name: 'Example Video',
-    promise: 'Video hosting for WordPress.',
-    features: ['Video SEO', 'Adaptive streaming'],
-    packaging: 'A WordPress plugin with a hosted service.',
-    url: 'https://example.com/video/',
-  },
-  products: {
-    kind: 'products',
-    items: [
-      { name: 'Example Video', promise: 'Video hosting.', url: 'https://example.com/video/' },
-      { name: 'Example Forms', promise: 'Forms that convert.', url: 'https://example.com/forms/' },
-    ],
-  },
-  redirect: {
-    kind: 'redirect',
-    name: 'Example Video',
-    url: 'https://example.org/video/',
-    reason: 'Pricing for the plugin lives on its own site.',
-  },
-  ready: {
-    kind: 'ready',
-    id: 'r1',
-    question: 'How ready are you to move?',
-    questions: [
-      { text: 'Do you know which content moves?', weight: 2 },
-      { text: 'Is there a launch date?', weight: 1 },
-    ],
-    bands: [
-      { min: 70, label: 'Ready', meaning: 'You can start planning the move.' },
-      { min: 0, label: 'Early', meaning: 'Start with a content audit.' },
-    ],
-  },
-  range: {
+  { kind: 'quote', text: 'They moved us in a week.', name: 'Sam Lee', url: '' },
+  {
     kind: 'range',
     id: 'g1',
-    question: 'How many sites do you run?',
+    question: 'How many sites?',
     min: 1,
     max: 50,
     step: 1,
@@ -96,4 +54,7 @@ export const CARDS = {
     unit: 'sites',
     unit_one: 'site',
   },
-};
+  { kind: 'suggestions', items: [{ label: 'How long does it take?' }] },
+  { kind: 'handoff', id: 'h1', rows: [{ label: 'Project', value: 'A move' }] },
+  { kind: 'pattern', pattern: 'hero', data: {} },
+];

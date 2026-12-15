@@ -1,0 +1,98 @@
+@use 'breakpoints' as *;
+
+.artee-stack,
+.artee-section__body,
+.artee-tabs__panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.artee-stack--s {
+  gap: var(--artee-stack-gap-s);
+}
+
+.artee-stack--m,
+.artee-section__body {
+  gap: var(--artee-stack-gap-m);
+}
+
+.artee-stack--l {
+  gap: var(--artee-stack-gap-l);
+}
+
+.artee-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--artee-row-gap);
+  align-items: start;
+
+  @include from(md) {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--artee-row-min)), 1fr));
+  }
+}
+
+.artee-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--artee-section-gap);
+  min-width: 0;
+}
+
+.artee-section__head {
+  margin: 0;
+  font-size: var(--artee-text-section);
+  font-weight: var(--artee-weight-section);
+  line-height: var(--artee-leading-ui);
+}
+
+.artee-tabs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--artee-tabs-panel-gap);
+  min-width: 0;
+}
+
+.artee-tabs__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--artee-tabs-gap);
+}
+
+.artee-tabs__tab {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--artee-chip-sm-pad);
+  border: var(--artee-hairline) solid var(--artee-line);
+  border-radius: var(--artee-radius-pill);
+  font-size: var(--artee-text-chip-sm);
+  font-weight: var(--artee-weight-medium);
+  color: var(--artee-black);
+  background: var(--artee-white);
+  box-shadow: var(--artee-shadow-chip);
+  cursor: pointer;
+  transition:
+    border-color var(--artee-motion-hover) ease-out,
+    background-color var(--artee-motion-hover) ease-out;
+
+  &:hover {
+    border-color: var(--artee-line-strong);
+  }
+
+  &[aria-selected='true'] {
+    border-color: var(--artee-red);
+    color: var(--artee-accent-ink);
+    background: var(--artee-tint);
+    box-shadow: var(--artee-shadow-pressed);
+  }
+}
+
+.aipwc-field__error {
+  font-size: var(--artee-text-field-error);
+  font-weight: var(--artee-weight-regular);
+  color: var(--artee-field-error-ink);
+}
+
+.artee-query-error .aipwc-link-button {
+  min-height: 0;
+}

@@ -1,6 +1,6 @@
-import type { CardProps } from '@/schemas';
+import type { PropsOf } from '@/core/specs';
 
-type ReadyCheck = CardProps<'ready'>;
+type ReadyCheck = NonNullable<PropsOf<'Ready'>['data']>;
 
 type ReadyBand = ReadyCheck['bands'][number];
 
@@ -9,13 +9,28 @@ const VALUES = [1, 0.5, 0] as const;
 export const READY_ANSWERS = ['Yes', 'Partly', 'No'] as const;
 
 /**
+ * Pure: the picks a readiness check holds in its state, one per question, as
+ * 0 (Yes), 1 (Partly), 2 (No) or null while unanswered.
+ *
+ * @param value The stored picks, if any.
+ * @param count How many questions the check has.
+ */
+export function readyPicks(value: unknown, count: number): (number | null)[] {
+  const stored = Array.isArray(value) ? value : [];
+  return Array.from({ length: count }, (_, index) => {
+    const pick: unknown = stored[index];
+    return typeof pick === 'number' && pick >= 0 && pick <= 2 ? pick : null;
+  });
+}
+
+/**
  * Pure: a readiness score out of 100: each question's weight times its
  * answer (Yes 1, Partly a half, No nothing), over the weights' sum.
  *
  * @param card  The readiness check.
  * @param picks Each question's answer, as 0 (Yes), 1 (Partly) or 2 (No).
  */
-export function readyScore(card: ReadyCheck, picks: readonly (number | undefined)[]): number {
+export function readyScore(card: ReadyCheck, picks: readonly (number | null)[]): number {
   const total = card.questions.reduce((sum, question) => sum + question.weight, 0);
   const got = card.questions.reduce(
     (sum, question, index) => sum + question.weight * (VALUES[picks[index] ?? 2] ?? 0),
@@ -54,7 +69,7 @@ export function scoreIn(text: string): number | null {
  * @param card  The readiness check.
  * @param picks Each question's answer, as an index into the answers.
  */
-export function readyMessage(card: ReadyCheck, picks: readonly (number | undefined)[]): string {
+export function readyMessage(card: ReadyCheck, picks: readonly (number | null)[]): string {
   const score = readyScore(card, picks);
   const band = readyBand(card, score);
   return [

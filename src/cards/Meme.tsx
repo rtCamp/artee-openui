@@ -1,6 +1,6 @@
 import { Bare } from '@/cards/Frame';
 import { useArteeCards } from '@/context';
-import type { CardProps } from '@/schemas';
+import type { PropsOf } from '@/core/specs';
 
 /**
  * A slice of pizza, drawn in the card's colours.
@@ -32,27 +32,29 @@ function Sheet() {
 
 /**
  * A joke at the assistant's own expense for a question it cannot help with:
- * a caption above and below the mascot holding a prop. The mascot shows when
- * the page gives its image.
+ * a caption above and below the mascot holding a prop, a pizza unless the
+ * card names the spreadsheet. The mascot shows when the page gives its image.
  *
  * @param props      The card.
  * @param props.card The meme.
  */
-export function Meme({ card }: { card: CardProps<'meme'> }) {
+export function Meme({ card }: { card: PropsOf<'Meme'> }) {
   const { mascot } = useArteeCards();
+  const top = card.top ?? '';
+  const bottom = card.bottom ?? '';
   return (
     <Bare>
-      <figure className="aipwc-meme" role="img" aria-label={`${card.top}. ${card.bottom}`}>
-        <p className="aipwc-meme__cap">{card.top}</p>
+      <figure className="aipwc-meme" role="img" aria-label={`${top}. ${bottom}`}>
+        <p className="aipwc-meme__cap">{top}</p>
         <div className="aipwc-meme__art">
           {mascot !== undefined && mascot !== '' && (
-            <span className="aipwc-mascot aipwc-mascot--lg" data-pose={card.pose}>
+            <span className="aipwc-mascot aipwc-mascot--lg" data-pose={card.pose ?? 'needs'}>
               <img className="aipwc-mascot__image" src={mascot} alt="" />
             </span>
           )}
           <span className="aipwc-meme__prop">{card.prop === 'sheet' ? <Sheet /> : <Pizza />}</span>
         </div>
-        <p className="aipwc-meme__cap">{card.bottom}</p>
+        <p className="aipwc-meme__cap">{bottom}</p>
       </figure>
     </Bare>
   );

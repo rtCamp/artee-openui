@@ -1,95 +1,89 @@
-import { createLibrary, defineComponent } from '@openuidev/react-lang';
-import { Fragment, type ReactNode } from 'react';
-import { z } from 'zod';
+import { createLibrary, defineComponent, type ComponentRenderProps } from '@openuidev/react-lang';
+import type { ReactNode } from 'react';
 
-import { Ask, Range, Suggestions } from '@/cards/Ask';
+import { Ask, askId, Follow, Range } from '@/cards/Ask';
 import { Cases } from '@/cards/Cases';
 import { Clients } from '@/cards/Clients';
-import { Compare } from '@/cards/Compare';
-import { Handoff } from '@/cards/Handoff';
+import { Handoff } from '@/cards/handoff/Handoff';
+import { Reply, Row, Section, Stack, Tabs } from '@/cards/Layout';
 import { Meme } from '@/cards/Meme';
 import { Flow, Risks } from '@/cards/Plan';
-import { KeyPoints, Stats, Timeline } from '@/cards/Points';
+import { Compare, KeyPoints, Stats, Timeline } from '@/cards/Points';
 import { Product, Products, Redirect } from '@/cards/Products';
 import { Quote, Reading } from '@/cards/Proof';
 import { Ready } from '@/cards/Ready';
 import { Services } from '@/cards/Services';
-import { COMPONENT_NAMES, DESCRIPTIONS } from '@/names';
-import { CARD_SCHEMAS, cardProps, type CardProps, type ModelledKind } from '@/schemas';
+import { COMPONENT_NAMES, COMPONENTS, type ComponentName, type PropsOf } from '@/core/specs';
 
-export { COMPONENT_NAMES } from '@/names';
+type Draw = (render: ComponentRenderProps<Record<string, unknown>>) => ReactNode;
 
 /**
- * One card kind as an OpenUI component: its name, its props and the markup
- * that draws it.
+ * Pure: a component's props as its card takes them.
  *
- * @param kind The card kind.
- * @param view Draws the card from its props.
+ * @param render The renderer's props for the component.
  */
-function card<K extends ModelledKind>(kind: K, view: (props: CardProps<K>) => ReactNode) {
-  const props: z.ZodObject = CARD_SCHEMAS[kind];
-  return defineComponent({
-    name: COMPONENT_NAMES[kind],
-    props,
-    description: DESCRIPTIONS[kind],
-    component: ({ props: fields }) => view(fields as CardProps<K>),
-  });
+function of<N extends ComponentName>(render: ComponentRenderProps<Record<string, unknown>>) {
+  return render.props as PropsOf<N>;
 }
 
-const components = [
-  card('compare', (props) => <Compare card={props} />),
-  card('keypoints', (props) => <KeyPoints card={props} />),
-  card('timeline', (props) => <Timeline card={props} />),
-  card('stats', (props) => <Stats card={props} />),
-  card('cases', (props) => <Cases card={props} />),
-  card('quote', (props) => <Quote card={props} />),
-  card('reading', (props) => <Reading card={props} />),
-  card('risks', (props) => <Risks card={props} />),
-  card('flow', (props) => <Flow card={props} />),
-  card('clients', (props) => <Clients card={props} />),
-  card('meme', (props) => <Meme card={props} />),
-  card('services', (props) => <Services card={props} />),
-  card('product', (props) => <Product card={props} />),
-  card('products', (props) => <Products card={props} />),
-  card('redirect', (props) => <Redirect card={props} />),
-  card('ask', (props) => <Ask card={props} />),
-  card('ready', (props) => <Ready card={props} />),
-  card('range', () => <Range />),
-  card('suggestions', (props) => <Suggestions card={props} />),
-  card('handoff', (props) => <Handoff card={props} />),
-];
-
-const other = defineComponent({
-  name: 'Card',
-  props: cardProps,
-  description: 'Any other card, by its kind and fields.',
-  component: () => null,
-});
-
-const reply = defineComponent({
-  name: 'Reply',
-  props: z.object({
-    cards: z.array(z.union([...components.map((c) => c.ref), other.ref])),
-  }),
-  description: "The cards of one reply, in the order they show under the reply's text.",
-  component: ({ props, renderNode }) => (
-    <div className="artee-cards">
-      {props.cards.map((child, index) => (
-        <Fragment key={index}>{renderNode(child)}</Fragment>
-      ))}
-    </div>
+const RENDERERS: Record<ComponentName, Draw> = {
+  Reply: ({ props, renderNode }) => <Reply nodes={props['children']} renderNode={renderNode} />,
+  Stack: ({ props, renderNode }) => (
+    <Stack nodes={props['children']} gap={props['gap']} renderNode={renderNode} />
   ),
-});
+  Row: ({ props, renderNode }) => <Row nodes={props['children']} renderNode={renderNode} />,
+  Section: ({ props, renderNode }) => (
+    <Section title={props['title']} nodes={props['children']} renderNode={renderNode} />
+  ),
+  Tabs: ({ props, renderNode, statementId }) => (
+    <Tabs tabs={props['tabs']} at={statementId ?? 'tabs'} renderNode={renderNode} />
+  ),
+  KeyPoints: (render) => <KeyPoints card={of<'KeyPoints'>(render)} />,
+  Timeline: (render) => <Timeline card={of<'Timeline'>(render)} />,
+  Compare: (render) => <Compare card={of<'Compare'>(render)} />,
+  Stats: (render) => <Stats card={of<'Stats'>(render)} />,
+  Risks: (render) => <Risks card={of<'Risks'>(render)} />,
+  Flow: (render) => <Flow card={of<'Flow'>(render)} />,
+  Meme: (render) => <Meme card={of<'Meme'>(render)} />,
+  Ask: (render) => (
+    <Ask card={of<'Ask'>(render)} id={askId(of<'Ask'>(render), render.statementId)} />
+  ),
+  Range: () => <Range />,
+  Follow: (render) => <Follow card={of<'Follow'>(render)} />,
+  Handoff: (render) => (
+    <Handoff
+      card={of<'Handoff'>(render)}
+      id={of<'Handoff'>(render).id ?? render.statementId ?? 'handoff'}
+    />
+  ),
+  Cases: (render) => <Cases card={of<'Cases'>(render)} />,
+  Quote: (render) => <Quote card={of<'Quote'>(render)} />,
+  Reading: (render) => <Reading card={of<'Reading'>(render)} />,
+  Clients: (render) => (
+    <Clients card={of<'Clients'>(render)} at={render.statementId ?? 'clients'} />
+  ),
+  Services: (render) => <Services card={of<'Services'>(render)} />,
+  Product: (render) => <Product card={of<'Product'>(render)} />,
+  Products: (render) => <Products card={of<'Products'>(render)} />,
+  Redirect: (render) => <Redirect card={of<'Redirect'>(render)} />,
+  Ready: (render) => <Ready card={of<'Ready'>(render)} />,
+};
 
 /**
- * The OpenUI component library of ArTee's cards. Each card kind is a
- * component with its own props that draws the card itself; `Card` carries
- * any other kind and draws nothing; `Reply` is the root, the cards of one
- * reply in order. Built once, as OpenUI parsers memoize by library.
+ * The OpenUI component library of ArTee's cards, built from the core list:
+ * the same names, props and order as `arteeCoreLibrary`, each with the React
+ * markup that draws it. Built once, as OpenUI parsers memoize by library.
  */
 export const arteeLibrary = createLibrary({
   root: 'Reply',
-  components: [reply, ...components, other],
+  components: COMPONENT_NAMES.map((name) =>
+    defineComponent({
+      name,
+      props: COMPONENTS[name].props,
+      description: COMPONENTS[name].description,
+      component: RENDERERS[name],
+    }),
+  ),
 });
 
 export type ArteeLibrary = typeof arteeLibrary;

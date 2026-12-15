@@ -2,9 +2,10 @@ import { ArrowUpRight, Check, ExternalLink } from 'lucide-react';
 import { useState } from 'react';
 
 import { Framed } from '@/cards/Frame';
+import { DataCard, Link, list } from '@/cards/shared';
 import { siteHost } from '@/cards/text';
 import { useArteeCards, useCardActions } from '@/context';
-import type { CardProps } from '@/schemas';
+import type { PropsOf } from '@/core/specs';
 
 /**
  * A product's logo, or its first letter on a tile when it has none or the
@@ -34,135 +35,148 @@ export function ProductMark({ name, logo }: { name: string; logo?: string | unde
 
 /**
  * One of our products: what it does, how we sell it, a demo request and its
- * page, with the page's featured image when the page gives one.
+ * page, with the page's featured image when the page gives one; a skeleton
+ * while its Query loads.
  *
  * @param props      The card.
- * @param props.card The product.
+ * @param props.card The product, from its Query.
  */
-export function Product({ card }: { card: CardProps<'product'> }) {
+export function Product({ card }: { card: PropsOf<'Product'> }) {
   const { book } = useCardActions();
-  const image = useArteeCards().image?.(card.url);
+  const product = card.data;
+  const image = useArteeCards().image?.(product?.url ?? '');
+  const features = list(product?.features);
   return (
-    <Framed kind="product">
-      <div className={`aipwc-product${image ? ' has-image' : ''}`}>
-        <div className="aipwc-product__body">
-          <p className="aipwc-product__name">
-            <ProductMark name={card.name} logo={card.logo} />
-            {card.name}
-          </p>
-          <p className="aipwc-product__promise">{card.promise}</p>
-          {card.features.length > 0 && (
-            <ul className="aipwc-ticks">
-              {card.features.map((feature) => (
-                <li key={feature}>
-                  <Check className="aipwc-ticks__icon" aria-hidden="true" />
-                  <span>{feature}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-          {card.packaging && <p className="aipwc-product__pack">{card.packaging}</p>}
-          <div className="aipwc-product__actions">
-            <button
-              type="button"
-              className="aipwc-button aipwc-button--primary aipwc-button--sm"
-              onClick={() => book(`I’d like a demo of ${card.name}.`)}
-            >
-              Book a demo
-            </button>
-            <a
-              className="aipwc-button aipwc-button--sm"
-              href={card.url}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {`See ${card.name}`}
-            </a>
-          </div>
-        </div>
-        {image && (
-          <div className="aipwc-product__visual">
-            <img src={image} alt="" loading="lazy" decoding="async" />
-          </div>
-        )}
-      </div>
-    </Framed>
+    <DataCard kind="product" empty={!product?.name}>
+      {() =>
+        product && (
+          <Framed kind="product">
+            <div className={`aipwc-product${image ? ' has-image' : ''}`}>
+              <div className="aipwc-product__body">
+                <p className="aipwc-product__name">
+                  <ProductMark name={product.name} logo={product.logo} />
+                  {product.name}
+                </p>
+                <p className="aipwc-product__promise">{product.promise}</p>
+                {features.length > 0 && (
+                  <ul className="aipwc-ticks">
+                    {features.map((feature, index) => (
+                      <li key={index}>
+                        <Check className="aipwc-ticks__icon" aria-hidden="true" />
+                        <span>{feature}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {product.packaging && <p className="aipwc-product__pack">{product.packaging}</p>}
+                <div className="aipwc-product__actions">
+                  <button
+                    type="button"
+                    className="aipwc-button aipwc-button--primary aipwc-button--sm"
+                    onClick={() => book(`I’d like a demo of ${product.name}.`)}
+                  >
+                    Book a demo
+                  </button>
+                  {product.url && (
+                    <Link className="aipwc-button aipwc-button--sm" href={product.url}>
+                      {`See ${product.name}`}
+                    </Link>
+                  )}
+                </div>
+              </div>
+              {image && (
+                <div className="aipwc-product__visual">
+                  <img src={image} alt="" loading="lazy" decoding="async" />
+                </div>
+              )}
+            </div>
+          </Framed>
+        )
+      }
+    </DataCard>
   );
 }
 
 /**
  * Every one of our products, each with its logo and what it does; picking one
- * asks about it, and its link opens its page.
+ * asks about it, and its link opens its page. A skeleton while its Query
+ * loads.
  *
  * @param props      The card.
- * @param props.card The products.
+ * @param props.card The products, from their Query.
  */
-export function Products({ card }: { card: CardProps<'products'> }) {
+export function Products({ card }: { card: PropsOf<'Products'> }) {
   const { send } = useCardActions();
+  const items = list(card.data?.items);
   return (
-    <Framed kind="products" title="Our products">
-      <ul className="aipwc-products" aria-label="Our products">
-        {card.items.map((item) => (
-          <li key={item.name} className="aipwc-products__item">
-            <button
-              type="button"
-              className="aipwc-products__pick"
-              onClick={() => send(`Tell me about ${item.name}.`)}
-            >
-              <ProductMark name={item.name} logo={item.logo} />
-              <span className="aipwc-products__text">
-                <span className="aipwc-products__name">{item.name}</span>
-                <span className="aipwc-products__promise">{item.promise}</span>
-              </span>
-            </button>
-            <a
-              className="aipwc-products__link"
-              href={item.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`See ${item.name}, opens in a new tab`}
-            >
-              <ArrowUpRight className="aipwc-icon aipwc-icon--sm" aria-hidden="true" />
-            </a>
-          </li>
-        ))}
-      </ul>
-    </Framed>
+    <DataCard kind="products" empty={items.length === 0}>
+      {() => (
+        <Framed kind="products" title="Our products">
+          <ul className="aipwc-products" aria-label="Our products">
+            {items.map((item, index) => (
+              <li key={index} className="aipwc-products__item">
+                <button
+                  type="button"
+                  className="aipwc-products__pick"
+                  onClick={() => send(`Tell me about ${item.name}.`)}
+                >
+                  <ProductMark name={item.name ?? ''} logo={item.logo} />
+                  <span className="aipwc-products__text">
+                    <span className="aipwc-products__name">{item.name}</span>
+                    <span className="aipwc-products__promise">{item.promise}</span>
+                  </span>
+                </button>
+                {item.url && (
+                  <Link
+                    className="aipwc-products__link"
+                    href={item.url}
+                    label={`See ${item.name}, opens in a new tab`}
+                  >
+                    <ArrowUpRight className="aipwc-icon aipwc-icon--sm" aria-hidden="true" />
+                  </Link>
+                )}
+              </li>
+            ))}
+          </ul>
+        </Framed>
+      )}
+    </DataCard>
   );
 }
 
 /**
  * A topic that lives on another site: the site, why it lives there and the
- * link to it.
+ * link to it; a skeleton while its Query loads.
  *
  * @param props      The card.
- * @param props.card The other site.
+ * @param props.card The other site, from its Query.
  */
-export function Redirect({ card }: { card: CardProps<'redirect'> }) {
-  const host = siteHost(card.url);
+export function Redirect({ card }: { card: PropsOf<'Redirect'> }) {
+  const site = card.data;
   return (
-    <Framed kind="redirect">
-      <div className="aipwc-redirect">
-        <span className="aipwc-redirect__mark" aria-hidden="true">
-          {card.name.charAt(0).toUpperCase()}
-        </span>
-        <div className="aipwc-redirect__text">
-          <p className="aipwc-redirect__name">
-            {card.name}
-            <span className="aipwc-redirect__host">{host}</span>
-          </p>
-          <p className="aipwc-redirect__reason">{card.reason}</p>
-        </div>
-        <a
-          className="aipwc-button aipwc-button--primary aipwc-button--sm"
-          href={card.url}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          {`Open ${host}`}
-          <ExternalLink className="aipwc-icon aipwc-icon--sm" aria-hidden="true" />
-        </a>
-      </div>
-    </Framed>
+    <DataCard kind="redirect" empty={!site?.url}>
+      {() =>
+        site && (
+          <Framed kind="redirect">
+            <div className="aipwc-redirect">
+              <span className="aipwc-redirect__mark" aria-hidden="true">
+                {(site.name ?? '').charAt(0).toUpperCase()}
+              </span>
+              <div className="aipwc-redirect__text">
+                <p className="aipwc-redirect__name">
+                  {site.name}
+                  <span className="aipwc-redirect__host">{siteHost(site.url)}</span>
+                </p>
+                <p className="aipwc-redirect__reason">{site.reason}</p>
+              </div>
+              <Link className="aipwc-button aipwc-button--primary aipwc-button--sm" href={site.url}>
+                {`Open ${siteHost(site.url)}`}
+                <ExternalLink className="aipwc-icon aipwc-icon--sm" aria-hidden="true" />
+              </Link>
+            </div>
+          </Framed>
+        )
+      }
+    </DataCard>
   );
 }

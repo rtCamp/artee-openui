@@ -1,0 +1,138 @@
+import { useStateField } from '@openuidev/react-lang';
+import { Fragment, useId, type ReactNode } from 'react';
+
+import { list } from '@/cards/shared';
+
+type Render = (value: unknown) => ReactNode;
+
+/**
+ * Pure: a layout's children, in order, each drawn by the renderer.
+ *
+ * @param children   The children, which may still be streaming in.
+ * @param renderNode Draws one child.
+ */
+function drawn(children: unknown, renderNode: Render): ReactNode {
+  return list(Array.isArray(children) ? (children as unknown[]) : null).map((child, index) => (
+    <Fragment key={index}>{renderNode(child)}</Fragment>
+  ));
+}
+
+/**
+ * The cards of one reply, in order, inside the `.artee-cards` scope that
+ * carries the design tokens.
+ *
+ * @param props            The children and how to draw them.
+ * @param props.nodes      The cards and layouts.
+ * @param props.renderNode Draws one child.
+ */
+export function Reply({ nodes, renderNode }: { nodes: unknown; renderNode: Render }) {
+  return <div className="artee-cards">{drawn(nodes, renderNode)}</div>;
+}
+
+/**
+ * Cards one under another, with a small, medium (default) or large gap.
+ *
+ * @param props            The children, the gap and how to draw them.
+ * @param props.nodes      The cards and layouts.
+ * @param props.gap        The gap: "s", "m" or "l".
+ * @param props.renderNode Draws one child.
+ */
+export function Stack({
+  nodes,
+  gap,
+  renderNode,
+}: {
+  nodes: unknown;
+  gap: unknown;
+  renderNode: Render;
+}) {
+  const size = gap === 's' || gap === 'l' ? gap : 'm';
+  return <div className={`artee-stack artee-stack--${size}`}>{drawn(nodes, renderNode)}</div>;
+}
+
+/**
+ * Cards side by side, wrapping to one under another on a narrow screen.
+ *
+ * @param props            The children and how to draw them.
+ * @param props.nodes      The cards and layouts.
+ * @param props.renderNode Draws one child.
+ */
+export function Row({ nodes, renderNode }: { nodes: unknown; renderNode: Render }) {
+  return <div className="artee-row">{drawn(nodes, renderNode)}</div>;
+}
+
+/**
+ * A titled group of cards.
+ *
+ * @param props            The title, the children and how to draw them.
+ * @param props.title      The group's title.
+ * @param props.nodes      The cards and layouts.
+ * @param props.renderNode Draws one child.
+ */
+export function Section({
+  title,
+  nodes,
+  renderNode,
+}: {
+  title: unknown;
+  nodes: unknown;
+  renderNode: Render;
+}) {
+  return (
+    <section className="artee-section">
+      {typeof title === 'string' && title !== '' && (
+        <h3 className="artee-section__head">{title}</h3>
+      )}
+      <div className="artee-section__body">{drawn(nodes, renderNode)}</div>
+    </section>
+  );
+}
+
+/**
+ * Groups of cards behind tabs. The open tab lives in OpenUI's state, so it
+ * survives a re-render and a stored reply's state.
+ *
+ * @param props            The tabs, where their state lives and how to draw them.
+ * @param props.tabs       The tabs, each a label and its children.
+ * @param props.at         The statement that holds the tabs, naming their state.
+ * @param props.renderNode Draws one child.
+ */
+export function Tabs({ tabs, at, renderNode }: { tabs: unknown; at: string; renderNode: Render }) {
+  const id = useId();
+  const field = useStateField(`${at}.tab`, 0);
+  const all = list(Array.isArray(tabs) ? (tabs as unknown[]) : null).flatMap((tab) =>
+    typeof tab === 'object' && tab !== null && 'label' in tab
+      ? [{ label: String(tab.label), children: 'children' in tab ? tab.children : null }]
+      : [],
+  );
+  const open = typeof field.value === 'number' && field.value < all.length ? field.value : 0;
+  const shown = all[open];
+  return (
+    <div className="artee-tabs">
+      <div className="artee-tabs__list" role="tablist">
+        {all.map((tab, index) => (
+          <button
+            key={index}
+            type="button"
+            role="tab"
+            id={`${id}-tab-${index}`}
+            aria-selected={index === open}
+            aria-controls={`${id}-panel`}
+            className="artee-tabs__tab"
+            onClick={() => field.setValue(index)}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+      <div
+        className="artee-tabs__panel"
+        role="tabpanel"
+        id={`${id}-panel`}
+        aria-labelledby={`${id}-tab-${open}`}
+      >
+        {shown !== undefined && drawn(shown.children, renderNode)}
+      </div>
+    </div>
+  );
+}

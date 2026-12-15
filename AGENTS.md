@@ -4,7 +4,9 @@ Engineering standards for `@rtcamp/artee-openui`. They apply to humans and AI ag
 
 ## What this repo is
 
-ArTee's chat cards as an [OpenUI](https://www.openui.com/) component library. Each card kind is an OpenUI component (a Zod schema for its props, a React component that draws it), under a `Reply` root. A reply's cards become an OpenUI Lang program, and the OpenUI renderer draws it. What a card does comes back through OpenUI's actions. See `README.md` for the public API.
+ArTee's chat cards as an [OpenUI](https://www.openui.com/) component library. A model writes a reply's cards as an OpenUI Lang program: layouts, content cards, and data cards fed by `Query` tools. Each component is a Zod schema for its props plus a React renderer that draws it, under a `Reply` root. What a card does comes back through OpenUI's actions. Only OpenUI's open-source packages are used, never its hosted services. See `README.md` for the public API.
+
+Use OpenUI's own API wherever it has one: the renderer's slots and query states, its built-in actions, its forms and validators, `useStateField` for interactive state, `Query` for data. Hand-rolled React is for what OpenUI does not cover.
 
 **This repository is open source.** It holds the cards' shapes, markup, styles and the OpenUI wiring, and nothing else. Never commit:
 
@@ -20,19 +22,26 @@ Read every diff with that in mind before you push.
 
 ```
 src/
-  index.ts        # the public API: every export goes through here
-  library.tsx     # the OpenUI library (arteeLibrary): one component per card kind, Reply root
-  schemas.ts      # Zod props for each card kind
-  names.ts        # component names and descriptions
-  serialize.ts    # cards -> OpenUI Lang (cardsToOpenUI)
-  ArteeCards.tsx  # the renderer wrapper
-  context.tsx     # page state the cards read (questions, team, handoff form, ...)
-  actions.ts      # card actions through OpenUI's action system
-  prompt.ts       # OpenUI model instructions from the library
-  cards/          # one file per card family
-  styles/         # SCSS partials, compiled to dist/artee-cards.css
-scripts/          # build helpers, TypeScript
-test/             # Vitest
+  index.ts          # the React entry: every export goes through here, plus all of core
+  core/             # the React-free entry, @rtcamp/artee-openui/core
+    index.ts        #   its exports
+    content.ts      #   Zod props of the cards the model writes in full
+    data.ts         #   Zod shapes of the tools' results and the data cards' props
+    layout.ts       #   Reply and the layouts, and the children they hold
+    specs.ts        #   COMPONENTS: every component's props and description, in order
+    tools.ts        #   TOOLS: each tool's args, result and empty value; ToolSpec descriptors
+    library.ts      #   arteeCoreLibrary (no renderers) and arteeCorePrompt
+    serialize.ts    #   render-shape cards -> OpenUI Lang (cardsToOpenUI)
+    program.ts      #   finalProgram: a final program merged over the streamed one
+  library.tsx       # arteeLibrary: the core list with a renderer for each component
+  ArteeCards.tsx    # the renderer wrapper (Renderer.Root and its slots)
+  context.tsx       # page state the cards read (questions, handoffs, team, ...)
+  actions.ts        # card actions through OpenUI's action system, read back for the page
+  toolProvider.ts   # arteeToolProvider: the Query tools over HTTP
+  cards/            # one file per card family; handoff/ is the OpenUI form
+  styles/           # SCSS partials, compiled to dist/artee-cards.css
+scripts/            # build helpers, TypeScript
+test/               # Vitest, in happy-dom
 ```
 
 ## Non-negotiable standards
@@ -60,11 +69,11 @@ test/             # Vitest
 ```sh
 pnpm install
 pnpm check       # typecheck + test + build + format
-pnpm build       # tsdown -> dist/index.js + dist/index.d.ts; sass -> dist/artee-cards.css
+pnpm build       # tsdown -> dist/index.js + dist/core.js with their .d.ts; sass -> dist/artee-cards.css
 pnpm test        # vitest
 ```
 
-Every behaviour change comes with a test. `test/serialize.test.ts` covers serialization: cards to OpenUI Lang and back through OpenUI's parser. `test/render.test.tsx` covers rendering through `ArteeCards`.
+Every behaviour change comes with a test. `test/core.test.ts` keeps the core and React libraries identical and covers parsing programs and stored cards. `test/render.test.tsx` covers drawing through `ArteeCards`, streaming and query states; `test/interact.test.tsx` covers what a visitor does (answers, links, state, the handoff form); `test/actions.test.ts` and `test/tools.test.ts` cover the actions and the tool provider.
 
 ## CI and releases
 
@@ -77,4 +86,4 @@ Every behaviour change comes with a test. `test/serialize.test.ts` covers serial
 - **Conventional Commits** (`feat:`, `fix:`, `build:`, `docs:`, …), each with a body that says why.
 - **No AI attribution**, ever: no `Co-Authored-By` trailer, and no "Generated with …" line in commits, PR titles or descriptions.
 - **Branches** are named for the work (`type/topic`, e.g. `feat/handoff-card`), never after a person.
-- Pull requests target `main`.
+- Pull requests target `develop`, the default branch.

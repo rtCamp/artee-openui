@@ -1,18 +1,15 @@
-/** The action types an ArTee card sends back through the OpenUI renderer. */
 export const ACTIONS = {
   send: 'artee.send',
   answer: 'artee.answer',
   skip: 'artee.skip',
 } as const;
 
-/** What a card can do: send a message, answer a question card, or skip one. */
 export interface CardActions {
   send: (message: string) => void;
   answer: (id: string, message: string) => void;
   skip: (id: string) => void;
 }
 
-/** What the page does with a card's action. */
 export type ArteeAction =
   | { type: 'send'; message: string }
   | { type: 'answer'; id: string; message: string }

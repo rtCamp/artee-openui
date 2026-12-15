@@ -102,7 +102,6 @@ export const cardProps = z.object({
   data: z.record(z.string(), z.unknown()),
 });
 
-/** Each card kind with its own component, and the props that component takes. */
 export const CARD_SCHEMAS = {
   compare: compareProps,
   keypoints: keyPointsProps,
@@ -122,7 +121,6 @@ export type ModelledKind = keyof typeof CARD_SCHEMAS;
 
 export type CardOf<K extends ModelledKind> = { kind: K } & z.infer<(typeof CARD_SCHEMAS)[K]>;
 
-/** A card as the ArTee service sends it: a `kind` and its fields. */
 export interface WireCard {
   kind: string;
   [field: string]: unknown;

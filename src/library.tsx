@@ -10,10 +10,8 @@ import { z } from 'zod';
 import { cardActions, type CardActions } from './actions.js';
 import { CARD_SCHEMAS, cardProps, type ModelledKind, type WireCard } from './schemas.js';
 
-/** How the page draws one card, in its own look, with the actions it may send. */
 export type CardView = (card: WireCard, actions: CardActions) => ReactNode;
 
-/** The OpenUI component name for each modelled card kind. */
 export const COMPONENT_NAMES: Record<ModelledKind, string> = {
   compare: 'Compare',
   keypoints: 'KeyPoints',

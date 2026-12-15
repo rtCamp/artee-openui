@@ -7,13 +7,9 @@ import type { WireCard } from './schemas.js';
 import { cardsToOpenUI } from './serialize.js';
 
 export interface ArteeCardsProps {
-  /** The reply's cards, in order, as the service sent them. */
   cards: readonly WireCard[];
-  /** The library from `createArteeLibrary()`, made once at module scope. */
   library: ArteeLibrary;
-  /** What the page does when a card sends, answers or skips. */
   onAction: (action: ArteeAction) => void;
-  /** Whether the reply is still streaming. */
   streaming?: boolean;
 }
 

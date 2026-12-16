@@ -134,13 +134,14 @@ describe('a paced reply', () => {
       onShown: () => (told += 1),
     });
     await wait(PACE * 5);
+    expect(drawn(container)).toEqual(['artee-points', 'artee-stats', 'artee-next']);
     expect(told).toBe(0);
     await mounted?.rerender(
       <ArteeCards program={THREE} pace={PACE} onShown={() => (told += 1)} onAction={() => {}} />,
     );
     await wait(PACE * 4);
+    expect(drawn(container)).toEqual(['artee-points', 'artee-stats', 'artee-next']);
     expect(told).toBe(1);
-    expect(container.querySelector('.artee-points')).not.toBeNull();
   });
 });
 

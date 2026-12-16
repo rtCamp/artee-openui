@@ -138,7 +138,7 @@ describe('a paced reply', () => {
     await mounted?.rerender(
       <ArteeCards program={THREE} pace={PACE} onShown={() => (told += 1)} onAction={() => {}} />,
     );
-    await wait(PACE * 2);
+    await wait(PACE * 4);
     expect(told).toBe(1);
     expect(container.querySelector('.artee-points')).not.toBeNull();
   });

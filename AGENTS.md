@@ -40,12 +40,17 @@ src/
   reveal.tsx        # each card's query state, query deadlines, and the reading-order reveal
   source.tsx        # the element a card action leaves from, handed to onAction
   actions.ts        # card actions as OpenUI action plans, read back for the page
+  plan.ts           # modelPlan: the steps a model-written Button may run
   toolProvider.ts   # arteeToolProvider: the Query tools over HTTP, answers cached by args
   cards/            # one file per card family; handoff/ is the OpenUI form
   styles/           # SCSS partials, compiled to dist/artee-cards.css; card rules load under .artee-cards
 scripts/            # build helpers, TypeScript
 test/               # Vitest, in happy-dom
+example/            # the runnable demo (Vite + React), a workspace package never published
+  src/recordings/   #   replies recorded from the service, as server-sent events
 ```
+
+The example follows the same standards (TypeScript only, `@/` imports into its own `src`, SCSS with its own tokens). It consumes the built package, so `pnpm dev` and `pnpm check` build first. Its data is public site content only.
 
 ## Non-negotiable standards
 
@@ -71,12 +76,13 @@ test/               # Vitest, in happy-dom
 
 ```sh
 pnpm install
-pnpm check       # typecheck + test + build + format
+pnpm check       # typecheck + test + build + the example's typecheck and build + format
+pnpm dev         # build, then serve the example
 pnpm build       # tsdown -> dist/index.js + dist/core.js with their .d.ts; sass -> dist/artee-cards.css
 pnpm test        # vitest
 ```
 
-Every behaviour change comes with a test. `test/core.test.ts` keeps the core and React libraries identical and covers parsing programs and stored cards. `test/render.test.tsx` covers drawing through `ArteeCards`, streaming and query states; `test/interact.test.tsx` covers what a visitor does (answers, links, state, the handoff form); `test/actions.test.ts` and `test/tools.test.ts` cover the actions and the tool provider; `test/reveal.test.tsx` and `test/stage.test.tsx` cover the reading order and the cards' rise, `test/source.test.tsx` the element an action leaves from, and `test/page.test.tsx` the page's mascot slot and read-only chat.
+Every behaviour change comes with a test. `test/core.test.ts` keeps the core and React libraries identical and covers parsing programs and stored cards. `test/render.test.tsx` covers drawing through `ArteeCards`, streaming and query states; `test/interact.test.tsx` covers what a visitor does (answers, links, state, the handoff form); `test/actions.test.ts` and `test/tools.test.ts` cover the actions and the tool provider; `test/model-actions.test.tsx` covers `Actions`, `Button`, `modelPlan` and a model-set `$binding`; `test/ready.test.tsx` covers the readiness check's done state and gauge; `test/reveal.test.tsx` and `test/stage.test.tsx` cover the reading order and the cards' rise, `test/source.test.tsx` the element an action leaves from, and `test/page.test.tsx` the page's mascot slot and read-only chat.
 
 ## CI and releases
 

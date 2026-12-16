@@ -27,7 +27,7 @@ function Drawn({ nodes, renderNode }: { nodes: unknown; renderNode: Render }) {
  * @param children   The children, which may still be streaming in.
  * @param renderNode Draws one child.
  */
-function drawn(children: unknown, renderNode: Render): ReactNode {
+export function drawn(children: unknown, renderNode: Render): ReactNode {
   return <Drawn nodes={children} renderNode={renderNode} />;
 }
 

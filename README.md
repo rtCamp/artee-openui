@@ -89,10 +89,9 @@ The tools are `case_studies`, `quote`, `reading`, `clients`, `services`,
 `product`, `products`, `redirect` and `ready`. `Clients` also takes a
 `$binding` for its industry filter, which a `Query` can read too.
 
-A `Row` puts its cards two to a row from `md` up, an odd last card taking
-the full width, and one under another below that. A `Row` that holds a
-`Compare` keeps its cards one under another, so the table keeps its full
-width. `Tabs` wrap their labels.
+A `Row` groups the cards that answer one part, one under another at full
+width: a chat column is too narrow to set cards side by side. `Tabs` wrap
+their labels.
 `Handoff` with `invite` shows an invitation first, and its button opens the
 form.
 

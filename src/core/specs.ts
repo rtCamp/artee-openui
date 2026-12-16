@@ -39,7 +39,7 @@ export const COMPONENTS = {
   },
   Row: {
     props: rowProps,
-    description: 'Cards side by side; they stack on a narrow screen.',
+    description: 'Cards that answer one part together, one under another at full width.',
   },
   Section: {
     props: sectionProps,

@@ -136,6 +136,24 @@ A button that sends is off while the reply streams and in a read-only chat;
 one that only opens a link or changes state stays on. `modelPlan(action,
 label)` is the filter, exported for a page that draws its own buttons.
 
+## Install
+
+The package is published to GitHub Packages, so an install needs a GitHub
+token that can read packages (a classic personal access token with
+`read:packages`, or `GITHUB_TOKEN` in a workflow). Point the `@rtcamp`
+scope at the registry in your project's `.npmrc`:
+
+```ini
+@rtcamp:registry=https://npm.pkg.github.com
+//npm.pkg.github.com/:_authToken=${GITHUB_TOKEN}
+```
+
+Then, with `GITHUB_TOKEN` set in your environment:
+
+```sh
+pnpm add @rtcamp/artee-openui @openuidev/react-lang @openuidev/lang-core zod react react-dom
+```
+
 ## Use
 
 ```tsx
@@ -277,10 +295,10 @@ Cards rise in when an ancestor has the `is-entering` class.
 
 ## Upgrading from 0.1
 
-- Every class now starts with `artee-` (0.1 used the prefix of the plugin
-  the cards came from); a page that styled or queried the cards by class
-  renames its selectors. The `--artee-*` tokens
-  and the `.artee-cards` scope are unchanged.
+- Every class now starts with `artee-` (0.1 used a different class
+  prefix); a page that styled or queried the cards by class renames its
+  selectors. The `--artee-*` tokens and the `.artee-cards` scope are
+  unchanged.
 - The tool provider's default path is `openui/tools/`. Pass your route as
   `arteeToolProvider(url, { sessionId, userId, path: '<your route>/' })`.
 - `Actions` and `Button` are new in the library, so `arteeCorePrompt()`

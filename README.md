@@ -269,6 +269,20 @@ so one that loads again (a filter, a retry) never hides the cards after it.
 - `queryTimeout`: how long a query may hold the cards after it, in
   milliseconds (default `8000`). A query given up on leaves its card with
   its default data, which for most cards draws nothing.
+- `pace`: milliseconds between cards, to reveal a reply one card at a time
+  in reading order, its end card last: the first card at once, each next
+  one `pace` after the one before and never while that one still waits for
+  its data. Cards streamed in later join the order, so a page can pass the
+  program as it streams and watch OpenUI draw it card by card. A layout
+  shows with its first card; of a set of tabs only the first tab is paced.
+  Without a pace every card shows as soon as it can.
+- `onShown`: called once, when the reply has stopped streaming and its last
+  card has been on screen for `pace`, so a page can bring in what comes
+  after the cards (its sources, its feedback buttons) in turn.
+- `shown`: true when the reply's cards were already revealed elsewhere (the
+  page drew them while the reply was written, then remounted it as
+  settled): every card shows at once, none rises, and `onShown` is called
+  straight away.
 
 The cards' rules are scoped to `.artee-cards`, so a page's own elements with
 the same class names are never touched.

@@ -136,6 +136,24 @@ A button that sends is off while the reply streams and in a read-only chat;
 one that only opens a link or changes state stays on. `modelPlan(action,
 label)` is the filter, exported for a page that draws its own buttons.
 
+## Install
+
+The package is published to GitHub Packages, so an install needs a GitHub
+token that can read packages (a classic personal access token with
+`read:packages`, or `GITHUB_TOKEN` in a workflow). Point the `@rtcamp`
+scope at the registry in your project's `.npmrc`:
+
+```ini
+@rtcamp:registry=https://npm.pkg.github.com
+//npm.pkg.github.com/:_authToken=${GITHUB_TOKEN}
+```
+
+Then, with `GITHUB_TOKEN` set in your environment:
+
+```sh
+pnpm add @rtcamp/artee-openui @openuidev/react-lang @openuidev/lang-core zod react react-dom
+```
+
 ## Use
 
 ```tsx
@@ -251,6 +269,20 @@ so one that loads again (a filter, a retry) never hides the cards after it.
 - `queryTimeout`: how long a query may hold the cards after it, in
   milliseconds (default `8000`). A query given up on leaves its card with
   its default data, which for most cards draws nothing.
+- `pace`: milliseconds between cards, to reveal a reply one card at a time
+  in reading order, its end card last: the first card at once, each next
+  one `pace` after the one before and never while that one still waits for
+  its data. Cards streamed in later join the order, so a page can pass the
+  program as it streams and watch OpenUI draw it card by card. A layout
+  shows with its first card; of a set of tabs only the first tab is paced.
+  Without a pace every card shows as soon as it can.
+- `onShown`: called once, when the reply has stopped streaming and its last
+  card has been on screen for `pace`, so a page can bring in what comes
+  after the cards (its sources, its feedback buttons) in turn.
+- `shown`: true when the reply's cards were already revealed elsewhere (the
+  page drew them while the reply was written, then remounted it as
+  settled): every card shows at once, none rises, and `onShown` is called
+  straight away.
 
 The cards' rules are scoped to `.artee-cards`, so a page's own elements with
 the same class names are never touched.
@@ -277,10 +309,10 @@ Cards rise in when an ancestor has the `is-entering` class.
 
 ## Upgrading from 0.1
 
-- Every class now starts with `artee-` (0.1 used the prefix of the plugin
-  the cards came from); a page that styled or queried the cards by class
-  renames its selectors. The `--artee-*` tokens
-  and the `.artee-cards` scope are unchanged.
+- Every class now starts with `artee-` (0.1 used a different class
+  prefix); a page that styled or queried the cards by class renames its
+  selectors. The `--artee-*` tokens and the `.artee-cards` scope are
+  unchanged.
 - The tool provider's default path is `openui/tools/`. Pass your route as
   `arteeToolProvider(url, { sessionId, userId, path: '<your route>/' })`.
 - `Actions` and `Button` are new in the library, so `arteeCorePrompt()`

@@ -26,6 +26,8 @@ export {
 export * from '@/core/index';
 export { arteeLibrary, cardKey, type ArteeLibrary } from '@/library';
 export { modelPlan, planSends } from '@/plan';
+export { readingOrder, type ReadingOrder } from '@/order';
+export type { RevealOptions } from '@/sequence';
 export {
   arteeToolProvider,
   toolBody,

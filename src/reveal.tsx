@@ -159,6 +159,15 @@ export function nodeWaits(
 }
 
 /**
+ * A check of whether a drawn value, or any card inside it, still waits for
+ * its data, against OpenUI's data sources as they are now.
+ */
+export function useNodeWaits(): (value: unknown) => boolean {
+  const { sources, waits } = useQueryChecks();
+  return (value) => nodeWaits(value, waits, sources);
+}
+
+/**
  * The children of a layout to draw, in reading order: each one up to the
  * first that still waits for its data, which shows its own loading state;
  * the ones after it wait with it and show once it is in, failed or given up

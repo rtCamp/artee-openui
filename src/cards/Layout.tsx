@@ -4,6 +4,7 @@ import { Fragment, useId, useRef, type KeyboardEvent, type ReactNode } from 'rea
 import { list } from '@/cards/shared';
 import { useCardKey } from '@/context';
 import { useShown } from '@/reveal';
+import { Sequence } from '@/sequence';
 
 type Render = (value: unknown) => ReactNode;
 
@@ -32,14 +33,19 @@ function drawn(children: unknown, renderNode: Render): ReactNode {
 
 /**
  * The cards of one reply, in order, inside the `.artee-cards` scope that
- * carries the design tokens.
+ * carries the design tokens, revealed one at a time when the page gives a
+ * pace.
  *
  * @param props            The children and how to draw them.
  * @param props.nodes      The cards and layouts.
  * @param props.renderNode Draws one child.
  */
 export function Reply({ nodes, renderNode }: { nodes: unknown; renderNode: Render }) {
-  return <div className="artee-cards">{drawn(nodes, renderNode)}</div>;
+  return (
+    <Sequence nodes={nodes}>
+      <div className="artee-cards">{drawn(nodes, renderNode)}</div>
+    </Sequence>
+  );
 }
 
 /**

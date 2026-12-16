@@ -53,4 +53,10 @@
   .artee-cards .artee-handoff--sent {
     animation: artee-card-in var(--artee-motion-card) var(--artee-motion-out-quint) both;
   }
+
+  .is-entering .artee-cards--shown .artee-stage,
+  .is-entering .artee-cards--shown .artee-next__option,
+  .artee-cards--shown .artee-cards .artee-handoff--sent {
+    animation: none;
+  }
 }

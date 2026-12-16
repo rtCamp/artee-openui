@@ -1,6 +1,8 @@
 export {
+  actionsProps,
   askProps,
   briefRow,
+  buttonProps,
   compareProps,
   flowProps,
   followProps,

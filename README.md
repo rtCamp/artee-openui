@@ -12,6 +12,41 @@ With this package a model writes its cards in OpenUI Lang, and OpenUI's
 renderer draws them as they stream in. It uses only OpenUI's open-source
 packages, `@openuidev/lang-core` and `@openuidev/react-lang`.
 
+<!-- SCREENSHOT: a reply on the live page, a comparison and case studies under the answer -->
+
+<!-- GIF: a reply streaming in, cards rising in reading order -->
+
+## Try it
+
+The demo in [`example/`](example) replays replies recorded from ArTee's
+service into `ArteeCards`, token by token, with no service, keys or network
+calls. It needs Node 24 and pnpm:
+
+```sh
+pnpm install
+pnpm dev     # builds the package, then serves the demo at http://localhost:5173
+```
+
+Pick a scenario at the top of the page:
+
+- **Compare AEM vs WordPress**: a `Compare` table and `Cases` from a Query.
+- **Case studies**, **Products**, **AI for a newsroom**: data cards whose
+  queries a local tool provider answers after a short delay, so each shows
+  its skeleton first.
+- **Pricing**: a question card; the streamed program is replaced by the
+  final one, as the service sends it.
+- **Readiness check**: answer it to see the score on its gauge.
+- **Layouts and actions**: `Tabs` and a `Row`, and model-written buttons
+  that filter the clients wall through `$industry`, reset it, open a page
+  and ask a follow-up.
+- **Site speed**, **Talk to the team**: `Stats`, and the handoff form.
+
+Follow-ups lead on to other recordings. "Read-only" shows the chat as a
+shared link does: only links work. The two scenarios no recording covered
+are written in the same format and marked "written" in the picker.
+
+<!-- SCREENSHOT: the demo with the scenario picker -->
+
 ## Two entries
 
 - **`@rtcamp/artee-openui/core`** has no React. It holds each component's
@@ -39,6 +74,7 @@ Arguments are positional, in this order; `?` marks an optional one.
 | Content | `KeyPoints(title?, points)`, `Timeline(title?, phases)`, `Compare(title?, columns, rows, highlight?)`, `Stats(title?, items)`, `Risks(title?, items)`, `Flow(title?, nodes, key?)`    |
 |         | `Meme(top, bottom, prop?, pose?)`, `Ask(q, style?, about?, options, id?)`, `Range(q, min, max, step?, value?, unit, unit1?, about?)`, `Follow(items)`, `Handoff(rows?, id?, invite?)` |
 | Data    | `Cases(data)`, `Quote(data)`, `Reading(data)`, `Clients(data, industry?)`, `Services(data)`, `Product(data)`, `Products(data)`, `Redirect(data)`, `Ready(data)`                       |
+| Actions | `Actions(buttons)`, `Button(label, action?, style?)`                                                                                                                                  |
 
 Each data card takes the result of a `Query` on its tool, and shows a
 skeleton while the query loads:
@@ -58,6 +94,47 @@ the full width, and one under another below that. `Tabs` wrap their labels.
 `Handoff` with `invite` shows an invitation first, and its button opens the
 form.
 
+A `Ready` check shows its questions until the visitor sends a score or
+skips it. Sending turns it into its result at once: the score on a
+half-circle gauge split at each band's start, the band and what it means.
+How it was closed lives in OpenUI's state, so it cannot be sent twice and a
+restored reply keeps it; the page's `questions[id].answer` (and `anchor`)
+win once they arrive.
+
+<!-- SCREENSHOT: an answered readiness check with its gauge -->
+
+### Model-written actions
+
+`Actions` holds a few `Button`s, and each `Button` takes an action in
+OpenUI's own syntax: one `@step`, or `Action([...])` for several. The
+model is taught them by `arteeCorePrompt()`, from OpenUI's prompt.
+
+```
+root = Reply([wall, acts])
+$industry = ""
+data = Query("clients", {industry: $industry}, {items: []})
+wall = Clients(data, $industry)
+acts = Actions([Button("Retail clients", @Set($industry, "Retail")), Button("Every client", @Reset($industry)), Button("Read the story", @OpenUrl("https://example.com/work/"), "primary"), Button("Ask about pricing", @ToAssistant("How is a project like this priced?"))])
+```
+
+- `@ToAssistant(message)` reaches `onAction` as `{ type: 'send', message }`.
+  A context is dropped, so a model's button can never answer a question
+  card or book a call.
+- `@OpenUrl(url)` reaches it as `{ type: 'open', url }`, for web addresses
+  only.
+- `@Set($variable, value)` and `@Reset($variable)` change OpenUI state in
+  place: `Clients` reads `$industry`, and a `Query` that passes it fetches
+  again. Nothing reaches `onAction`.
+- `@Run(query)` fetches a Query again; a Mutation never fires, and the
+  page's own steps (`ArteeSkip`, `ArteeHandoff`) never run from a model's
+  button.
+- A `Button` without an action sends its label, as OpenUI's buttons do.
+  `style` is `"primary"` or `"secondary"` (the default).
+
+A button that sends is off while the reply streams and in a read-only chat;
+one that only opens a link or changes state stays on. `modelPlan(action,
+label)` is the filter, exported for a page that draws its own buttons.
+
 ## Use
 
 ```tsx
@@ -66,7 +143,7 @@ import '@rtcamp/artee-openui/styles.css';
 
 function Reply({ program, streaming, ids, questions, handoffs, onSend, onSkip, onHandoff }) {
   const tools = useMemo(
-    () => arteeToolProvider('https://service.example/', ids),
+    () => arteeToolProvider('https://service.example/', { ...ids, path: 'api/openui/tools/' }),
     [ids.sessionId, ids.userId],
   );
   return (
@@ -104,8 +181,11 @@ function Reply({ program, streaming, ids, questions, handoffs, onSend, onSkip, o
   handoff form are off while it is.
 - `toolProvider`: what loads the data cards' queries.
   `arteeToolProvider(url, { sessionId, userId, path }, fetch?)` posts
-  `{ args, session_id, user_id }` to `{url}{path}{name}` (the path is
-  `aipwc/v1/openui/tools/` unless you name another) and reads `{ result }`;
+  `{ args, session_id, user_id }` to `{url}{path}{name}` and reads
+  `{ result }`. `path` is the tools' route under `url`: `openui/tools/`
+  (`TOOLS_PATH`) unless you pass your own, as in
+  `{ path: 'api/v1/openui/tools/' }`; a leading slash is ignored and a
+  trailing one added;
   the ids let the service fill a card for the conversation. The same call
   is answered once; a failed one is fetched again on retry.
 - `onAction`: `(action: ArteeAction, source: HTMLElement | null) => void`.
@@ -119,6 +199,8 @@ function Reply({ program, streaming, ids, questions, handoffs, onSend, onSkip, o
     `action: 'book_call'`;
   - `open` (a `url`, web addresses only) comes from OpenUI's `OpenUrl` step,
     for every link in a card;
+  - a model-written `Button` sends `send` and `open` only (see
+    [Model-written actions](#model-written-actions));
   - `skip` (an `id`) and `handoff` (an `id` and the form's `details`: `name`,
     `email`, `notes`, `website`, `rows`) are this package's own steps,
     `ArteeSkip` and `ArteeHandoff`.
@@ -151,9 +233,9 @@ function Reply({ program, streaming, ids, questions, handoffs, onSend, onSkip, o
   reply to the settled one keeps every card, skeletons included, in place.
 - `readOnly`: true where the chat cannot send (a shared chat). Every button
   that sends or opens a flow is off: service tiles, product picks, question
-  and follow-up options, readiness answers, the handoff invitation and form;
-  a product's "Book a demo" is left out. Links still open, and only `open`
-  actions reach `onAction`.
+  and follow-up options, readiness answers, the handoff invitation and form,
+  and model-written buttons that send; a product's "Book a demo" is left
+  out. Links still open, and only `open` actions reach `onAction`.
 
 Each data card shows its own query's state from OpenUI's data sources: a
 skeleton until its query has run, and a notice with OpenUI's retry when it
@@ -192,12 +274,28 @@ custom property on `.artee-cards` (`--artee-red`, `--artee-font`,
 
 Cards rise in when an ancestor has the `is-entering` class.
 
+## Upgrading from 0.1
+
+- Every class now starts with `artee-` (0.1 used the prefix of the plugin
+  the cards came from); a page that styled or queried the cards by class
+  renames its selectors. The `--artee-*` tokens
+  and the `.artee-cards` scope are unchanged.
+- The tool provider's default path is `openui/tools/`. Pass your route as
+  `arteeToolProvider(url, { sessionId, userId, path: '<your route>/' })`.
+- `Actions` and `Button` are new in the library, so `arteeCorePrompt()`
+  now teaches OpenUI's action steps. A service that told its model never to
+  write `@` steps or buttons can drop that rule.
+
 ## Develop
 
 ```sh
 pnpm install
-pnpm check   # typecheck, test, build, format
+pnpm check   # typecheck, test, build, the example's typecheck and build, format
+pnpm dev     # build, then serve the example
 ```
+
+The example lives in `example/`, a workspace package that is never
+published.
 
 ## License
 

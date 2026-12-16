@@ -56,10 +56,10 @@ export function BriefRows({ rows }: { rows: readonly Row[] }) {
     );
 
   return (
-    <div className="aipwc-brief">
-      <dl className="aipwc-brief__rows">
+    <div className="artee-brief">
+      <dl className="artee-brief__rows">
         {current.map((row, index) => (
-          <div key={index} className="aipwc-brief__row">
+          <div key={index} className="artee-brief__row">
             <dt>{row.label}</dt>
             <dd>
               {editing === index ? (
@@ -77,7 +77,7 @@ export function BriefRows({ rows }: { rows: readonly Row[] }) {
             </dd>
             <button
               type="button"
-              className="aipwc-link-button"
+              className="artee-link-button"
               aria-label={`Edit ${row.label}`}
               onClick={() => setEditing(editing === index ? null : index)}
             >

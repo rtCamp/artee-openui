@@ -13,7 +13,7 @@ export interface ToolContext {
   path?: string | undefined;
 }
 
-export const TOOLS_PATH = 'aipwc/v1/openui/tools/';
+export const TOOLS_PATH = 'openui/tools/';
 
 /**
  * Pure: a tool's endpoint: the base URL, then the tools' path (the default

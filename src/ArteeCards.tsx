@@ -96,7 +96,7 @@ export function ArteeCards({
             toolProvider={toolProvider ?? null}
             publishObservability={false}
             queryLoader={
-              <span className="aipwc-visually-hidden" role="status">
+              <span className="artee-visually-hidden" role="status">
                 Loading cards
               </span>
             }

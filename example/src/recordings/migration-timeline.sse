@@ -1,0 +1,44 @@
+event: status
+data: {"phase":"thinking"}
+
+event: token
+data: {"text":"Three to six months for most enterprise AEM moves. "}
+
+event: openui
+data: {"delta":"root = Reply([timeline1, follow2])\ntimeline1 = Timeline(\"Typical"}
+
+event: openui
+data: {"delta":" AEM Migration Phases\", [{name: \"Discovery & Blueprinting\", duration: \"2 - 4 weeks\", detail: \""}
+
+event: openui
+data: {"delta":"We map your AEM components, taxonomies, experience fragments, and DAM structures to WordPress equivalents.\"}, {name: \""}
+
+event: openui
+data: {"delta":"Block Development & Architecture\", duration: \"6 - 12 weeks\", detail: \"Our engineers build your custom Gutenberg block library"}
+
+event: openui
+data: {"delta":" and set up the hosting infrastructure.\"}, {name: \"Data Migration & QA\", duration: \"4 - 8 weeks\", detail:"}
+
+event: openui
+data: {"delta":" \"We run automated scripts to move your content, run visual regression testing, and verify metadata.\"}, {name: \"Launch & Hyper"}
+
+event: openui
+data: {"delta":"care\", duration: \"4 weeks\", detail: \"We execute a near-zero-downtime blue-green deployment and"}
+
+event: openui
+data: {"delta":" provide 30 days of dedicated support.\"}])\nfollow2 = Follow([\"What does an AEM migration cost?\","}
+
+event: token
+data: {"text":"The exact timeline depends on how many components we need to recreate as blocks, the volume of assets in your digital asset manager, and how many regional teams are moving.\n"}
+
+event: status
+data: {"phase":"drawing","kind":"timeline"}
+
+event: openui
+data: {"delta":" \"How do you keep our SEO during the move?\", \"Can we move our regional sites in phases?\", \"What is included"}
+
+event: openui
+data: {"delta":" in the free 20 hours of discovery?\", \"Who runs the site after launch?\"])\n"}
+
+event: openui_final
+data: {"program":"root = Reply([timeline1, follow2])\ntimeline1 = Timeline(\"Typical AEM Migration Phases\", [{name: \"Discovery & Blueprinting\", detail: \"We map your AEM components, taxonomies, experience fragments, and DAM structures to WordPress equivalents.\"}, {name: \"Block Development & Architecture\", detail: \"Our engineers build your custom Gutenberg block library and set up the hosting infrastructure.\"}, {name: \"Data Migration & QA\", detail: \"We run automated scripts to move your content, run visual regression testing, and verify metadata.\"}, {name: \"Launch & Hypercare\", detail: \"We execute a near-zero-downtime blue-green deployment and provide 30 days of dedicated support.\"}])\nfollow2 = Follow([\"How do you keep our SEO during the move?\", \"Can we move our regional sites in phases?\", \"What is included in the free 20 hours of discovery?\"])"}

@@ -1,3 +1,4 @@
+import { action } from '@openuidev/lang-core';
 import { z } from 'zod';
 
 export const metric = z.object({ value: z.string(), label: z.string() });
@@ -75,4 +76,14 @@ export const handoffProps = z.object({
   rows: z.array(briefRow).optional(),
   id: z.string().optional(),
   invite: z.boolean().optional(),
+});
+
+export const buttonProps = z.object({
+  label: z.string(),
+  action: action().optional(),
+  style: z.enum(['primary', 'secondary']).optional(),
+});
+
+export const actionsProps = z.object({
+  buttons: z.array(buttonProps),
 });

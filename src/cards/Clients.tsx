@@ -91,12 +91,12 @@ export function Clients({ card }: { card: PropsOf<'Clients'> }) {
       {() => (
         <Framed kind="clients" title={card.data?.title ?? 'Some of our clients'}>
           {filtering && (
-            <div className="aipwc-clients__filter" role="group" aria-label="Filter by industry">
+            <div className="artee-clients__filter" role="group" aria-label="Filter by industry">
               {['', ...industries].map((name) => (
                 <button
                   key={name === '' ? 'all' : name}
                   type="button"
-                  className="aipwc-choice-chip aipwc-choice-chip--sm"
+                  className="artee-choice-chip artee-choice-chip--sm"
                   aria-pressed={picked === name}
                   onClick={() => industry.setValue(name)}
                 >
@@ -105,15 +105,15 @@ export function Clients({ card }: { card: PropsOf<'Clients'> }) {
               ))}
             </div>
           )}
-          <ul className="aipwc-clients">
+          <ul className="artee-clients">
             {visible.map((item, index) => (
-              <li key={index} className="aipwc-clients__item">
+              <li key={index} className="artee-clients__item">
                 {item.url ? (
-                  <Link className="aipwc-client" href={item.url}>
+                  <Link className="artee-client" href={item.url}>
                     {item.name}
                   </Link>
                 ) : (
-                  <span className="aipwc-client">{item.name}</span>
+                  <span className="artee-client">{item.name}</span>
                 )}
               </li>
             ))}
@@ -121,7 +121,7 @@ export function Clients({ card }: { card: PropsOf<'Clients'> }) {
           {visible.length < matching.length && (
             <button
               type="button"
-              className="aipwc-clients__more"
+              className="artee-clients__more"
               onClick={() => all.setValue(true)}
             >
               {`Show all ${matching.length}`}

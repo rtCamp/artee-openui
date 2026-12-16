@@ -97,8 +97,8 @@ describe('the clients filter', () => {
     await click(button('Retail'));
     await mounted?.settle();
     expect(asked).toContain('Retail');
-    expect(container.querySelectorAll('.aipwc-clients__item')).toHaveLength(3);
-    const chips = [...container.querySelectorAll('.aipwc-clients__filter button')];
+    expect(container.querySelectorAll('.artee-clients__item')).toHaveLength(3);
+    const chips = [...container.querySelectorAll('.artee-clients__filter button')];
     expect(chips.map((chip) => chip.textContent)).toEqual(['All', 'Media', 'Retail']);
     expect(button('Retail')?.getAttribute('aria-pressed')).toBe('true');
   });

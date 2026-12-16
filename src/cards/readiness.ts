@@ -63,6 +63,22 @@ export function scoreIn(text: string): number | null {
 }
 
 /**
+ * Pure: how the visitor closed a readiness check on this card, as its state
+ * keeps it: the answer it sent, a skip, or null while it is still open.
+ *
+ * @param value The stored value, if any.
+ */
+export function readyDone(value: unknown): { answer: string } | { skipped: true } | null {
+  if (typeof value !== 'object' || value === null) {
+    return null;
+  }
+  if ('answer' in value && typeof value.answer === 'string' && value.answer !== '') {
+    return { answer: value.answer };
+  }
+  return 'skipped' in value && value.skipped === true ? { skipped: true } : null;
+}
+
+/**
  * Pure: the message a finished readiness check sends: the score and its band,
  * then each question with its answer.
  *

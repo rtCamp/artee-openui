@@ -1,0 +1,26 @@
+event: status
+data: {"phase":"thinking"}
+
+event: openui
+data: {"delta":"root = Reply([products1, follow2"}
+
+event: openui
+data: {"delta":"])\nproducts1Data = Query(\"products\", {}, {items: []})\nproducts1 = Products(products1"}
+
+event: openui
+data: {"delta":"Data)\nfollow2 = Follow([\n  \"How does OnePress handle multi-brand sites?\",\n  \"Can"}
+
+event: token
+data: {"text":"We build open-source tools to handle multi-brand governance, video delivery, performance audits, and headless setups on enterprise WordPress. \n\n"}
+
+event: status
+data: {"phase":"drawing","kind":"products"}
+
+event: openui
+data: {"delta":" we use GoDAM with our current DAM?\",\n  \"What does Web Auditor test for?\",\n  \"How does Snap"}
+
+event: openui
+data: {"delta":"WP differ from other headless setups?\",\n  \"Do you support these products for enterprise teams?\"\n])\n"}
+
+event: openui_final
+data: {"program":"root = Reply([products1, follow2])\nproducts1Data = Query(\"products\", {}, {items: []})\nproducts1 = Products(products1Data)\nfollow2 = Follow([\"How does OnePress handle multi-brand sites?\", \"Can we use GoDAM with our current DAM?\", \"What does Web Auditor test for?\"])"}

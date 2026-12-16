@@ -63,7 +63,7 @@ const CardKey = createContext('card');
 
 const FirstDrawn = createContext<{ readonly current: boolean }>({ current: false });
 
-const STAGE = 'aipwc-stage aipwc-stage--1';
+const STAGE = 'artee-stage artee-stage--1';
 
 /**
  * What only the page knows, for the cards under it: each question card's

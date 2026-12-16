@@ -1,0 +1,55 @@
+.demo {
+  --demo-red: #da2c43;
+  --demo-black: #121212;
+  --demo-white: #fff;
+  --demo-page: #fbf9f5;
+  --demo-ink-2: rgba(18, 18, 18, 0.66);
+  --demo-ink-3: rgba(18, 18, 18, 0.55);
+  --demo-line: rgba(18, 18, 18, 0.085);
+  --demo-line-strong: rgba(18, 18, 18, 0.22);
+  --demo-tint: rgba(218, 44, 67, 0.07);
+  --demo-code: rgba(18, 18, 18, 0.05);
+  --demo-grad: linear-gradient(110deg, #da2c43 0%, #fc451a 62%, #ff623d 100%);
+  --demo-bubble: linear-gradient(135deg, #1c1c1c, #121212);
+  --demo-shadow-bubble: 0 14px 30px -18px rgba(18, 18, 18, 0.6);
+  --demo-shadow-chip: 0 1px 2px rgba(18, 18, 18, 0.04);
+
+  --demo-font: 'Google Sans Flex', 'Google Sans', arial, sans-serif;
+  --demo-mono: ui-monospace, 'SFMono-Regular', menlo, monospace;
+  --demo-text-title: 28px;
+  --demo-text-title-wide: 36px;
+  --demo-text-reply: 17px;
+  --demo-text-body: 15px;
+  --demo-text-small: 13px;
+  --demo-text-tag: 11px;
+  --demo-weight-regular: 400;
+  --demo-weight-medium: 550;
+  --demo-weight-bold: 650;
+  --demo-leading-tight: 1.2;
+  --demo-leading-body: 1.55;
+  --demo-tracking-title: -0.02em;
+  --demo-tracking-tag: 0.04em;
+
+  --demo-space-1: 4px;
+  --demo-space-2: 8px;
+  --demo-space-3: 12px;
+  --demo-space-4: 16px;
+  --demo-space-5: 20px;
+  --demo-space-6: 24px;
+  --demo-space-8: 32px;
+  --demo-space-10: 40px;
+  --demo-measure: 760px;
+  --demo-reply-measure: 640px;
+  --demo-bubble-max: 82%;
+  --demo-mark: 32px;
+  --demo-chip-height: 36px;
+  --demo-hairline: 1px;
+
+  --demo-radius-pill: 999px;
+  --demo-radius-bubble: 24px;
+  --demo-radius-bubble-tail: 8px;
+  --demo-radius-code: 6px;
+
+  --demo-pulse: 1.2s;
+  --demo-pulse-dim: 0.4;
+}

@@ -1,0 +1,11 @@
+.artee-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--artee-space-2);
+}
+
+.artee-actions .artee-button {
+  max-width: 100%;
+  white-space: normal;
+}

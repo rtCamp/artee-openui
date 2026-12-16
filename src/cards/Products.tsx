@@ -19,14 +19,14 @@ export function ProductMark({ name, logo }: { name: string; logo?: string | unde
   const [failed, setFailed] = useState(false);
   if (logo && !failed) {
     return (
-      <span className="aipwc-product__mark has-logo" aria-hidden="true">
+      <span className="artee-product__mark has-logo" aria-hidden="true">
         <img src={logo} alt="" loading="lazy" decoding="async" onError={() => setFailed(true)} />
       </span>
     );
   }
   return (
     <span
-      className="aipwc-product__mark"
+      className="artee-product__mark"
       data-initial={name.trim().charAt(0).toUpperCase()}
       aria-hidden="true"
     />
@@ -52,43 +52,43 @@ export function Product({ card }: { card: PropsOf<'Product'> }) {
       {() =>
         product && (
           <Framed kind="product">
-            <div className={`aipwc-product${image ? ' has-image' : ''}`}>
-              <div className="aipwc-product__body">
-                <p className="aipwc-product__name">
+            <div className={`artee-product${image ? ' has-image' : ''}`}>
+              <div className="artee-product__body">
+                <p className="artee-product__name">
                   <ProductMark name={product.name} logo={product.logo} />
                   {product.name}
                 </p>
-                <p className="aipwc-product__promise">{product.promise}</p>
+                <p className="artee-product__promise">{product.promise}</p>
                 {features.length > 0 && (
-                  <ul className="aipwc-ticks">
+                  <ul className="artee-ticks">
                     {features.map((feature, index) => (
                       <li key={index}>
-                        <Check className="aipwc-ticks__icon" aria-hidden="true" />
+                        <Check className="artee-ticks__icon" aria-hidden="true" />
                         <span>{feature}</span>
                       </li>
                     ))}
                   </ul>
                 )}
-                {product.packaging && <p className="aipwc-product__pack">{product.packaging}</p>}
-                <div className="aipwc-product__actions">
+                {product.packaging && <p className="artee-product__pack">{product.packaging}</p>}
+                <div className="artee-product__actions">
                   {!readOnly && (
                     <button
                       type="button"
-                      className="aipwc-button aipwc-button--primary aipwc-button--sm"
+                      className="artee-button artee-button--primary artee-button--sm"
                       onClick={() => book(`I’d like a demo of ${product.name}.`)}
                     >
                       Book a demo
                     </button>
                   )}
                   {product.url && (
-                    <Link className="aipwc-button aipwc-button--sm" href={product.url}>
+                    <Link className="artee-button artee-button--sm" href={product.url}>
                       {`See ${product.name}`}
                     </Link>
                   )}
                 </div>
               </div>
               {image && (
-                <div className="aipwc-product__visual">
+                <div className="artee-product__visual">
                   <img src={image} alt="" loading="lazy" decoding="async" />
                 </div>
               )}
@@ -116,28 +116,28 @@ export function Products({ card }: { card: PropsOf<'Products'> }) {
     <DataCard kind="products" empty={items.length === 0}>
       {() => (
         <Framed kind="products" title="Our products">
-          <ul className="aipwc-products" aria-label="Our products">
+          <ul className="artee-products" aria-label="Our products">
             {items.map((item, index) => (
-              <li key={index} className="aipwc-products__item">
+              <li key={index} className="artee-products__item">
                 <button
                   type="button"
-                  className="aipwc-products__pick"
+                  className="artee-products__pick"
                   disabled={readOnly}
                   onClick={() => send(`Tell me about ${item.name}.`)}
                 >
                   <ProductMark name={item.name ?? ''} logo={item.logo} />
-                  <span className="aipwc-products__text">
-                    <span className="aipwc-products__name">{item.name}</span>
-                    <span className="aipwc-products__promise">{item.promise}</span>
+                  <span className="artee-products__text">
+                    <span className="artee-products__name">{item.name}</span>
+                    <span className="artee-products__promise">{item.promise}</span>
                   </span>
                 </button>
                 {item.url && (
                   <Link
-                    className="aipwc-products__link"
+                    className="artee-products__link"
                     href={item.url}
                     label={`See ${item.name}, opens in a new tab`}
                   >
-                    <ArrowUpRight className="aipwc-icon aipwc-icon--sm" aria-hidden="true" />
+                    <ArrowUpRight className="artee-icon artee-icon--sm" aria-hidden="true" />
                   </Link>
                 )}
               </li>
@@ -163,20 +163,20 @@ export function Redirect({ card }: { card: PropsOf<'Redirect'> }) {
       {() =>
         site && (
           <Framed kind="redirect">
-            <div className="aipwc-redirect">
-              <span className="aipwc-redirect__mark" aria-hidden="true">
+            <div className="artee-redirect">
+              <span className="artee-redirect__mark" aria-hidden="true">
                 {(site.name ?? '').charAt(0).toUpperCase()}
               </span>
-              <div className="aipwc-redirect__text">
-                <p className="aipwc-redirect__name">
+              <div className="artee-redirect__text">
+                <p className="artee-redirect__name">
                   {site.name}
-                  <span className="aipwc-redirect__host">{siteHost(site.url)}</span>
+                  <span className="artee-redirect__host">{siteHost(site.url)}</span>
                 </p>
-                <p className="aipwc-redirect__reason">{site.reason}</p>
+                <p className="artee-redirect__reason">{site.reason}</p>
               </div>
-              <Link className="aipwc-button aipwc-button--primary aipwc-button--sm" href={site.url}>
+              <Link className="artee-button artee-button--primary artee-button--sm" href={site.url}>
                 {`Open ${siteHost(site.url)}`}
-                <ExternalLink className="aipwc-icon aipwc-icon--sm" aria-hidden="true" />
+                <ExternalLink className="artee-icon artee-icon--sm" aria-hidden="true" />
               </Link>
             </div>
           </Framed>

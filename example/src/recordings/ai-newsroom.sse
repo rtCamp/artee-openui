@@ -1,0 +1,38 @@
+event: status
+data: {"phase":"thinking"}
+
+event: token
+data: {"text":"Yes, we configure AI-led editorial workflows inside the Gutenberg block editor to help newsrooms publish faster. \n\n"}
+
+event: token
+data: {"text":"For publishers, we set up native AI integrations that fit into your existing publishing flow. "}
+
+event: token
+data: {"text":"This means your editors can generate SEO metadata, translate articles, transcribe audio, or suggest layouts without leaving the WordPress editor. "}
+
+event: openui
+data: {"delta":"root = Reply([services1, follow2])\nservicesData"}
+
+event: openui
+data: {"delta":" = Query(\"services\", {focus: [\"AI-led website administration\"]}, {items: []})\nservices1 ="}
+
+event: openui
+data: {"delta":" Services(servicesData)\nfollow2 = Follow([\n  \"How do your Gutenberg AI workflows work?\",\n"}
+
+event: token
+data: {"text":"Because we build these integrations using native WordPress APIs and open-source connectors, you keep full ownership of your data rather than getting locked into expensive third-party platform fees.\n\n"}
+
+event: status
+data: {"phase":"drawing","kind":"services"}
+
+event: openui
+data: {"delta":"  \"Can we connect our own OpenAI or Anthropic keys?\",\n  \"How do you keep our content from training public"}
+
+event: openui
+data: {"delta":" models?\",\n  \"What AI connectors did you build for WordPress 7.0?\",\n  \"Can you show us examples"}
+
+event: openui
+data: {"delta":" of AI in digital publishing?\"\n])\n"}
+
+event: openui_final
+data: {"program":"root = Reply([services1, follow2])\nservicesData = Query(\"services\", {}, {items: []})\nservices1 = Services(servicesData)\nfollow2 = Follow([\"How do your Gutenberg AI workflows work?\", \"Can we connect our own OpenAI or Anthropic keys?\", \"How do you keep our content from training public models?\"])"}

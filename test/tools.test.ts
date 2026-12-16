@@ -31,7 +31,7 @@ describe('the tool provider', () => {
     const provider = arteeToolProvider('https://service.example', context, fetcher);
     await expect(provider.case_studies({ items: [{ id: 'c1' }] })).resolves.toEqual(CASES);
     expect(calls).toHaveLength(1);
-    expect(calls[0]?.url).toBe('https://service.example/aipwc/v1/openui/tools/case_studies');
+    expect(calls[0]?.url).toBe('https://service.example/openui/tools/case_studies');
     expect(calls[0]?.init.method).toBe('POST');
     expect(JSON.parse(String(calls[0]?.init.body))).toEqual({
       args: { items: [{ id: 'c1' }] },
@@ -59,15 +59,14 @@ describe('the tool provider', () => {
   });
 
   it('builds the endpoint with or without a trailing slash', () => {
-    expect(toolUrl('https://a.example', 'ready')).toBe(
-      'https://a.example/aipwc/v1/openui/tools/ready',
-    );
-    expect(toolUrl('https://a.example/', 'ready')).toBe(
-      'https://a.example/aipwc/v1/openui/tools/ready',
-    );
+    expect(toolUrl('https://a.example', 'ready')).toBe('https://a.example/openui/tools/ready');
+    expect(toolUrl('https://a.example/', 'ready')).toBe('https://a.example/openui/tools/ready');
   });
 
   it('takes the tools from another path', async () => {
+    expect(toolUrl('https://a.example/', 'ready', 'v1/openui/tools/')).toBe(
+      'https://a.example/v1/openui/tools/ready',
+    );
     expect(toolUrl('https://a.example/', 'ready', '/api/tools')).toBe(
       'https://a.example/api/tools/ready',
     );

@@ -1,6 +1,6 @@
 {
   "name": "@rtcamp/artee-openui",
-  "version": "0.1.3",
+  "version": "0.2.0",
   "description": "ArTee's chat cards as an OpenUI component library: the components a model writes in OpenUI Lang, their data tools, and the React renderers that draw them.",
   "type": "module",
   "license": "MIT",
@@ -43,7 +43,9 @@
     "typecheck": "tsc",
     "test": "vitest run",
     "format": "prettier --check .",
-    "check": "pnpm run typecheck && pnpm run test && pnpm run build && pnpm run format"
+    "dev": "pnpm run build && pnpm --filter artee-openui-example dev",
+    "example": "pnpm --filter artee-openui-example typecheck && pnpm --filter artee-openui-example build",
+    "check": "pnpm run typecheck && pnpm run test && pnpm run build && pnpm run example && pnpm run format"
   },
   "dependencies": {
     "lucide-react": "^1.88.0"

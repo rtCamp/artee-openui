@@ -8,11 +8,11 @@ import type { PropsOf } from '@/core/specs';
 function Pizza() {
   return (
     <svg viewBox="0 0 64 64" aria-hidden="true">
-      <path className="aipwc-prop__crust" d="M8 14 Q32 2 56 14 L32 60 Z" />
-      <path className="aipwc-prop__edge" d="M8 14 Q32 2 56 14" />
-      <circle className="aipwc-prop__topping" cx="25" cy="23" r="4.2" />
-      <circle className="aipwc-prop__topping" cx="39" cy="25" r="4.2" />
-      <circle className="aipwc-prop__topping" cx="32" cy="38" r="3.6" />
+      <path className="artee-prop__crust" d="M8 14 Q32 2 56 14 L32 60 Z" />
+      <path className="artee-prop__edge" d="M8 14 Q32 2 56 14" />
+      <circle className="artee-prop__topping" cx="25" cy="23" r="4.2" />
+      <circle className="artee-prop__topping" cx="39" cy="25" r="4.2" />
+      <circle className="artee-prop__topping" cx="32" cy="38" r="3.6" />
     </svg>
   );
 }
@@ -23,9 +23,9 @@ function Pizza() {
 function Sheet() {
   return (
     <svg viewBox="0 0 64 64" aria-hidden="true">
-      <rect className="aipwc-prop__paper" x="10" y="5" width="44" height="54" rx="5" />
-      <path className="aipwc-prop__rows" d="M18 18h10m8 0h10M18 30h10m8 0h10M18 42h10m8 0h10" />
-      <path className="aipwc-prop__arrows" d="M30.5 15l4 3-4 3M30.5 27l4 3-4 3M30.5 39l4 3-4 3" />
+      <rect className="artee-prop__paper" x="10" y="5" width="44" height="54" rx="5" />
+      <path className="artee-prop__rows" d="M18 18h10m8 0h10M18 30h10m8 0h10M18 42h10m8 0h10" />
+      <path className="artee-prop__arrows" d="M30.5 15l4 3-4 3M30.5 27l4 3-4 3M30.5 39l4 3-4 3" />
     </svg>
   );
 }
@@ -46,8 +46,8 @@ function MemeMascot({ pose }: { pose: MemePose }) {
     return null;
   }
   return (
-    <span className="aipwc-mascot aipwc-mascot--lg" data-pose={pose}>
-      <img className="aipwc-mascot__image" src={mascot} alt="" />
+    <span className="artee-mascot artee-mascot--lg" data-pose={pose}>
+      <img className="artee-mascot__image" src={mascot} alt="" />
     </span>
   );
 }
@@ -66,13 +66,13 @@ export function Meme({ card }: { card: PropsOf<'Meme'> }) {
   const bottom = card.bottom ?? '';
   return (
     <Bare>
-      <figure className="aipwc-meme" role="img" aria-label={`${top}. ${bottom}`}>
-        <p className="aipwc-meme__cap">{top}</p>
-        <div className="aipwc-meme__art">
+      <figure className="artee-meme" role="img" aria-label={`${top}. ${bottom}`}>
+        <p className="artee-meme__cap">{top}</p>
+        <div className="artee-meme__art">
           <MemeMascot pose={card.pose ?? 'needs'} />
-          <span className="aipwc-meme__prop">{card.prop === 'sheet' ? <Sheet /> : <Pizza />}</span>
+          <span className="artee-meme__prop">{card.prop === 'sheet' ? <Sheet /> : <Pizza />}</span>
         </div>
-        <p className="aipwc-meme__cap">{bottom}</p>
+        <p className="artee-meme__cap">{bottom}</p>
       </figure>
     </Bare>
   );

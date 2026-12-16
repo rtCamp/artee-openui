@@ -25,16 +25,16 @@ export function AnsweredCard({
 }) {
   return (
     <section
-      className="aipwc-answered"
+      className="artee-answered"
       aria-label={question}
       {...(anchor !== undefined ? { id: anchor } : {})}
       {...(askId !== undefined ? { 'data-answered': askId } : {})}
     >
-      <p className="aipwc-answered__question">{question}</p>
-      <ul className="aipwc-answered__picks">
+      <p className="artee-answered__question">{question}</p>
+      <ul className="artee-answered__picks">
         {picks.map((pick) => (
-          <li key={pick} className="aipwc-answered__pick">
-            <Check className="aipwc-icon aipwc-icon--xs" aria-hidden="true" />
+          <li key={pick} className="artee-answered__pick">
+            <Check className="artee-icon artee-icon--xs" aria-hidden="true" />
             {pick}
           </li>
         ))}
@@ -55,15 +55,15 @@ export function CardSkeleton({ kind }: { kind: string }) {
   const stage = useStage();
   return (
     <div
-      className={`aipwc-show aipwc-skeleton ${stage}`.trim()}
+      className={`artee-show artee-skeleton ${stage}`.trim()}
       data-kind={kind}
       role="status"
       aria-label="Preparing a card"
     >
-      <span className="aipwc-skeleton__line aipwc-skeleton__line--head" />
-      <span className="aipwc-skeleton__line" />
-      <span className="aipwc-skeleton__line" />
-      <span className="aipwc-skeleton__line aipwc-skeleton__line--short" />
+      <span className="artee-skeleton__line artee-skeleton__line--head" />
+      <span className="artee-skeleton__line" />
+      <span className="artee-skeleton__line" />
+      <span className="artee-skeleton__line artee-skeleton__line--short" />
     </div>
   );
 }

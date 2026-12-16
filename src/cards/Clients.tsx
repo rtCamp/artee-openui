@@ -3,7 +3,7 @@ import { useEffect, useMemo } from 'react';
 
 import { Framed } from '@/cards/Frame';
 import { DataCard, Link, list } from '@/cards/shared';
-import { useCardKey } from '@/context';
+import { useArteeCards, useCardKey } from '@/context';
 import type { PropsOf } from '@/core/specs';
 
 type ClientItem = NonNullable<PropsOf<'Clients'>['data']>['items'][number];
@@ -88,7 +88,9 @@ export function storedWall(value: unknown): { industries: string[]; total: numbe
 }
 
 /**
- * The clients we have worked with, each a link to its case study, with an
+ * The clients we have worked with, each a link to its case study, drawn as
+ * its logo when the page has one (`logo`, by the client's name; the logo
+ * carries the name for screen readers) and as its name otherwise, with an
  * industry filter once the wall is long enough to need one. The filter and
  * "show all" live in OpenUI's state: a `$binding` the program passes as the
  * industry (a Query reading it then fetches only that industry), or the
@@ -100,6 +102,7 @@ export function storedWall(value: unknown): { industries: string[]; total: numbe
  */
 export function Clients({ card }: { card: PropsOf<'Clients'> }) {
   const key = useCardKey();
+  const { logo } = useArteeCards();
   const industry = useStateField(`${key}.industry`, card.industry);
   const all = useStateField(`${key}.all`, false);
   const wall = useStateField<unknown>(`${key}.wall`);
@@ -144,17 +147,33 @@ export function Clients({ card }: { card: PropsOf<'Clients'> }) {
             </div>
           )}
           <ul className="artee-clients">
-            {visible.map((item, index) => (
-              <li key={index} className="artee-clients__item">
-                {item.url ? (
-                  <Link className="artee-client" href={item.url}>
-                    {item.name}
-                  </Link>
+            {visible.map((item, index) => {
+              const src = logo?.(item.name);
+              const face =
+                src !== undefined && src !== '' ? (
+                  <img
+                    className="artee-client__logo"
+                    src={src}
+                    alt={item.name}
+                    title={item.name}
+                    loading="lazy"
+                    decoding="async"
+                  />
                 ) : (
-                  <span className="artee-client">{item.name}</span>
-                )}
-              </li>
-            ))}
+                  item.name
+                );
+              return (
+                <li key={index} className="artee-clients__item">
+                  {item.url ? (
+                    <Link className="artee-client" href={item.url}>
+                      {face}
+                    </Link>
+                  ) : (
+                    <span className="artee-client">{face}</span>
+                  )}
+                </li>
+              );
+            })}
           </ul>
           {visible.length < matching.length && (
             <button

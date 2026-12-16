@@ -80,6 +80,15 @@ a.artee-client:hover {
   background: var(--artee-tint);
 }
 
+.artee-client__logo {
+  display: block;
+  width: auto;
+  max-width: var(--artee-client-logo-width);
+  height: auto;
+  max-height: var(--artee-client-logo-height);
+  object-fit: contain;
+}
+
 .artee-clients__more {
   display: block;
   width: 100%;
@@ -218,6 +227,10 @@ a.artee-client:hover {
   .artee-client {
     min-height: var(--artee-client-height-wide);
     font-size: var(--artee-text-client-wide);
+  }
+
+  .artee-client__logo {
+    max-height: var(--artee-client-logo-height-wide);
   }
 
   .artee-mascot--lg {

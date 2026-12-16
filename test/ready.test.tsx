@@ -1,3 +1,4 @@
+import { act } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import type { ArteeAction } from '@/actions';
@@ -93,6 +94,19 @@ describe('the readiness check', () => {
     });
     expect(container.querySelector('#turn-9')?.className).toContain('artee-ready--done');
     expect(container.querySelector('.artee-gauge__band')?.textContent).toBe('Early');
+  });
+
+  it('keeps every pick when two land before a render', async () => {
+    const { container } = await draw();
+    const answers = container.querySelectorAll('.artee-segm button');
+    await act(async () => {
+      for (const at of [0, 4]) {
+        answers[at]?.dispatchEvent(new MouseEvent('click', { bubbles: true, button: 0 }));
+      }
+    });
+    expect(container.textContent).toContain('2 of 2 answered');
+    expect(answers[0]?.getAttribute('aria-pressed')).toBe('true');
+    expect(answers[4]?.getAttribute('aria-pressed')).toBe('true');
   });
 
   it('hides itself once skipped, and sends the skip once', async () => {

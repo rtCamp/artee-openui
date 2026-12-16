@@ -1,4 +1,4 @@
-import { useStateField } from '@openuidev/react-lang';
+import { useFormName, useGetFieldValue, useStateField } from '@openuidev/react-lang';
 
 import { READY_ANSWERS, readyDone, readyMessage, readyPicks } from '@/cards/readiness';
 import { ReadyResult } from '@/cards/ReadyResult';
@@ -12,8 +12,10 @@ type Closed = { answer: string } | { skipped: true };
 
 /**
  * A readiness check's questions, each answered Yes, Partly or No, then sent
- * at once as a score. The picks live in OpenUI's state; the visitor can skip.
- * Sending or skipping closes the card at once, so it is never sent twice.
+ * at once as a score. The picks live in OpenUI's state, and each pick builds
+ * on the stored picks, so quick picks before a render all stay; the visitor
+ * can skip. Sending or skipping closes the card at once, so it is never sent
+ * twice.
  *
  * @param props          The check, whether answering is off, and how it closes.
  * @param props.card     The readiness check.
@@ -31,11 +33,16 @@ function ReadyQuestions({
 }) {
   const { answer, skip } = useCardActions();
   const questions = list(card.questions);
-  const field = useStateField<unknown>(`ready.${card.id}`);
+  const name = `ready.${card.id}`;
+  const field = useStateField<unknown>(name);
+  const formName = useFormName();
+  const stored = useGetFieldValue();
   const picks = readyPicks(field.value, questions.length);
   const answered = picks.filter((pick) => pick !== null).length;
-  const pick = (index: number, choice: number) =>
-    field.setValue(picks.map((value, at) => (at === index ? choice : value)));
+  const pick = (index: number, choice: number) => {
+    const latest = readyPicks(stored(formName, name), questions.length);
+    field.setValue(latest.map((value, at) => (at === index ? choice : value)));
+  };
   const send = () => {
     const message = readyMessage(card, picks);
     answer(card.id, message);

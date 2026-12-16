@@ -4,7 +4,7 @@ export interface ReadingOrder {
   starts: Map<string, number>;
 }
 
-const LAYOUTS = new Set(['Reply', 'Stack', 'Row', 'Section', 'Tabs']);
+const LAYOUTS = new Set(['Reply', 'Stack', 'Row', 'Section', 'Tabs', 'Grid']);
 
 const MAX_DEPTH = 32;
 

@@ -15,9 +15,15 @@ import { Product, Products, Redirect } from '@/cards/Products';
 import { Quote, Reading } from '@/cards/Proof';
 import { Ready } from '@/cards/Ready';
 import { Services } from '@/cards/Services';
+import { BLOCK_RENDERERS } from '@/cards/blocks/renderers';
 import { CardScope } from '@/context';
-import { COMPONENT_GROUPS } from '@/core/groups';
-import { COMPONENT_NAMES, COMPONENTS, type ComponentName, type PropsOf } from '@/core/specs';
+import {
+  BLOCKS_COMPONENT_GROUPS,
+  BLOCKS_COMPONENT_NAMES,
+  BLOCKS_COMPONENTS,
+  type BlocksComponentName,
+} from '@/core/blockSpecs';
+import type { ComponentName, PropsOf } from '@/core/specs';
 import { useRevealed } from '@/sequence';
 
 type Render = ComponentRenderProps<Record<string, unknown>>;
@@ -64,7 +70,7 @@ function Revealed({ id, children }: { id: string; children: ReactNode }) {
  * @param id       Its key.
  * @param children What it draws.
  */
-function scoped(name: ComponentName, id: string, children: ReactNode): ReactNode {
+function scoped(name: BlocksComponentName, id: string, children: ReactNode): ReactNode {
   return name === 'Reply' ? (
     <CardScope id={id}>{children}</CardScope>
   ) : (
@@ -113,24 +119,28 @@ const RENDERERS: Record<ComponentName, Draw> = {
   Button: (render) => <Button card={of<'Button'>(render)} />,
 };
 
+const ALL_RENDERERS: Record<BlocksComponentName, Draw> = { ...RENDERERS, ...BLOCK_RENDERERS };
+
 /**
- * The OpenUI component library of ArTee's cards, built from the core list:
- * the same names, props, order and groups as `arteeCoreLibrary`, each with
- * the React markup that draws it, under its key in the program. Its two
- * custom actions type the renderer's `onAction`; a model is prompted with
- * the core library, so they never reach its prompt. Built once, as OpenUI
- * parsers memoize by library.
+ * The OpenUI component library of ArTee's cards and building blocks, built
+ * from the blocks list: the same names, props, order and groups as
+ * `arteeBlocksCoreLibrary`, each with the React markup that draws it, under
+ * its key in the program. Every card and layout of `arteeCoreLibrary` is in
+ * it under the same name and props, so it draws today's programs and block
+ * programs alike. Its two custom actions type the renderer's `onAction`; a
+ * model is prompted with a core library, so they never reach its prompt.
+ * Built once, as OpenUI parsers memoize by library.
  */
 export const arteeLibrary = createLibrary({
   root: 'Reply',
-  componentGroups: COMPONENT_GROUPS,
+  componentGroups: BLOCKS_COMPONENT_GROUPS,
   actions: [skipAction, handoffAction],
-  components: COMPONENT_NAMES.map((name) =>
+  components: BLOCKS_COMPONENT_NAMES.map((name) =>
     defineComponent({
       name,
-      props: COMPONENTS[name].props,
-      description: COMPONENTS[name].description,
-      component: (render) => scoped(name, cardKey(render, name), RENDERERS[name](render)),
+      props: BLOCKS_COMPONENTS[name].props,
+      description: BLOCKS_COMPONENTS[name].description,
+      component: (render) => scoped(name, cardKey(render, name), ALL_RENDERERS[name](render)),
     }),
   ),
 });

@@ -27,14 +27,17 @@ src/
     index.ts        #   its exports
     content.ts      #   Zod props of the cards the model writes in full
     data.ts         #   Zod shapes of the tools' results and the data cards' props
-    layout.ts       #   Reply and the layouts, and the children they hold
+    layout.ts       #   layoutFamily(): Reply and the layouts, and the children they hold
     specs.ts        #   COMPONENTS: every component's props and description, in order
     groups.ts       #   COMPONENT_GROUPS, and the model-facing Ask and Handoff props
     tools.ts        #   TOOLS: each tool's args, result and empty value; ToolSpec descriptors
     library.ts      #   arteeCoreLibrary (no renderers), arteeModelLibrary and arteeCorePrompt
+    blocks.ts       #   experimental: the building blocks' Zod props, and their layout family
+    blockSpecs.ts   #   BLOCK_COMPONENTS, and the blocks superset's components and groups
+    blocksLibrary.ts #  arteeBlocksCoreLibrary, arteeBlocksModelLibrary and arteeBlocksPrompt
     serialize.ts    #   render-shape cards -> OpenUI Lang (cardsToOpenUI)
     program.ts      #   finalProgram: a final program merged over the streamed one
-  library.tsx       # arteeLibrary: the core list with a renderer for each component
+  library.tsx       # arteeLibrary: the blocks superset with a renderer for each component
   ArteeCards.tsx    # the renderer wrapper (Renderer.Root and its slots)
   context.tsx       # page state the cards read (questions, handoffs, team, ...) and each card's key
   reveal.tsx        # each card's query state, query deadlines, and the reading-order reveal
@@ -44,7 +47,7 @@ src/
   actions.ts        # card actions as OpenUI action plans, read back for the page
   plan.ts           # modelPlan: the steps a model-written Button may run
   toolProvider.ts   # arteeToolProvider: the Query tools over HTTP, answers cached by args
-  cards/            # one file per card family; handoff/ is the OpenUI form
+  cards/            # one file per card family; handoff/ is the OpenUI form; blocks/ the building blocks
   styles/           # SCSS partials, compiled to dist/artee-cards.css; card rules load under .artee-cards
 scripts/            # build helpers, TypeScript
 test/               # Vitest, in happy-dom
@@ -84,7 +87,7 @@ pnpm build       # tsdown -> dist/index.js + dist/core.js with their .d.ts; sass
 pnpm test        # vitest
 ```
 
-Every behaviour change comes with a test. `test/core.test.ts` keeps the core and React libraries identical and covers parsing programs and stored cards. `test/render.test.tsx` covers drawing through `ArteeCards`, streaming and query states; `test/interact.test.tsx` covers what a visitor does (answers, links, state, the handoff form); `test/actions.test.ts` and `test/tools.test.ts` cover the actions and the tool provider; `test/model-actions.test.tsx` covers `Actions`, `Button`, `modelPlan` and a model-set `$binding`; `test/ready.test.tsx` covers the readiness check's done state and gauge; `test/reveal.test.tsx` and `test/stage.test.tsx` cover the reading order and the cards' rise, `test/sequence.test.tsx` the paced reveal and `onShown`, `test/source.test.tsx` the element an action leaves from, and `test/page.test.tsx` the page's mascot slot and read-only chat.
+Every behaviour change comes with a test. `test/core.test.ts` keeps the React library identical to the blocks core library, with every card of the default one, and covers parsing programs and stored cards. `test/blocks-core.test.ts` keeps the default prompt free of the building blocks and parses a block program; `test/blocks.test.tsx` draws the blocks and their reading order. `test/render.test.tsx` covers drawing through `ArteeCards`, streaming and query states; `test/interact.test.tsx` covers what a visitor does (answers, links, state, the handoff form); `test/actions.test.ts` and `test/tools.test.ts` cover the actions and the tool provider; `test/model-actions.test.tsx` covers `Actions`, `Button`, `modelPlan` and a model-set `$binding`; `test/ready.test.tsx` covers the readiness check's done state and gauge; `test/reveal.test.tsx` and `test/stage.test.tsx` cover the reading order and the cards' rise, `test/sequence.test.tsx` the paced reveal and `onShown`, `test/source.test.tsx` the element an action leaves from, and `test/page.test.tsx` the page's mascot slot and read-only chat.
 
 ## CI and releases
 

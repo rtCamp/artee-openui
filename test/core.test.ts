@@ -1,6 +1,8 @@
 import { createParser, type ElementNode } from '@openuidev/lang-core';
 import { describe, expect, it } from 'vitest';
 
+import { arteeBlocksCoreLibrary } from '@/core/blocksLibrary';
+import { BLOCKS_COMPONENT_NAMES } from '@/core/blockSpecs';
 import { COMPONENT_GROUPS } from '@/core/groups';
 import { arteeCoreLibrary, arteeCorePrompt, arteeModelLibrary } from '@/core/library';
 import { finalProgram } from '@/core/program';
@@ -19,15 +21,24 @@ const children = (node: ElementNode | null): ElementNode[] =>
 describe('the core and React libraries', () => {
   it('have the same components, in the same order, with the same props and groups', () => {
     expect(Object.keys(arteeCoreLibrary.components)).toEqual(COMPONENT_NAMES);
-    expect(Object.keys(arteeLibrary.components)).toEqual(COMPONENT_NAMES);
+    expect(Object.keys(arteeLibrary.components)).toEqual([...BLOCKS_COMPONENT_NAMES]);
     expect(arteeLibrary.root).toBe(arteeCoreLibrary.root);
-    expect(arteeLibrary.toJSONSchema().$defs).toEqual(arteeCoreLibrary.toJSONSchema().$defs);
-    expect(arteeLibrary.toSpec().components).toEqual(arteeCoreLibrary.toSpec().components);
-    expect(arteeLibrary.componentGroups).toEqual(arteeCoreLibrary.componentGroups);
+    expect(arteeLibrary.toJSONSchema().$defs).toEqual(arteeBlocksCoreLibrary.toJSONSchema().$defs);
+    expect(arteeLibrary.toSpec().components).toEqual(arteeBlocksCoreLibrary.toSpec().components);
+    expect(arteeLibrary.componentGroups).toEqual(arteeBlocksCoreLibrary.componentGroups);
     expect(arteeModelLibrary.componentGroups).toEqual(COMPONENT_GROUPS);
     expect(COMPONENT_GROUPS.flatMap((group) => group.components).sort()).toEqual(
       [...COMPONENT_NAMES].sort(),
     );
+  });
+
+  it('draw every card of the core library under the same signature', () => {
+    const core = arteeCoreLibrary.toSpec().components;
+    const react = arteeLibrary.toSpec().components;
+    const layouts = new Set(['Reply', 'Stack', 'Row', 'Section', 'Tabs']);
+    for (const name of COMPONENT_NAMES.filter((name) => !layouts.has(name))) {
+      expect(react[name]).toEqual(core[name]);
+    }
   });
 
   it('type the actions only the React side sends, without adding them to the prompt', () => {

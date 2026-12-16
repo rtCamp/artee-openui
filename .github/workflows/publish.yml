@@ -49,7 +49,9 @@ jobs:
       - run: pnpm run check
       - run: pnpm pack --pack-destination "$RUNNER_TEMP/pack"
       # The token goes into pnpm's user config: pnpm does not expand
-      # ${NODE_AUTH_TOKEN} in a project .npmrc.
+      # ${NODE_AUTH_TOKEN} in a project .npmrc. A prerelease version (one
+      # with a "-", e.g. 0.3.0-exp.1) goes out under the `exp` dist-tag, so
+      # it never becomes `latest`.
       - name: Publish to GitHub Packages
         if: github.ref_type == 'tag'
         env:
@@ -57,4 +59,9 @@ jobs:
         run: |
           set -euo pipefail
           pnpm config set '//npm.pkg.github.com/:_authToken' "$NODE_AUTH_TOKEN"
-          pnpm publish --no-git-checks
+          version=$(node -p "require('./package.json').version")
+          if [[ "$version" == *-* ]]; then
+            pnpm publish --no-git-checks --tag exp
+          else
+            pnpm publish --no-git-checks
+          fi

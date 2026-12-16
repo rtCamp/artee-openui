@@ -136,6 +136,62 @@ A button that sends is off while the reply streams and in a read-only chat;
 one that only opens a link or changes state stays on. `modelPlan(action,
 label)` is the filter, exported for a page that draws its own buttons.
 
+## Experimental: building blocks
+
+The cards above are finished designs a model picks from. The building
+blocks are lower-level pieces, styled with the same `--artee-*` tokens,
+that a model composes into a new layout for each answer. They are an
+experiment, published as a prerelease under the `exp` tag:
+
+```sh
+pnpm add @rtcamp/artee-openui@exp
+```
+
+Containers hold blocks, cards and layouts:
+
+- `Panel(children, title?, eyebrow?, tone?)`: a card made of blocks, with
+  `tone` `"plain"` (default), `"soft"`, `"accent"` or `"dark"`.
+- `Grid(children, columns?)`: panels or blocks side by side in `2`
+  (default), `3` or `4` columns, one column on narrow screens.
+
+Leaves hold plain text, no markdown:
+
+- `Heading(text, eyebrow?, size?)`, `Text(text, tone?)`,
+  `Badge(text, tone?)`, `Divider()`
+- `Stat(value, label, note?, icon?, trend?)`, `Meter(label, value, note?)`
+  (a level from 0 to 100), `Facts(rows: {label, value}[])`
+- `Callout(title, text?, tone?, icon?)`, `List(items, marker?)`,
+  `Feature(icon, title, text)`
+
+An `icon` is one of `BLOCK_ICONS` (`zap`, `shield`, `gauge`, `rocket`, …).
+In the paced reveal a `Panel` counts as one card, its blocks showing with
+it, and a `Grid` shows its children one at a time, as a `Stack` does.
+
+```
+root = Reply([grid, next])
+grid = Grid([speed, safety])
+speed = Panel([Stat("2.1s", "Largest paint", "Down from 4.8s", "gauge", "down"), Meter("Pages passing", 92)], "Speed", "Performance", "accent")
+safety = Panel([Feature("shield", "Hardened", "Least-privilege roles."), List(["Daily backups", "Audit log"], "check")], "Safety")
+next = Callout("Next step", "Book an audit.", "info", "calendar")
+```
+
+The blocks live in a second family, with its own `Reply` and layouts whose
+children add the blocks, so nothing changes for a program of cards:
+`arteeCoreLibrary`, `arteeModelLibrary`, `arteeCorePrompt()` and
+`COMPONENTS` are as they were, and the default prompt names no block. The
+core entry adds:
+
+- `arteeBlocksCoreLibrary`: every card, the blocks family's layouts and
+  the blocks, with no renderers, to parse block programs with;
+- `arteeBlocksModelLibrary` and `arteeBlocksPrompt(options)`: the library
+  and prompt for a model that writes blocks, with a "Blocks" group;
+- `BLOCK_COMPONENTS`, `BLOCK_NAMES`, `BLOCK_CONTAINERS` (`Panel`, `Grid`),
+  `BLOCKS_COMPONENT_GROUPS`, the `BlockName` and `BlockPropsOf` types, and
+  each block's Zod props.
+
+The React `arteeLibrary` holds the cards and the blocks, so `ArteeCards`
+draws a program of either kind.
+
 ## Install
 
 The package is published to GitHub Packages, so an install needs a GitHub

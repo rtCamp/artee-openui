@@ -38,6 +38,36 @@ export {
   servicesData,
   servicesProps,
 } from '@/core/data';
+export {
+  badgeProps,
+  BLOCK_ICONS,
+  blockIcon,
+  calloutProps,
+  dividerProps,
+  factsProps,
+  featureProps,
+  gridProps,
+  headingProps,
+  listProps,
+  meterProps,
+  panelProps,
+  statProps,
+  textProps,
+  type BlockIcon,
+} from '@/core/blocks';
+export {
+  arteeBlocksCoreLibrary,
+  arteeBlocksModelLibrary,
+  arteeBlocksPrompt,
+} from '@/core/blocksLibrary';
+export {
+  BLOCK_COMPONENTS,
+  BLOCK_CONTAINERS,
+  BLOCK_NAMES,
+  BLOCKS_COMPONENT_GROUPS,
+  type BlockName,
+  type BlockPropsOf,
+} from '@/core/blockSpecs';
 export { askModelProps, COMPONENT_GROUPS, handoffModelProps } from '@/core/groups';
 export { replyProps, rowProps, sectionProps, stackProps, tabsProps } from '@/core/layout';
 export { arteeCoreLibrary, arteeCorePrompt, arteeModelLibrary } from '@/core/library';

@@ -2,6 +2,7 @@
 @use 'tokens';
 @use 'tokens-cards';
 @use 'tokens-layout';
+@use 'tokens-blocks';
 @use 'root';
 @use 'motion';
 
@@ -18,4 +19,6 @@
   @include meta.load-css('ready');
   @include meta.load-css('handoff');
   @include meta.load-css('actions');
+  @include meta.load-css('blocks');
+  @include meta.load-css('blocks-figures');
 }

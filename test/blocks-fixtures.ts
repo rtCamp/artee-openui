@@ -1,0 +1,17 @@
+export const BLOCKS_PROGRAM = [
+  'root = Reply([intro, grid, note])',
+  'intro = Heading("What a faster site takes", "Plan", "l")',
+  'grid = Grid([speed, safety], 2)',
+  'speed = Panel([s1, m1, l1], "Speed", "Performance", "accent")',
+  's1 = Stat("2.1s", "Largest paint", "Down from 4.8s", "gauge", "down")',
+  'm1 = Meter("Core Web Vitals passed", 92, "Field data")',
+  'l1 = List(["Edge cache", "Image CDN"], "check")',
+  'safety = Panel([f1, facts, b1, d1, t1, kp], "Safety", null, "dark")',
+  'f1 = Feature("shield", "Hardened", "Least-privilege roles.")',
+  'facts = Facts([{label: "Uptime", value: "99.99%"}])',
+  'b1 = Badge("Audited", "success")',
+  'd1 = Divider()',
+  't1 = Text("Reviewed every quarter.", "muted")',
+  'kp = KeyPoints(null, [{lead: "Plan", detail: "We plan the move first."}])',
+  'note = Callout("Next step", "Book an audit.", "info", "calendar")',
+].join('\n');

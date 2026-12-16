@@ -94,7 +94,7 @@ export function ArteeCards({
   };
   return (
     <ArteeCardsProvider {...page}>
-      <RevealProvider options={{ pace, shown, onShown }}>
+      <RevealProvider options={{ pace, shown, onShown }} streaming={streaming}>
         <ActionSourceProvider source={source}>
           <div className={root} onClickCapture={onClickCapture}>
             <Renderer.Root

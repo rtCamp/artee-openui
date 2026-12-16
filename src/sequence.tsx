@@ -1,4 +1,3 @@
-import { useIsStreaming } from '@openuidev/react-lang';
 import {
   createContext,
   useContext,
@@ -27,7 +26,7 @@ const LAYOUTS = new Set(['Reply', 'Stack', 'Row', 'Section', 'Tabs']);
 
 const MAX_DEPTH = 32;
 
-const Options = createContext<RevealOptions>({});
+const Options = createContext<RevealOptions & { streaming: boolean }>({ streaming: false });
 
 const Count = createContext<{ order: ReadingOrder; count: number } | null>(null);
 
@@ -100,21 +99,28 @@ export function readingOrder(nodes: unknown): ReadingOrder {
 /**
  * Gives the cards under it how the page wants them revealed: one at a time
  * `pace` milliseconds apart, all at once and still when they were `shown`
- * already, and who to tell once the last one is on screen.
+ * already, and who to tell once the last one is on screen, with whether the
+ * page still streams the reply.
  *
- * @param props          The options and the cards.
- * @param props.options  The options.
- * @param props.children The cards.
+ * @param props           The options, the stream and the cards.
+ * @param props.options   The options.
+ * @param props.streaming Whether the page still streams the reply.
+ * @param props.children  The cards.
  */
 export function RevealProvider({
   options,
+  streaming,
   children,
 }: {
   options: RevealOptions;
+  streaming: boolean;
   children: ReactNode;
 }) {
   const { pace, shown, onShown } = options;
-  const value = useMemo(() => ({ pace, shown, onShown }), [pace, shown, onShown]);
+  const value = useMemo(
+    () => ({ pace, shown, onShown, streaming }),
+    [pace, shown, onShown, streaming],
+  );
   return <Options.Provider value={value}>{children}</Options.Provider>;
 }
 
@@ -132,8 +138,7 @@ export function RevealProvider({
  * @param props.children The cards' tree.
  */
 export function Sequence({ nodes, children }: { nodes: unknown; children: ReactNode }) {
-  const { pace = 0, shown, onShown } = useContext(Options);
-  const streaming = useIsStreaming();
+  const { pace = 0, shown, onShown, streaming } = useContext(Options);
   const waits = useNodeWaits();
   const order = useMemo(() => readingOrder(nodes), [nodes]);
   const paced = pace > 0 && shown !== true;

@@ -133,7 +133,7 @@ export const COMPONENTS = {
   },
   Actions: {
     props: actionsProps,
-    description: 'A row of one to three Buttons, under the cards they act on.',
+    description: 'A row of one to four Buttons, under the cards they act on.',
   },
   Button: {
     props: buttonProps,

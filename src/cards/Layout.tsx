@@ -64,7 +64,8 @@ export function Stack({
 }
 
 /**
- * Cards side by side, wrapping to one under another on a narrow screen.
+ * Cards that answer one part together, one under another at full width: the
+ * chat's column is too narrow to set cards side by side.
  *
  * @param props            The children and how to draw them.
  * @param props.nodes      The cards and layouts.

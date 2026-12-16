@@ -54,6 +54,7 @@ export interface ArteeCardsContextValue {
   renderMascot?: ((pose: MemePose) => ReactNode) | undefined;
   team?: TeamInfo | undefined;
   image?: ((url: string) => string | undefined) | undefined;
+  logo?: ((name: string) => string | undefined) | undefined;
   renderBooking?: ((id: string) => ReactNode) | undefined;
 }
 
@@ -72,8 +73,8 @@ const STAGE = 'artee-stage artee-stage--1';
  * already on screen (so they don't rise in again), whether the chat is
  * read-only (a shared chat, where nothing a card does can send), the
  * mascot's image or the page's own drawing of it in a pose, the team's
- * details, pages' featured images, and the booking calendar shown once a
- * handoff is sent.
+ * details, pages' featured images, clients' logos, and the booking calendar
+ * shown once a handoff is sent.
  *
  * @param props The page's state and the cards' tree.
  */
@@ -89,6 +90,7 @@ export function ArteeCardsProvider({
   renderMascot,
   team,
   image,
+  logo,
   renderBooking,
 }: ArteeCardsContextValue & { children: ReactNode }) {
   const value = useMemo(
@@ -103,6 +105,7 @@ export function ArteeCardsProvider({
       renderMascot,
       team,
       image,
+      logo,
       renderBooking,
     }),
     [
@@ -116,6 +119,7 @@ export function ArteeCardsProvider({
       renderMascot,
       team,
       image,
+      logo,
       renderBooking,
     ],
   );

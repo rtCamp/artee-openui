@@ -38,6 +38,10 @@
     > :last-child:nth-child(odd) {
       grid-column: 1 / -1;
     }
+
+    &:has(.artee-compare) {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 }
 

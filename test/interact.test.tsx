@@ -85,6 +85,23 @@ describe('a card the visitor uses', () => {
     expect(button('Retail')?.getAttribute('aria-pressed')).toBe('true');
   });
 
+  it("draws a client as the page's logo for it, linked to its case study, else as its name", async () => {
+    const items = [
+      { name: 'Grist', url: 'https://example.com/case-studies/grist/' },
+      { name: 'Nobody', url: 'https://example.com/case-studies/nobody/' },
+    ];
+    const program = `root = Reply([w])\nw = Clients(${JSON.stringify({ items })})`;
+    const logos: Record<string, string> = { Grist: '/logos/grist.svg' };
+    const { container } = await draw({ program, logo: (name) => logos[name] });
+    const links = [...container.querySelectorAll('a.artee-client')];
+    expect(links.map((link) => link.getAttribute('href'))).toEqual(items.map((item) => item.url));
+    const image = links[0]?.querySelector('img.artee-client__logo');
+    expect(image?.getAttribute('src')).toBe('/logos/grist.svg');
+    expect(image?.getAttribute('alt')).toBe('Grist');
+    expect(links[1]?.querySelector('img')).toBeNull();
+    expect(links[1]?.textContent).toBe('Nobody');
+  });
+
   it('scores a readiness check from OpenUI state and sends the answer', async () => {
     const ready = {
       id: 'r1',

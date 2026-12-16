@@ -233,6 +233,10 @@ function Reply({ program, streaming, ids, questions, handoffs, onSend, onSkip, o
 - `mascot`, `team`, `image`: the mascot's image, the team's details
   (`name`, `company` for the form's label, `photo`, `responseTime`), and a
   page's featured image by its URL.
+- `logo`: `(name: string) => string | undefined`, a client's logo by its
+  name. The `Clients` wall draws each client it finds a logo for as that
+  logo (its name as the image's alt text), still linked to its case study,
+  and any other client as its name.
 - `renderMascot`: `(pose: MemePose) => ReactNode`, the page's own mascot
   for the `Meme` card in its pose (`'needs'` or `'working'`), drawn in place
   of the `mascot` image (a rigged, posed mascot, say).

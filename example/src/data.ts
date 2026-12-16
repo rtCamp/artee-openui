@@ -47,31 +47,44 @@ export const CASE_STUDIES: Record<string, CaseStudy> = {
   },
 };
 
+const STUDY = 'https://rtcamp.com/case-studies/';
+
+const client = (name: string, industry: string, slug: string): Client => ({
+  name,
+  industry,
+  url: `${STUDY}${slug}/`,
+});
+
 export const CLIENTS: Client[] = [
-  {
-    name: 'Dealertrack',
-    industry: 'Automotive',
-    url: CASE_STUDIES['dealertrack-aem-wordpress-migration']?.url,
-  },
-  {
-    name: 'Cox Automotive',
-    industry: 'Automotive',
-    url: CASE_STUDIES[
-      'fleetnet-americas-online-presence-a-drupal-to-wordpress-migration-success-story'
-    ]?.url,
-  },
-  {
-    name: 'Penske Media Corp',
-    industry: 'Publication and Media',
-    url: CASE_STUDIES['pmc-sheknows-soaps-replatform-wordpress-vip']?.url,
-  },
-  {
-    name: 'Videojet',
-    industry: 'Manufacturing',
-    url: CASE_STUDIES['videojet-adobe-cq5-wordpress']?.url,
-  },
-  { name: 'Scripbox', industry: 'Finance' },
-  { name: 'Nutrabay', industry: 'eCommerce' },
+  client(
+    'Penske Media Corp',
+    'Publication and Media',
+    'pmc-sheknows-soaps-replatform-wordpress-vip',
+  ),
+  client(
+    'Cox Automotive',
+    'Automotive',
+    'fleetnet-americas-online-presence-a-drupal-to-wordpress-migration-success-story',
+  ),
+  client('Grist', 'Publication and Media', 'grist-managed-wordpress'),
+  client(
+    'Mortgage Bankers Association',
+    'Publication and Media',
+    'simplifying-newsletter-creation-for-mortgage-bankers-association-using-gutenberg',
+  ),
+  client(
+    'Private Media',
+    'Publication and Media',
+    'scaling-multi-brand-publishing-for-private-media',
+  ),
+  client('OpenWeb', 'Publication and Media', 'openweb-decoupled-wordpress-gatsby'),
+  client('Dealertrack', 'Automotive', 'dealertrack-aem-wordpress-migration'),
+  client('Manheim', 'Automotive', 'aem-to-wordpress-migration-for-manheim'),
+  client('VinSolutions', 'Automotive', 'migrating-vinsolutions-kentico-cms-to-wordpress-vip'),
+  client('Nutrabay', 'eCommerce', 'nutrabay-scaling-woocommerce'),
+  client('Rotimatic', 'eCommerce', 'rotimatic-ecommerce-preorder-fulfillment'),
+  client("Waldo's Friends", 'Nonprofit', 'waldos-friends-decoupled-ecommerce'),
+  client('AlphaTarget', 'Financial Services/FinTech', 'scaling-subscriptions-for-alphatarget'),
 ];
 
 export const SERVICES: Service[] = [

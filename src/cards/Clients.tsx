@@ -32,6 +32,44 @@ export function industryFilters(items: readonly ClientItem[]): string[] {
     .map(([industry]) => industry);
 }
 
+const FILLER = new Set(['and', 'the', 'for', 'of']);
+
+/**
+ * Pure: the words of an industry name worth matching on, lower case.
+ *
+ * @param name The industry's name.
+ */
+function industryWords(name: string): string[] {
+  return name
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter((word) => word.length > 2 && !FILLER.has(word));
+}
+
+/**
+ * Pure: the clients of the industry picked: those named exactly, else those
+ * whose industry shares a word with it ("media and publishing" finds
+ * "Publication and Media"), else every client, as the wall's data was
+ * already chosen for that industry.
+ *
+ * @param items  The wall's clients.
+ * @param picked The industry picked, '' for none.
+ */
+export function byIndustry(items: readonly ClientItem[], picked: string): ClientItem[] {
+  if (picked === '') {
+    return [...items];
+  }
+  const exact = items.filter((item) => item.industry === picked);
+  if (exact.length > 0) {
+    return exact;
+  }
+  const wanted = new Set(industryWords(picked));
+  const loose = items.filter((item) =>
+    industryWords(item.industry ?? '').some((word) => wanted.has(word)),
+  );
+  return loose.length > 0 ? loose : [...items];
+}
+
 /**
  * Pure: the industries and size of a whole wall as the card's state keeps
  * them, or null when it keeps none.
@@ -83,7 +121,7 @@ export function Clients({ card }: { card: PropsOf<'Clients'> }) {
   }, [whole, wall]);
   const industries = shown.industries;
   const filtering = shown.total >= FILTER_MIN && industries.length > 1;
-  const matching = picked === '' ? items : items.filter((item) => item.industry === picked);
+  const matching = byIndustry(items, picked);
   const visible = all.value === true || picked !== '' ? matching : matching.slice(0, SHOWN);
 
   return (

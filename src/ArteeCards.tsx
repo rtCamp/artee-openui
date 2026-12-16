@@ -6,9 +6,10 @@ import { ArteeCardsProvider, type ArteeCardsContextValue } from '@/context';
 import { cardsToOpenUI, type WireCard } from '@/core/serialize';
 import { arteeLibrary } from '@/library';
 import { QUERY_TIMEOUT, QueryDeadlines } from '@/reveal';
+import { RevealProvider, type RevealOptions } from '@/sequence';
 import { ActionSourceProvider } from '@/source';
 
-export interface ArteeCardsProps extends ArteeCardsContextValue {
+export interface ArteeCardsProps extends ArteeCardsContextValue, RevealOptions {
   program?: string | null | undefined;
   cards?: readonly WireCard[] | undefined;
   streaming?: boolean | undefined;
@@ -50,7 +51,9 @@ function ReplyContent({ timeout }: { timeout: number }) {
  * provider; each shows its own query's loading and failure from OpenUI's data
  * sources, with OpenUI's retry, while the rest of the reply stays in full
  * view. Cards show in reading order: those after a card still loading show
- * once its data is in, it failed, or `queryTimeout` passed. Everything
+ * once its data is in, it failed, or `queryTimeout` passed; with a `pace`,
+ * one at a time that many milliseconds apart, `onShown` hearing once the
+ * last is on screen, and with `shown`, all at once and none rising. Everything
  * renders inside the `.artee-cards` scope that carries the tokens. What a
  * card does comes back as an ArTee action (only links in a read-only chat)
  * with the element it left from (the button pressed, or the card picked from
@@ -69,6 +72,9 @@ export function ArteeCards({
   onStateUpdate,
   initialState,
   queryTimeout = QUERY_TIMEOUT,
+  pace,
+  shown,
+  onShown,
   ...page
 }: ArteeCardsProps) {
   const source = useRef<HTMLElement | null>(null);
@@ -81,41 +87,44 @@ export function ArteeCards({
   if (response === null) {
     return null;
   }
+  const root = `artee-cards artee-cards--root${shown === true ? ' artee-cards--shown' : ''}`;
   const onClickCapture = (event: MouseEvent<HTMLDivElement>) => {
     const target = event.target;
     source.current = target instanceof Element ? target.closest<HTMLElement>('button, a') : null;
   };
   return (
     <ArteeCardsProvider {...page}>
-      <ActionSourceProvider source={source}>
-        <div className="artee-cards artee-cards--root" onClickCapture={onClickCapture}>
-          <Renderer.Root
-            response={response}
-            library={arteeLibrary}
-            isStreaming={streaming}
-            toolProvider={toolProvider ?? null}
-            publishObservability={false}
-            queryLoader={
-              <span className="artee-visually-hidden" role="status">
-                Loading cards
-              </span>
-            }
-            onAction={(event) => {
-              const action = readAction(event);
-              const from = source.current;
-              source.current = null;
-              if (action !== null && (page.readOnly !== true || action.type === 'open')) {
-                onAction(action, from);
+      <RevealProvider options={{ pace, shown, onShown }}>
+        <ActionSourceProvider source={source}>
+          <div className={root} onClickCapture={onClickCapture}>
+            <Renderer.Root
+              response={response}
+              library={arteeLibrary}
+              isStreaming={streaming}
+              toolProvider={toolProvider ?? null}
+              publishObservability={false}
+              queryLoader={
+                <span className="artee-visually-hidden" role="status">
+                  Loading cards
+                </span>
               }
-            }}
-            {...(onError !== undefined ? { onError } : {})}
-            {...(onStateUpdate !== undefined ? { onStateUpdate } : {})}
-            {...(initialState !== undefined ? { initialState } : {})}
-          >
-            <ReplyContent timeout={queryTimeout} />
-          </Renderer.Root>
-        </div>
-      </ActionSourceProvider>
+              onAction={(event) => {
+                const action = readAction(event);
+                const from = source.current;
+                source.current = null;
+                if (action !== null && (page.readOnly !== true || action.type === 'open')) {
+                  onAction(action, from);
+                }
+              }}
+              {...(onError !== undefined ? { onError } : {})}
+              {...(onStateUpdate !== undefined ? { onStateUpdate } : {})}
+              {...(initialState !== undefined ? { initialState } : {})}
+            >
+              <ReplyContent timeout={queryTimeout} />
+            </Renderer.Root>
+          </div>
+        </ActionSourceProvider>
+      </RevealProvider>
     </ArteeCardsProvider>
   );
 }

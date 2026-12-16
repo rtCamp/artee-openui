@@ -18,6 +18,7 @@ import { Services } from '@/cards/Services';
 import { CardScope } from '@/context';
 import { COMPONENT_GROUPS } from '@/core/groups';
 import { COMPONENT_NAMES, COMPONENTS, type ComponentName, type PropsOf } from '@/core/specs';
+import { useRevealed } from '@/sequence';
 
 type Render = ComponentRenderProps<Record<string, unknown>>;
 
@@ -41,6 +42,18 @@ function of<N extends ComponentName>(render: Render) {
  */
 export function cardKey(render: Render, name: string): string {
   return render.statementId ?? render.bindSource?.()['data-openui-source'] ?? name;
+}
+
+/**
+ * A card under its key, once its turn in the reply's reading order has
+ * come; nothing before.
+ *
+ * @param props          The card's key and the card.
+ * @param props.id       The card's key.
+ * @param props.children The card.
+ */
+function Revealed({ id, children }: { id: string; children: ReactNode }) {
+  return useRevealed(id) ? <CardScope id={id}>{children}</CardScope> : null;
 }
 
 const RENDERERS: Record<ComponentName, Draw> = {
@@ -102,7 +115,7 @@ export const arteeLibrary = createLibrary({
       props: COMPONENTS[name].props,
       description: COMPONENTS[name].description,
       component: (render) => (
-        <CardScope id={cardKey(render, name)}>{RENDERERS[name](render)}</CardScope>
+        <Revealed id={cardKey(render, name)}>{RENDERERS[name](render)}</Revealed>
       ),
     }),
   ),

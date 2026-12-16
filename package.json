@@ -1,6 +1,6 @@
 {
   "name": "@rtcamp/artee-openui",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "ArTee's chat cards as an OpenUI component library: the components a model writes in OpenUI Lang, their data tools, and the React renderers that draw them.",
   "type": "module",
   "license": "MIT",

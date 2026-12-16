@@ -1,0 +1,23 @@
+event: status
+data: {"phase":"thinking"}
+
+event: token
+data: {"text":"Enterprise migrations and custom builds on WordPress VIP start at $50K. \n\n"}
+
+event: token
+data: {"text":"What moves that figure most is how many pages and templates are coming across, and the number of custom integrations you have with CRM, analytics, or search platforms. "}
+
+event: openui
+data: {"delta":"root = Reply([ask1])\nask1 = Ask(\"Which CMS or platform are you"}
+
+event: openui
+data: {"delta":" running today?\", \"one\", \"platform\", [\"WordPress\", \"Adobe Experience Manager\", \"Sitecore\", \"Drupal"}
+
+event: openui
+data: {"delta":"\", \"Another CMS\"])\n"}
+
+event: token
+data: {"text":"\n\n"}
+
+event: openui_final
+data: {"program":"root = Reply([ask_end1])\nask_end1 = Ask(\"What matters most for your platform?\", \"multi\", \"pain_points\", [\"Security and compliance\", \"Handling traffic spikes\", \"Editor experience\", \"Integrations with our stack\", \"Lower running costs\"], \"51f8693f-99fa-4201-9e02-2ad4a6fadfea\")"}

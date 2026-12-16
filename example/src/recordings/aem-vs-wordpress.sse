@@ -1,0 +1,50 @@
+event: status
+data: {"phase":"thinking"}
+
+event: token
+data: {"text":"Moving off Adobe Experience Manager typically saves companies up to 40% on total cost of ownership while freeing editors to publish without waiting on developer tickets. "}
+
+event: openui
+data: {"delta":"root = Reply([compare1, cases2, follow3])\ncompare1 = Compare(\"AEM and WordPress for"}
+
+event: openui
+data: {"delta":" your team\", [\"Adobe Experience Manager\", \"WordPress\"], [{label: \"Licensing & Fees\", values: [\"Six-"}
+
+event: openui
+data: {"delta":"figure recurring license fees\", \"Open-source, no license to renew\"]}, {label: \"Publishing Workflow\", values: [\""}
+
+event: openui
+data: {"delta":"Developer reliance for component and layout changes\", \"Marketing publishes independently using Gutenberg blocks\"]}, {label: \"Core Technology Stack\", values: [\""}
+
+event: openui
+data: {"delta":"Java, Apache Sling, and OSGi\", \"PHP, React, and native web standards\"]}], 1)\ncases2Data"}
+
+event: token
+data: {"text":"Instead of complex Java builds, marketing teams build pages using an approved system of native blocks, and your data remains fully yours without annual licensing fees.\n\n"}
+
+event: status
+data: {"phase":"drawing","kind":"compare"}
+
+event: openui
+data: {"delta":" = Query(\"case_studies\", {items: [{id: \"dealertrack-aem-wordpress-migration\", metrics:"}
+
+event: openui
+data: {"delta":" [{value: \"50%\", label: \"faster landing page go-live\"}]}, {id: \"videojet"}
+
+event: openui
+data: {"delta":"-adobe-cq5-wordpress\", metrics: [{value: \"28\", label: \"regional sites consolidated\"}]}]}, {"}
+
+event: openui
+data: {"delta":"items: []})\ncases2 = Cases(cases2Data)\nfollow3 = Follow([\"How long does an"}
+
+event: status
+data: {"phase":"drawing","kind":"cases"}
+
+event: openui
+data: {"delta":" AEM to WordPress migration take?\", \"How do you handle AEM Experience Fragments?\", \"What does a migration cost?\", \"Can we"}
+
+event: openui
+data: {"delta":" migrate our DAM assets?\", \"How do editors build pages on WordPress?\"])\n"}
+
+event: openui_final
+data: {"program":"root = Reply([compare1, cases2, follow3])\ncompare1 = Compare(\"AEM and WordPress for your team\", [\"Adobe Experience Manager\", \"WordPress\"], [{label: \"Publishing Workflow\", values: [\"Developer reliance for component and layout changes\", \"Marketing publishes independently using Gutenberg blocks\"]}, {label: \"Core Technology Stack\", values: [\"Java, Apache Sling, and OSGi\", \"PHP, React, and native web standards\"]}], 1)\ncases2Data = Query(\"case_studies\", {items: [{id: \"dealertrack-aem-wordpress-migration\", metrics: [{value: \"50%\", label: \"faster landing page go-live\"}]}, {id: \"videojet-adobe-cq5-wordpress\", metrics: [{value: \"28\", label: \"regional sites consolidated\"}]}]}, {items: []})\ncases2 = Cases(cases2Data)\nfollow3 = Follow([\"How long does an AEM to WordPress migration take?\", \"How do you handle AEM Experience Fragments?\", \"What does a migration cost?\"])"}

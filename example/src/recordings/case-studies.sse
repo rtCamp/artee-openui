@@ -1,0 +1,44 @@
+event: status
+data: {"phase":"thinking"}
+
+event: openui
+data: {"delta":"root = Reply([cases1, follow1])\ncases1Data"}
+
+event: openui
+data: {"delta":" = Query(\"case_studies\", {items: [\n  {id: \"videojet-adobe-cq5-"}
+
+event: openui
+data: {"delta":"wordpress\", metrics: [{value: \"28\", label: \"sites\"}, {value: \"22\", label"}
+
+event: openui
+data: {"delta":": \"languages\"}]},\n  {id: \"pmc-sheknows-soaps-replatform-wordpress-vip"}
+
+event: openui
+data: {"delta":"\", metrics: [{value: \"79M\", label: \"monthly users\"}]},\n  {id: \""}
+
+event: openui
+data: {"delta":"fleetnet-americas-online-presence-a-drupal-to-wordpress-migration-success-story"}
+
+event: openui
+data: {"delta":"\", metrics: [{value: \"2x\", label: \"speed\"}]}\n]}, {items: []})\ncases1"}
+
+event: openui
+data: {"delta":" = Cases(cases1Data)\nfollow1 = Follow([\n  \"Do you have other media case studies?\","}
+
+event: token
+data: {"text":"One of our key migrations was for Videojet, where we moved 28 regional country websites from Adobe CQ5 into a single WordPress multisite setup.\n\n"}
+
+event: status
+data: {"phase":"drawing","kind":"cases"}
+
+event: openui
+data: {"delta":"\n  \"Have you done other AEM or Adobe CQ5 migrations?\",\n  \"How long do these enterprise migrations usually take?\","}
+
+event: openui
+data: {"delta":"\n  \"Which enterprise hosting providers do you partner with?\",\n  \"Can you help us build a business case for WordPress"}
+
+event: openui
+data: {"delta":"?\"\n])\n"}
+
+event: openui_final
+data: {"program":"root = Reply([cases1, follow1])\ncases1Data = Query(\"case_studies\", {items: [{id: \"videojet-adobe-cq5-wordpress\", metrics: [{value: \"28\", label: \"sites\"}, {value: \"22\", label: \"languages\"}]}, {id: \"pmc-sheknows-soaps-replatform-wordpress-vip\", metrics: []}, {id: \"fleetnet-americas-online-presence-a-drupal-to-wordpress-migration-success-story\", metrics: [{value: \"2x\", label: \"speed\"}]}]}, {items: []})\ncases1 = Cases(cases1Data)\nfollow1 = Follow([\"Do you have other media case studies?\", \"Have you done other AEM or Adobe CQ5 migrations?\", \"How long do these enterprise migrations usually take?\"])"}

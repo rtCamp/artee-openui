@@ -1,0 +1,20 @@
+event: status
+data: {"phase":"thinking"}
+
+event: openui
+data: {"delta":"root = Reply"}
+
+event: openui
+data: {"delta":"([handoff1])\nhandoff1 = Handoff([{label: \"Service\", value: \"Decoupled"}
+
+event: openui
+data: {"delta":" Architecture (Headless WordPress)\"}, {label: \"Need\", value: \"Talk to someone about a headless build\"}])\n"}
+
+event: token
+data: {"text":"We'll set up a call with our engineering team to map out your headless architecture. "}
+
+event: token
+data: {"text":"The team typically replies within one business week to get it scheduled.\n\n"}
+
+event: openui_final
+data: {"program":"root = Reply([handoff_end1])\nhandoff_end1 = Handoff([{label: \"Needs\", value: \"Talk to someone about a headless build\"}], \"2f950f23-5c7f-4272-ae32-bb99c7035dec\")"}

@@ -43,7 +43,9 @@
     "typecheck": "tsc",
     "test": "vitest run",
     "format": "prettier --check .",
-    "check": "pnpm run typecheck && pnpm run test && pnpm run build && pnpm run format"
+    "dev": "pnpm run build && pnpm --filter artee-openui-example dev",
+    "example": "pnpm --filter artee-openui-example typecheck && pnpm --filter artee-openui-example build",
+    "check": "pnpm run typecheck && pnpm run test && pnpm run build && pnpm run example && pnpm run format"
   },
   "dependencies": {
     "lucide-react": "^1.88.0"

@@ -1,0 +1,38 @@
+event: status
+data: {"phase":"thinking"}
+
+event: token
+data: {"text":"We usually start with a thorough audit to find where the bottleneck is, whether it's unoptimized database queries, bloated plugins, or server configuration. "}
+
+event: token
+data: {"text":"From there, we clean up the codebase, implement proper caching strategies, and tune the infrastructure for high traffic. \n\n"}
+
+event: openui
+data: {"delta":"root = Reply([stats1, follow2])\nstats1 = Stats(\"Performance"}
+
+event: openui
+data: {"delta":" improvements we've delivered\", [\n  {value: \"72.22%\", label: \"reduction in LCP"}
+
+event: token
+data: {"text":"Our work on Scripbox reduced their LCP-impacted URLs by 72.22% and cut CLS by 95% across all their WordPress links. \n\n"}
+
+event: status
+data: {"phase":"drawing","kind":"stats"}
+
+event: openui
+data: {"delta":"-impacted URLs\"},\n  {value: \"95%\", label: \"reduction in CLS across all WordPress links\"},"}
+
+event: openui
+data: {"delta":"\n  {value: \"87%\", label: \"reduction in server response times for Nutrabay\"}\n])\n"}
+
+event: openui
+data: {"delta":"follow2 = Follow([\n  \"Do you audit existing sites?\",\n  \"How do we start a performance audit?\",\n"}
+
+event: openui
+data: {"delta":"  \"Can you speed up our WooCommerce checkout?\",\n  \"Which hosting providers do you recommend?\",\n  \"What does your"}
+
+event: openui
+data: {"delta":" site maintenance service cover?\"\n])\n"}
+
+event: openui_final
+data: {"program":"root = Reply([stats1, follow2])\nstats1 = Stats(\"Performance improvements we've delivered\", [{value: \"72.22%\", label: \"reduction in LCP-impacted URLs\"}, {value: \"95%\", label: \"reduction in CLS across all WordPress links\"}, {value: \"87%\", label: \"reduction in server response times for Nutrabay\"}])\nfollow2 = Follow([\"Do you audit existing sites?\", \"How do we start a performance audit?\", \"Can you speed up our WooCommerce checkout?\"])"}

@@ -1,0 +1,197 @@
+.artee-block--stat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--artee-space-1);
+
+  > .artee-block__icon {
+    margin-bottom: var(--artee-space-1-5);
+  }
+
+  > .artee-block__value {
+    display: flex;
+    align-items: center;
+    gap: var(--artee-space-2);
+    font-size: var(--artee-text-block-stat);
+    font-weight: var(--artee-weight-display);
+    line-height: var(--artee-leading-stat);
+    letter-spacing: var(--artee-tracking-stat);
+  }
+
+  > .artee-block__label {
+    font-size: var(--artee-text-status);
+    line-height: var(--artee-leading-cell);
+    color: var(--artee-block-muted);
+  }
+}
+
+@supports (background-clip: text) {
+  .artee-block--stat > .artee-block__value > span:first-child {
+    color: transparent;
+    background: var(--artee-block-stat-ink);
+    background-clip: text;
+  }
+}
+
+.artee-block__trend {
+  display: inline-grid;
+  place-items: center;
+  color: var(--artee-block-muted);
+
+  svg {
+    width: var(--artee-icon-lg);
+    height: var(--artee-icon-lg);
+  }
+}
+
+.artee-block__trend--up {
+  color: var(--artee-block-success-ink);
+}
+
+.artee-block__trend--down {
+  color: var(--artee-block-accent);
+}
+
+.artee-block--list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--artee-space-2);
+  padding: 0;
+  list-style: none;
+  font-size: var(--artee-text-block-text);
+  line-height: var(--artee-leading-ui);
+}
+
+.artee-block__item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--artee-space-2-5);
+}
+
+.artee-block__mark {
+  flex: none;
+  width: var(--artee-block-mark);
+  height: var(--artee-block-mark);
+  margin-top: var(--artee-space-0-5);
+  color: var(--artee-block-accent);
+}
+
+.artee-block--list-cross .artee-block__mark {
+  color: var(--artee-block-muted);
+}
+
+.artee-block__dot {
+  flex: none;
+  width: var(--artee-block-dot);
+  height: var(--artee-block-dot);
+  margin-top: var(--artee-space-1-75);
+  border-radius: var(--artee-radius-round);
+  background: var(--artee-block-accent);
+}
+
+.artee-block__number {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--artee-block-number);
+  height: var(--artee-block-number);
+  border-radius: var(--artee-radius-round);
+  font-size: var(--artee-text-eyebrow);
+  font-weight: var(--artee-weight-semibold);
+  color: var(--artee-block-accent);
+  background: var(--artee-block-red-fill);
+}
+
+.artee-block--meter {
+  display: flex;
+  flex-direction: column;
+  gap: var(--artee-space-1-5);
+}
+
+.artee-block__meter-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--artee-space-3);
+  font-size: var(--artee-text-block-text);
+  line-height: var(--artee-leading-ui);
+
+  .artee-block__label {
+    font-weight: var(--artee-weight-medium);
+  }
+
+  .artee-block__value {
+    font-weight: var(--artee-weight-semibold);
+    font-variant-numeric: tabular-nums;
+    color: var(--artee-block-accent);
+  }
+}
+
+.artee-block__track {
+  position: relative;
+  overflow: hidden;
+  height: var(--artee-block-meter);
+  border-radius: var(--artee-radius-pill);
+  background: var(--artee-block-track);
+}
+
+.artee-block__fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--artee-block-level);
+  border-radius: inherit;
+  background: var(--artee-block-bar);
+}
+
+.artee-block--facts {
+  display: flex;
+  flex-direction: column;
+  font-size: var(--artee-text-block-text);
+  line-height: var(--artee-leading-cell);
+}
+
+.artee-block__fact {
+  display: grid;
+  grid-template-columns: var(--artee-block-fact-cols);
+  gap: var(--artee-space-3);
+  padding: var(--artee-space-2-5) 0;
+  border-top: var(--artee-hairline) solid var(--artee-block-line);
+
+  &:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  &:last-child {
+    padding-bottom: 0;
+  }
+
+  dt {
+    color: var(--artee-block-muted);
+  }
+
+  dd {
+    font-weight: var(--artee-weight-medium);
+  }
+}
+
+.artee-block--feature {
+  display: flex;
+  flex-direction: column;
+  gap: var(--artee-space-1-5);
+
+  > .artee-block__icon {
+    margin-bottom: var(--artee-space-1-5);
+  }
+
+  > .artee-block__heading {
+    font-size: var(--artee-text-block-panel);
+    font-weight: var(--artee-weight-semibold);
+    line-height: var(--artee-leading-ui);
+  }
+
+  > .artee-block__text {
+    font-size: var(--artee-text-block-small);
+    line-height: var(--artee-leading-show);
+    color: var(--artee-block-muted);
+  }
+}

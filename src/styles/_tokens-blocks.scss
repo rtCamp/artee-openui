@@ -1,0 +1,75 @@
+.artee-cards {
+  --artee-block-ink: var(--artee-black);
+  --artee-block-muted: var(--artee-ink-2);
+  --artee-block-line: var(--artee-line-soft);
+  --artee-block-fill: var(--artee-pill);
+  --artee-block-accent: var(--artee-accent-ink);
+  --artee-block-tile-fill: var(--artee-case-face);
+  --artee-block-track: var(--artee-pill);
+  --artee-block-bar: var(--artee-grad);
+  --artee-block-stat-ink: var(--artee-stat-ink);
+
+  --artee-block-body-gap: var(--artee-space-3-5);
+  --artee-block-head-gap: var(--artee-space-1);
+  --artee-block-pad-y: var(--artee-show-pad-y);
+  --artee-block-pad-x: var(--artee-show-pad-x);
+  --artee-block-grid-gap: var(--artee-space-3);
+  --artee-block-grid-one: minmax(0, 1fr);
+  --artee-block-grid-two: repeat(2, minmax(0, 1fr));
+  --artee-block-grid-three: repeat(3, minmax(0, 1fr));
+  --artee-block-grid-four: repeat(4, minmax(0, 1fr));
+
+  --artee-block-soft-fill: var(--artee-cream);
+  --artee-block-accent-fill: linear-gradient(180deg, rgba(218, 44, 67, 0.055), #fff 68%);
+  --artee-block-accent-line: rgba(218, 44, 67, 0.2);
+  --artee-block-accent-bar: 3px;
+  --artee-block-dark-fill: var(--artee-black);
+  --artee-block-dark-ink: var(--artee-white);
+  --artee-block-dark-muted: rgba(255, 255, 255, 0.72);
+  --artee-block-dark-line: rgba(255, 255, 255, 0.12);
+  --artee-block-dark-pill: rgba(255, 255, 255, 0.08);
+  --artee-block-dark-accent: #ff8a73;
+  --artee-block-dark-stat-ink: linear-gradient(120deg, #fff, #d9d4cf);
+  --artee-block-dark-success: #74d39e;
+
+  --artee-block-info-ink: var(--artee-sky-ink);
+  --artee-block-info-fill: rgba(0, 116, 156, 0.07);
+  --artee-block-info-line: rgba(0, 116, 156, 0.2);
+  --artee-block-light-success: #1b7445;
+  --artee-block-success-ink: var(--artee-block-light-success);
+  --artee-block-success-fill: rgba(27, 116, 69, 0.08);
+  --artee-block-success-line: rgba(27, 116, 69, 0.22);
+  --artee-block-warning-ink: #a9401a;
+  --artee-block-warning-fill: rgba(255, 98, 61, 0.1);
+  --artee-block-warning-line: rgba(255, 98, 61, 0.3);
+  --artee-block-red-fill: var(--artee-tint);
+  --artee-block-red-line: var(--artee-block-accent-line);
+  --artee-block-tone-ink: var(--artee-block-ink);
+  --artee-block-tone-fill: var(--artee-block-fill);
+  --artee-block-tone-line: var(--artee-block-line);
+
+  --artee-text-block-heading: var(--artee-text-ui);
+  --artee-text-block-heading-l: 20px;
+  --artee-text-block-panel: var(--artee-text-show-title);
+  --artee-text-block-text: var(--artee-text-show-detail);
+  --artee-text-block-lead: var(--artee-text-reply);
+  --artee-text-block-small: var(--artee-text-show-meta);
+  --artee-text-block-stat: 30px;
+  --artee-text-block-badge: var(--artee-text-eyebrow);
+  --artee-tracking-block-eyebrow: 0.06em;
+  --artee-tracking-block-heading-l: -0.015em;
+  --artee-leading-block-heading-l: 1.2;
+
+  --artee-block-icon: var(--artee-icon-md);
+  --artee-block-tile: 38px;
+  --artee-radius-block-tile: var(--artee-radius-input);
+  --artee-radius-block-callout: var(--artee-radius-inner);
+  --artee-block-badge-pad: 3px 10px;
+  --artee-block-callout-pad: 12px 14px;
+  --artee-block-mark: var(--artee-icon-sm);
+  --artee-block-dot: 6px;
+  --artee-block-number: 22px;
+  --artee-block-meter: 8px;
+  --artee-block-level: 0%;
+  --artee-block-fact-cols: minmax(0, 2fr) minmax(0, 3fr);
+}

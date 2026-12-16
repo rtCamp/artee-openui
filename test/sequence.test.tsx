@@ -2,7 +2,7 @@ import { act } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { ArteeCards, type ArteeCardsProps } from '@/ArteeCards';
-import { readingOrder } from '@/sequence';
+import { readingOrder } from '@/order';
 import { CASES } from './fixtures';
 import { mount } from './mount';
 

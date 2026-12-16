@@ -38,7 +38,8 @@ src/
   ArteeCards.tsx    # the renderer wrapper (Renderer.Root and its slots)
   context.tsx       # page state the cards read (questions, handoffs, team, ...) and each card's key
   reveal.tsx        # each card's query state, query deadlines, and the reading-order reveal
-  sequence.tsx      # the paced reveal: one card at a time in reading order, and onShown
+  order.ts          # a reply's cards in reading order, for the paced reveal
+  sequence.tsx      # the paced reveal's clock: one card at a time in reading order, and onShown
   source.tsx        # the element a card action leaves from, handed to onAction
   actions.ts        # card actions as OpenUI action plans, read back for the page
   plan.ts           # modelPlan: the steps a model-written Button may run

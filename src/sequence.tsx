@@ -1,5 +1,6 @@
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useMemo,
@@ -8,6 +9,7 @@ import {
   type ReactNode,
 } from 'react';
 
+import { placeOf, readingOrder, sameOrder, type ReadingOrder } from '@/order';
 import { useNodeWaits } from '@/reveal';
 
 export interface RevealOptions {
@@ -16,91 +18,28 @@ export interface RevealOptions {
   onShown?: (() => void) | undefined;
 }
 
-export interface ReadingOrder {
-  cards: string[];
-  nodes: Map<string, unknown>;
-  starts: Map<string, number>;
+interface Report {
+  order: ReadingOrder;
+  holding: boolean;
 }
 
-const LAYOUTS = new Set(['Reply', 'Stack', 'Row', 'Section', 'Tabs']);
-
-const MAX_DEPTH = 32;
-
-const Options = createContext<RevealOptions & { streaming: boolean }>({ streaming: false });
-
-const Count = createContext<{ order: ReadingOrder; count: number } | null>(null);
-
-/**
- * Pure: an element node's key in the program, the one its card is drawn
- * under: its statement, else its component id.
- *
- * @param node The element node.
- */
-function nodeKey(node: Record<string, unknown>): string | null {
-  const id = node['statementId'] ?? node['componentId'];
-  return typeof id === 'string' ? id : null;
+interface Clock {
+  paced: boolean;
+  order: ReadingOrder | null;
+  count: number;
+  report: (next: Report) => void;
 }
 
-/**
- * Walks a drawn value in reading order, collecting its cards and where each
- * layout's first card is.
- *
- * @param value The value: a card, a layout, a list or plain data.
- * @param order What is collected so far.
- * @param depth How deep the walk is.
- */
-function walk(value: unknown, order: ReadingOrder, depth: number): void {
-  if (depth > MAX_DEPTH || typeof value !== 'object' || value === null) {
-    return;
-  }
-  if (Array.isArray(value)) {
-    value.forEach((item: unknown) => walk(item, order, depth + 1));
-    return;
-  }
-  const node: Record<string, unknown> = { ...value };
-  if (node['type'] !== 'element') {
-    Object.values(node).forEach((item) => walk(item, order, depth + 1));
-    return;
-  }
-  const key = nodeKey(node);
-  const props: unknown = node['props'];
-  if (!LAYOUTS.has(String(node['typeName']))) {
-    if (key !== null && !order.nodes.has(key)) {
-      order.cards.push(key);
-      order.nodes.set(key, node);
-    }
-    return;
-  }
-  if (key !== null) {
-    order.starts.set(key, order.cards.length);
-  }
-  if (node['typeName'] === 'Tabs' && typeof props === 'object' && props !== null) {
-    const tabs: unknown = 'tabs' in props ? props.tabs : null;
-    walk(Array.isArray(tabs) ? tabs[0] : null, order, depth + 1);
-    return;
-  }
-  walk(props, order, depth + 1);
-}
+const Reveal = createContext<Clock | null>(null);
 
 /**
- * Pure: a reply's cards in reading order, by key, with each card's node and
- * the place of each layout's first card. Layouts are not cards: they show
- * with their first card. Of a set of tabs, only the first tab's cards are
- * in the order; the others show when opened.
- *
- * @param nodes The reply's children.
- */
-export function readingOrder(nodes: unknown): ReadingOrder {
-  const order: ReadingOrder = { cards: [], nodes: new Map(), starts: new Map() };
-  walk(nodes, order, 0);
-  return order;
-}
-
-/**
- * Gives the cards under it how the page wants them revealed: one at a time
- * `pace` milliseconds apart, all at once and still when they were `shown`
- * already, and who to tell once the last one is on screen, with whether the
- * page still streams the reply.
+ * Keeps the reveal's clock for the cards under it, above OpenUI's renderer so
+ * it outlives any redraw of the reply: with a `pace`, the first card shows at
+ * once and each next one `pace` milliseconds after the one before, never
+ * while the one before still waits for its data; with no pace, or when the
+ * cards were `shown` already, every card shows at once. Once the page has
+ * stopped streaming the reply and its last card has been on screen for the
+ * pace, `onShown` is called, once.
  *
  * @param props           The options, the stream and the cards.
  * @param props.options   The options.
@@ -116,47 +55,35 @@ export function RevealProvider({
   streaming: boolean;
   children: ReactNode;
 }) {
-  const { pace, shown, onShown } = options;
-  const value = useMemo(
-    () => ({ pace, shown, onShown, streaming }),
-    [pace, shown, onShown, streaming],
-  );
-  return <Options.Provider value={value}>{children}</Options.Provider>;
-}
-
-/**
- * Reveals a reply's cards one at a time in reading order, when the page
- * gives a pace: the first at once, each next one `pace` milliseconds after
- * the one before, and never while the one before still waits for its data.
- * Cards streamed in later join the order; a card once shown stays. Without
- * a pace, or when the cards were shown already, every card shows at once.
- * Once the reply has stopped streaming and its last card has been on screen
- * for the pace, the page hears of it, once.
- *
- * @param props          The reply's children and the cards' tree.
- * @param props.nodes    The reply's children.
- * @param props.children The cards' tree.
- */
-export function Sequence({ nodes, children }: { nodes: unknown; children: ReactNode }) {
-  const { pace = 0, shown, onShown, streaming } = useContext(Options);
-  const waits = useNodeWaits();
-  const order = useMemo(() => readingOrder(nodes), [nodes]);
+  const { pace = 0, shown, onShown } = options;
   const paced = pace > 0 && shown !== true;
+  const [state, setState] = useState<Report | null>(null);
   const [count, setCount] = useState(0);
+  const holding = useRef(false);
   const told = useRef(false);
-  const total = order.cards.length;
-  const last = order.cards[count - 1];
-  const holding = last !== undefined && waits(order.nodes.get(last));
+  const total = state?.order.cards.length ?? 0;
 
   useEffect(() => {
-    if (!paced || count >= total || holding) {
+    holding.current = state?.holding ?? false;
+  }, [state]);
+
+  useEffect(() => {
+    if (!paced || count >= total) {
       return undefined;
     }
-    const timer = setTimeout(() => setCount((before) => before + 1), count === 0 ? 0 : pace);
-    return () => clearTimeout(timer);
-  }, [paced, pace, count, total, holding]);
+    if (count === 0) {
+      setCount(1);
+      return undefined;
+    }
+    const timer = setInterval(() => {
+      if (!holding.current) {
+        setCount((before) => before + 1);
+      }
+    }, pace);
+    return () => clearInterval(timer);
+  }, [paced, pace, count, total]);
 
-  const done = !streaming && (!paced || count >= total) && !holding;
+  const done = state !== null && !streaming && (!paced || count >= total) && !state.holding;
   useEffect(() => {
     if (!done || told.current || onShown === undefined) {
       return undefined;
@@ -171,26 +98,64 @@ export function Sequence({ nodes, children }: { nodes: unknown; children: ReactN
     return () => clearTimeout(timer);
   }, [done, paced, pace, total, onShown]);
 
+  const report = useCallback((next: Report) => {
+    setState((before) =>
+      before !== null && before.holding === next.holding && sameOrder(before.order, next.order)
+        ? before
+        : next,
+    );
+  }, []);
   const value = useMemo(
-    () => ({ order, count: paced ? count : Number.POSITIVE_INFINITY }),
-    [order, paced, count],
+    () => ({
+      paced,
+      order: state?.order ?? null,
+      count: paced ? count : Number.POSITIVE_INFINITY,
+      report,
+    }),
+    [paced, state, count, report],
   );
-  return <Count.Provider value={value}>{children}</Count.Provider>;
+  return <Reveal.Provider value={value}>{children}</Reveal.Provider>;
+}
+
+/**
+ * Tells the reveal's clock a reply's cards in reading order, cards streamed
+ * in later joining it, and whether the last card shown still waits for its
+ * data.
+ *
+ * @param props          The reply's children and the cards' tree.
+ * @param props.nodes    The reply's children.
+ * @param props.children The cards' tree.
+ */
+export function Sequence({ nodes, children }: { nodes: unknown; children: ReactNode }) {
+  const clock = useContext(Reveal);
+  const waits = useNodeWaits();
+  const order = useMemo(() => readingOrder(nodes), [nodes]);
+  const shown = Math.min(clock?.count ?? Number.POSITIVE_INFINITY, order.cards.length);
+  const last = order.cards[shown - 1];
+  const holding = last !== undefined && waits(order.nodes.get(last));
+  const report = clock?.report;
+  useEffect(() => {
+    report?.({ order, holding });
+  }, [report, order, holding]);
+  return <>{children}</>;
 }
 
 /**
  * Whether the card or layout under this key shows yet: a card once its turn
- * in the reading order has come, a layout with its first card. A key the
- * order does not know (a closed tab's card, a button in a row) shows.
+ * in the reading order has come, a layout with its first card, nothing of a
+ * paced reply before its order is known. A key the order does not know (a
+ * closed tab's card, a button in a row) shows.
  *
  * @param key The card's key.
  */
 export function useRevealed(key: string): boolean {
-  const sequence = useContext(Count);
-  if (sequence === null) {
+  const clock = useContext(Reveal);
+  if (clock === null || !clock.paced) {
     return true;
   }
-  const { order, count } = sequence;
-  const at = order.nodes.has(key) ? order.cards.indexOf(key) : order.starts.get(key);
-  return at === undefined || at < count;
+  if (clock.order === null) {
+    return false;
+  }
+  const at = placeOf(clock.order, key);
+  return at === undefined || at < clock.count;
 }

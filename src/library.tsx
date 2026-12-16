@@ -56,6 +56,22 @@ function Revealed({ id, children }: { id: string; children: ReactNode }) {
   return useRevealed(id) ? <CardScope id={id}>{children}</CardScope> : null;
 }
 
+/**
+ * Pure: a component drawn under its key: the reply itself always, as it is
+ * what reads the order; every card and layout once its turn has come.
+ *
+ * @param name     The component's name.
+ * @param id       Its key.
+ * @param children What it draws.
+ */
+function scoped(name: ComponentName, id: string, children: ReactNode): ReactNode {
+  return name === 'Reply' ? (
+    <CardScope id={id}>{children}</CardScope>
+  ) : (
+    <Revealed id={id}>{children}</Revealed>
+  );
+}
+
 const RENDERERS: Record<ComponentName, Draw> = {
   Reply: ({ props, renderNode }) => <Reply nodes={props['children']} renderNode={renderNode} />,
   Stack: ({ props, renderNode }) => (
@@ -114,9 +130,7 @@ export const arteeLibrary = createLibrary({
       name,
       props: COMPONENTS[name].props,
       description: COMPONENTS[name].description,
-      component: (render) => (
-        <Revealed id={cardKey(render, name)}>{RENDERERS[name](render)}</Revealed>
-      ),
+      component: (render) => scoped(name, cardKey(render, name), RENDERERS[name](render)),
     }),
   ),
 });

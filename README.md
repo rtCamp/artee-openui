@@ -310,7 +310,8 @@ function Reply({ program, streaming, ids, questions, handoffs, onSend, onSkip, o
   and any other client as its name.
 - `mark`: `(label: string) => string | undefined`, the mark of a
   certification or partnership a `Badge` names, by the badge's text. A badge
-  with a mark draws the mark beside its text on a light tile; any other badge
+  with a mark draws the mark beside its text on a light tile, and marked
+  badges next to each other in a `Panel` sit side by side; any other badge
   stays a pill.
 - `renderMascot`: `(pose: MemePose) => ReactNode`, the page's own mascot
   for the `Meme` card in its pose (`'needs'` or `'working'`), drawn in place

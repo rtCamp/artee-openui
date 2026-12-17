@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { ArteeCards } from '@/ArteeCards';
+import { isSealed, runs } from '@/cards/blocks/Seals';
 import { readingOrder } from '@/order';
 import { MORE_BLOCKS, MORE_PROGRAM } from './blocks-fixtures';
 import { click, mount } from './mount';
@@ -27,12 +28,16 @@ async function draw(program: string): Promise<HTMLElement> {
 
 const MARKED = [
   'root = Reply([p])',
-  'p = Panel([a, b], "Security")',
+  'p = Panel([a, c, b], "Security")',
   'a = Badge("SOC 2 Type II")',
+  'c = Badge("ISO 27001")',
   'b = Badge("Audited", "success")',
 ].join('\n');
 
-const MARKS: Readonly<Record<string, string>> = { 'SOC 2 Type II': '/marks/soc2.svg' };
+const MARKS: Readonly<Record<string, string>> = {
+  'SOC 2 Type II': '/marks/soc2.svg',
+  'ISO 27001': '/marks/iso.svg',
+};
 
 const texts = (container: HTMLElement, selector: string) =>
   [...container.querySelectorAll(selector)].map((node) => node.textContent);
@@ -100,13 +105,37 @@ describe('the newer blocks', () => {
     );
     await mounted.settle();
     const badges = [...mounted.container.querySelectorAll('.artee-block--badge')];
-    expect(badges.map((badge) => badge.textContent)).toEqual(['SOC 2 Type II', 'Audited']);
+    expect(badges.map((badge) => badge.textContent)).toEqual([
+      'SOC 2 Type II',
+      'ISO 27001',
+      'Audited',
+    ]);
     expect(badges[0]?.classList.contains('has-mark')).toBe(true);
     expect(badges[0]?.querySelector('img.artee-block__seal')?.getAttribute('src')).toBe(
       '/marks/soc2.svg',
     );
-    expect(badges[1]?.classList.contains('has-mark')).toBe(false);
-    expect(badges[1]?.querySelector('img')).toBeNull();
+    expect(badges[2]?.classList.contains('has-mark')).toBe(false);
+    expect(badges[2]?.querySelector('img')).toBeNull();
+    const rows = [...mounted.container.querySelectorAll('.artee-block__seals')];
+    expect(rows).toHaveLength(1);
+    expect(texts(rows[0] as HTMLElement, '.artee-block--badge')).toEqual([
+      'SOC 2 Type II',
+      'ISO 27001',
+    ]);
+  });
+
+  it('groups only a run of marked badges, each other child on its own', () => {
+    const sealed = (node: unknown) => node === 'm';
+    const grouped = runs(['m', 'm', 'x', 'm', 'x'], sealed);
+    expect(grouped.map((run) => [run.start, run.sealed, run.nodes.length])).toEqual([
+      [0, true, 2],
+      [2, false, 1],
+      [3, true, 1],
+      [4, false, 1],
+    ]);
+    expect(isSealed({ typeName: 'Badge', props: { text: 'GDPR' } }, () => undefined)).toBe(false);
+    expect(isSealed({ typeName: 'Text', props: { text: 'SOC 2' } }, () => '/x.svg')).toBe(false);
+    expect(isSealed({ typeName: 'Badge', props: { text: 'SOC 2' } })).toBe(false);
   });
 
   it('lists each of them as one card in reading order', () => {

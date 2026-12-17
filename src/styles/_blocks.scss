@@ -210,6 +210,13 @@
   background: var(--artee-white);
 }
 
+.artee-block__seals {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--artee-block-seal-row-gap);
+}
+
 .artee-block__seal {
   display: block;
   flex: none;

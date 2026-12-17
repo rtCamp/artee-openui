@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 
+import { PanelBody } from '@/cards/blocks/Seals';
 import { InPanel, useInPanel } from '@/cards/inPanel';
 import { drawn } from '@/cards/Layout';
 import { useStage } from '@/context';
@@ -51,7 +52,8 @@ export function useBlockClass(name: string, variant?: string): string {
 
 /**
  * A card made of blocks: a surface with an optional eyebrow and title,
- * holding blocks or cards that show with it.
+ * holding blocks or cards that show with it, a run of marked badges side by
+ * side.
  *
  * @param props            The panel's props and how to draw its children.
  * @param props.props      The title, eyebrow, tone and children.
@@ -76,7 +78,9 @@ export function Panel({
         </header>
       )}
       <InPanel.Provider value={true}>
-        <div className="artee-block__body">{drawn(props['children'], renderNode)}</div>
+        <div className="artee-block__body">
+          <PanelBody nodes={props['children']} renderNode={renderNode} />
+        </div>
       </InPanel.Provider>
     </section>
   );

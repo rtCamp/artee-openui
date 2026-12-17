@@ -32,7 +32,7 @@ src/
     groups.ts       #   COMPONENT_GROUPS, and the model-facing Ask and Handoff props
     tools.ts        #   TOOLS: each tool's args, result and empty value; ToolSpec descriptors
     library.ts      #   arteeCoreLibrary (no renderers), arteeModelLibrary and arteeCorePrompt
-    blocks.ts       #   experimental: the building blocks' Zod props, and their layout family
+    blocks.ts       #   the building blocks' Zod props, and their layout family
     blockSpecs.ts   #   BLOCK_COMPONENTS, and the blocks superset's components and groups
     blocksLibrary.ts #  arteeBlocksCoreLibrary, arteeBlocksModelLibrary and arteeBlocksPrompt
     serialize.ts    #   render-shape cards -> OpenUI Lang (cardsToOpenUI)

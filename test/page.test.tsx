@@ -98,6 +98,20 @@ describe('a read-only chat', () => {
     expect(actions).toEqual([{ type: 'open', url: PAGE_URL }]);
   });
 
+  it("draws a product tile under the page's image for it, and plain without one", async () => {
+    const tiles = `root = Reply([ps])\nps = Products({items: [${JSON.stringify(product)}]})`;
+    const images: Record<string, string> = { [PAGE_URL]: '/images/pulse.webp' };
+    const withImage = await draw({ program: tiles, image: (url) => images[url] });
+    const tile = withImage.container.querySelector('.artee-products__item');
+    expect(tile?.classList.contains('has-image')).toBe(true);
+    expect(tile?.querySelector('img.artee-products__image')?.getAttribute('src')).toBe(
+      '/images/pulse.webp',
+    );
+    mounted?.unmount();
+    const plain = await draw({ program: tiles });
+    expect(plain.container.querySelector('.artee-products__image')).toBeNull();
+  });
+
   it('keeps every button live in a chat that sends', async () => {
     const { actions, container } = await draw({ program });
     expect(container.textContent).toContain('Book a demo');

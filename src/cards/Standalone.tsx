@@ -1,5 +1,6 @@
 import { Check } from 'lucide-react';
 
+import { useInPanel } from '@/cards/inPanel';
 import { useStage } from '@/context';
 
 /**
@@ -46,16 +47,18 @@ export function AnsweredCard({
 /**
  * The place a show card will fill, while the reply is still writing it or
  * its data is on its way. It rises in as a card does, and not again where
- * the page says the cards were already on screen.
+ * the page says the cards were already on screen. Inside a Panel it is bare
+ * and shows with the Panel, as the card it stands for will.
  *
  * @param props      The card on its way.
  * @param props.kind Its kind.
  */
 export function CardSkeleton({ kind }: { kind: string }) {
   const stage = useStage();
+  const fit = useInPanel() ? 'artee-show--bare' : stage;
   return (
     <div
-      className={`artee-show artee-skeleton ${stage}`.trim()}
+      className={`artee-show artee-skeleton ${fit}`.trim()}
       data-kind={kind}
       role="status"
       aria-label="Preparing a card"

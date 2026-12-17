@@ -72,4 +72,9 @@
   --artee-block-meter: 8px;
   --artee-block-level: 0%;
   --artee-block-fact-cols: minmax(0, 2fr) minmax(0, 3fr);
+
+  --artee-bare-inset: 0px;
+  --artee-bare-dark-inset: var(--artee-show-pad-x);
+  --artee-bare-dark-radius: var(--artee-radius-inner);
+  --artee-bare-dark-fill: var(--artee-white);
 }

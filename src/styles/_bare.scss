@@ -1,0 +1,24 @@
+.artee-show--bare {
+  --artee-show-pad-x: var(--artee-bare-inset);
+
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+
+  .artee-products,
+  .artee-reads {
+    padding: 0;
+  }
+}
+
+.artee-block--panel .artee-case {
+  box-shadow: none;
+}
+
+.artee-block--panel-dark .artee-show--bare {
+  --artee-show-pad-x: var(--artee-bare-dark-inset);
+
+  border-radius: var(--artee-bare-dark-radius);
+  background: var(--artee-bare-dark-fill);
+}

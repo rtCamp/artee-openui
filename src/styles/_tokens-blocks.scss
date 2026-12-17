@@ -22,7 +22,6 @@
   --artee-block-soft-fill: var(--artee-cream);
   --artee-block-accent-fill: linear-gradient(180deg, rgba(218, 44, 67, 0.055), #fff 68%);
   --artee-block-accent-line: rgba(218, 44, 67, 0.2);
-  --artee-block-accent-bar: 3px;
   --artee-block-dark-fill: var(--artee-black);
   --artee-block-dark-ink: var(--artee-white);
   --artee-block-dark-muted: rgba(255, 255, 255, 0.72);
@@ -65,6 +64,9 @@
   --artee-radius-block-tile: var(--artee-radius-input);
   --artee-radius-block-callout: var(--artee-radius-inner);
   --artee-block-badge-pad: 3px 10px;
+  --artee-block-seal-size: 44px;
+  --artee-block-seal-gap: var(--artee-space-3);
+  --artee-block-seal-pad: var(--artee-space-2) var(--artee-space-3-5);
   --artee-block-callout-pad: 12px 14px;
   --artee-block-mark: var(--artee-icon-sm);
   --artee-block-dot: 6px;
@@ -83,6 +85,7 @@
   --artee-block-chevron-open: 180deg;
 
   --artee-bare-inset: 0px;
+  --artee-bare-cell-gutter: var(--artee-show-pad-x);
   --artee-bare-dark-inset: var(--artee-show-pad-x);
   --artee-bare-dark-radius: var(--artee-radius-inner);
   --artee-bare-dark-fill: var(--artee-white);

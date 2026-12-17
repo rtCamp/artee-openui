@@ -1,3 +1,5 @@
+@use 'breakpoints' as *;
+
 .artee-show--bare {
   --artee-show-pad-x: var(--artee-bare-inset);
 
@@ -9,6 +11,16 @@
   .artee-products,
   .artee-reads {
     padding: 0;
+  }
+}
+
+@include from(sm) {
+  .artee-show--bare .artee-points__item:nth-child(odd) {
+    padding-right: var(--artee-bare-cell-gutter);
+  }
+
+  .artee-show--bare .artee-points__item:nth-child(even) {
+    padding-left: var(--artee-bare-cell-gutter);
   }
 }
 

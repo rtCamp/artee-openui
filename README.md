@@ -308,6 +308,10 @@ function Reply({ program, streaming, ids, questions, handoffs, onSend, onSkip, o
   name. The `Clients` wall draws each client it finds a logo for as that
   logo (its name as the image's alt text), still linked to its case study,
   and any other client as its name.
+- `mark`: `(label: string) => string | undefined`, the mark of a
+  certification or partnership a `Badge` names, by the badge's text. A badge
+  with a mark draws the mark beside its text on a light tile; any other badge
+  stays a pill.
 - `renderMascot`: `(pose: MemePose) => ReactNode`, the page's own mascot
   for the `Meme` card in its pose (`'needs'` or `'working'`), drawn in place
   of the `mascot` image (a rigged, posed mascot, say).

@@ -39,7 +39,9 @@ export {
   servicesProps,
 } from '@/core/data';
 export {
+  accordionProps,
   badgeProps,
+  barsProps,
   BLOCK_ICONS,
   blockIcon,
   calloutProps,
@@ -48,10 +50,13 @@ export {
   featureProps,
   gridProps,
   headingProps,
+  heroProps,
   listProps,
   meterProps,
   panelProps,
+  prosConsProps,
   statProps,
+  stepsProps,
   textProps,
   type BlockIcon,
 } from '@/core/blocks';

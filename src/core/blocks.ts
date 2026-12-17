@@ -103,6 +103,36 @@ export const featureProps = z.object({
 
 export const dividerProps = z.object({});
 
+export const heroProps = z.object({
+  title: z.string(),
+  text: z.string().optional(),
+  eyebrow: z.string().optional(),
+  tone: z.enum(['plain', 'accent', 'dark']).optional(),
+});
+
+export const stepsProps = z.object({
+  items: z.array(z.object({ title: z.string(), text: z.string().optional() })),
+  orientation: z.enum(['row', 'column']).optional(),
+});
+
+export const accordionProps = z.object({
+  items: z.array(z.object({ title: z.string(), text: z.string() })),
+});
+
+export const prosConsProps = z.object({
+  pros: z.array(z.string()),
+  cons: z.array(z.string()),
+  prosLabel: z.string().optional(),
+  consLabel: z.string().optional(),
+});
+
+export const barsProps = z.object({
+  items: z.array(
+    z.object({ label: z.string(), value: z.number(), display: z.string().optional() }),
+  ),
+  title: z.string().optional(),
+});
+
 export const blockLayouts = layoutFamily(() => [
   panelProps,
   gridProps,
@@ -116,4 +146,9 @@ export const blockLayouts = layoutFamily(() => [
   factsProps,
   featureProps,
   dividerProps,
+  heroProps,
+  stepsProps,
+  accordionProps,
+  prosConsProps,
+  barsProps,
 ]);

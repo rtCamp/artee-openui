@@ -84,7 +84,8 @@
   box-shadow: none;
 }
 
-.artee-block--panel-accent {
+.artee-block--panel-accent,
+.artee-block--hero-accent {
   border-color: var(--artee-block-accent-line);
   background: var(--artee-block-accent-fill);
 
@@ -97,7 +98,8 @@
   }
 }
 
-.artee-block--panel-dark {
+.artee-block--panel-dark,
+.artee-block--hero-dark {
   --artee-block-ink: var(--artee-block-dark-ink);
   --artee-block-muted: var(--artee-block-dark-muted);
   --artee-block-line: var(--artee-block-dark-line);
@@ -110,10 +112,10 @@
 
   color: var(--artee-block-ink);
   background: var(--artee-block-dark-fill);
+}
 
-  :is(.artee-block__body, .artee-block--grid) > :not(.artee-block) {
-    color: var(--artee-black);
-  }
+.artee-block--panel-dark :is(.artee-block__body, .artee-block--grid) > :not(.artee-block) {
+  color: var(--artee-black);
 }
 
 .artee-block--grid {

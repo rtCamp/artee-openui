@@ -136,16 +136,13 @@ A button that sends is off while the reply streams and in a read-only chat;
 one that only opens a link or changes state stays on. `modelPlan(action,
 label)` is the filter, exported for a page that draws its own buttons.
 
-## Experimental: building blocks
+## Building blocks
 
 The cards above are finished designs a model picks from. The building
 blocks are lower-level pieces, styled with the same `--artee-*` tokens,
-that a model composes into a new layout for each answer. They are an
-experiment, published as a prerelease under the `exp` tag:
-
-```sh
-pnpm add @rtcamp/artee-openui@exp
-```
+that a model composes into a new layout for each answer. They ship in the
+regular release, beside the cards; the default prompt (`arteeCorePrompt`)
+leaves them out, and the blocks prompt (`arteeBlocksPrompt`) teaches them.
 
 Containers hold blocks, cards and layouts:
 
@@ -305,7 +302,8 @@ function Reply({ program, streaming, ids, questions, handoffs, onSend, onSkip, o
 - `handoffs`: per handoff id, `{ sending?, error?, sent? }`.
 - `mascot`, `team`, `image`: the mascot's image, the team's details
   (`name`, `company` for the form's label, `photo`, `responseTime`), and a
-  page's featured image by its URL.
+  page's featured image by its URL (a case study's, a product's, and each
+  product tile's on the `Products` card).
 - `logo`: `(name: string) => string | undefined`, a client's logo by its
   name. The `Clients` wall draws each client it finds a logo for as that
   logo (its name as the image's alt text), still linked to its case study,

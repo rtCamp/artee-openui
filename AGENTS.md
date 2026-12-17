@@ -48,6 +48,7 @@ src/
   plan.ts           # modelPlan: the steps a model-written Button may run
   toolProvider.ts   # arteeToolProvider: the Query tools over HTTP, answers cached by args
   cards/            # one file per card family; handoff/ is the OpenUI form; blocks/ the building blocks
+    inPanel.ts      #   InPanel: set by a Panel, so the cards in it draw bare (artee-show--bare)
   styles/           # SCSS partials, compiled to dist/artee-cards.css; card rules load under .artee-cards
 scripts/            # build helpers, TypeScript
 test/               # Vitest, in happy-dom
@@ -87,7 +88,7 @@ pnpm build       # tsdown -> dist/index.js + dist/core.js with their .d.ts; sass
 pnpm test        # vitest
 ```
 
-Every behaviour change comes with a test. `test/core.test.ts` keeps the React library identical to the blocks core library, with every card of the default one, and covers parsing programs and stored cards. `test/blocks-core.test.ts` keeps the default prompt free of the building blocks and parses a block program; `test/blocks.test.tsx` draws the blocks and their reading order. `test/render.test.tsx` covers drawing through `ArteeCards`, streaming and query states; `test/interact.test.tsx` covers what a visitor does (answers, links, state, the handoff form); `test/actions.test.ts` and `test/tools.test.ts` cover the actions and the tool provider; `test/model-actions.test.tsx` covers `Actions`, `Button`, `modelPlan` and a model-set `$binding`; `test/ready.test.tsx` covers the readiness check's done state and gauge; `test/reveal.test.tsx` and `test/stage.test.tsx` cover the reading order and the cards' rise, `test/sequence.test.tsx` the paced reveal and `onShown`, `test/source.test.tsx` the element an action leaves from, and `test/page.test.tsx` the page's mascot slot and read-only chat.
+Every behaviour change comes with a test. `test/core.test.ts` keeps the React library identical to the blocks core library, with every card of the default one, and covers parsing programs and stored cards. `test/blocks-core.test.ts` keeps the default prompt free of the building blocks and parses a block program; `test/blocks.test.tsx` and `test/blocks-more.test.tsx` draw the blocks and their reading order, and `test/bare.test.tsx` the cards drawn bare inside a Panel. `test/render.test.tsx` covers drawing through `ArteeCards`, streaming and query states; `test/interact.test.tsx` covers what a visitor does (answers, links, state, the handoff form); `test/actions.test.ts` and `test/tools.test.ts` cover the actions and the tool provider; `test/model-actions.test.tsx` covers `Actions`, `Button`, `modelPlan` and a model-set `$binding`; `test/ready.test.tsx` covers the readiness check's done state and gauge; `test/reveal.test.tsx` and `test/stage.test.tsx` cover the reading order and the cards' rise, `test/sequence.test.tsx` the paced reveal and `onShown`, `test/source.test.tsx` the element an action leaves from, and `test/page.test.tsx` the page's mascot slot and read-only chat.
 
 ## CI and releases
 

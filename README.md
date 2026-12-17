@@ -162,10 +162,27 @@ Leaves hold plain text, no markdown:
   (a level from 0 to 100), `Facts(rows: {label, value}[])`
 - `Callout(title, text?, tone?, icon?)`, `List(items, marker?)`,
   `Feature(icon, title, text)`
+- `Hero(title, text?, eyebrow?, tone?)`: a large lead statement for the
+  top of a screen, with `tone` `"plain"` (default), `"accent"` or `"dark"`.
+- `Steps(items: {title, text?}[], orientation?)`: numbered steps,
+  `"column"` (default) or `"row"`, which stacks on narrow screens.
+- `Accordion(items: {title, text}[])`: rows a visitor opens one at a time,
+  the first open; the open row is kept in OpenUI's state.
+- `ProsCons(pros, cons, prosLabel?, consLabel?)`: two short lists side by
+  side, ticked and crossed, stacked on narrow screens.
+- `Bars(items: {label, value, display?}[], title?)`: labelled bars, each
+  `value` from 0 to 100 setting the width and `display` (e.g. `"3 of 5"`)
+  the text shown, else the percentage.
 
 An `icon` is one of `BLOCK_ICONS` (`zap`, `shield`, `gauge`, `rocket`, …).
 In the paced reveal a `Panel` counts as one card, its blocks showing with
 it, and a `Grid` shows its children one at a time, as a `Stack` does.
+
+A card inside a `Panel` is drawn bare: no border, shadow, radius or fill of
+its own and no title, so the Panel's title is the only one; its body (rows,
+logos, tiles, filters, buttons and links) stays. The bare card carries the
+`artee-show--bare` class, and inside a `"dark"` Panel it sits on a light
+inner surface. The same card outside a Panel is unchanged.
 
 ```
 root = Reply([grid, next])

@@ -16,7 +16,7 @@ import {
 import { arteeCoreLibrary, arteeCorePrompt, arteeModelLibrary } from '@/core/library';
 import { COMPONENT_NAMES } from '@/core/specs';
 import { TOOL_NAMES } from '@/core/tools';
-import { BLOCKS_PROGRAM } from './blocks-fixtures';
+import { BLOCKS_PROGRAM, MORE_BLOCKS, MORE_PROGRAM } from './blocks-fixtures';
 
 const CARD_CHILDREN = [
   'Stack',
@@ -83,6 +83,11 @@ describe('the blocks library', () => {
       'Facts',
       'Feature',
       'Divider',
+      'Hero',
+      'Steps',
+      'Accordion',
+      'ProsCons',
+      'Bars',
     ]);
     expect(BLOCK_CONTAINERS).toEqual(['Panel', 'Grid']);
     expect(Object.keys(BLOCK_COMPONENTS)).toEqual(BLOCK_NAMES);
@@ -121,6 +126,15 @@ describe('the blocks library', () => {
     }
     expect(prompt).toContain('\nHeading(text: string, eyebrow?: string, size?: "m" | "l")');
     expect(prompt).toContain('\nDivider()');
+    for (const name of MORE_BLOCKS) {
+      expect(prompt).toContain(`${name}(`);
+    }
+    expect(prompt).toContain(
+      '\nSteps(items: {title: string, text?: string}[], orientation?: "row" | "column")',
+    );
+    expect(prompt).toContain(
+      '\nBars(items: {label: string, value: number, display?: string}[], title?: string)',
+    );
     expect(prompt).toContain('\nAsk(q: string, style?: "one" | "multi", about?: string, options:');
     expect(prompt).not.toContain('invite?: boolean');
     for (const name of TOOL_NAMES) {
@@ -149,6 +163,17 @@ describe('a block program', () => {
       'KeyPoints',
     ]);
     expect(panels[0]?.props).toMatchObject({ title: 'Speed', tone: 'accent' });
+  });
+
+  it('parses the newer blocks clean against the blocks library', () => {
+    const result = createParser(arteeBlocksCoreLibrary.toJSONSchema(), 'Reply').parse(MORE_PROGRAM);
+    expect(result.meta.errors).toEqual([]);
+    expect(result.meta.unresolved).toEqual([]);
+    const root = children(result.root);
+    expect(root.map((node) => node.typeName)).toEqual(['Hero', 'Grid', 'Accordion']);
+    const panels = children(root[1] ?? null);
+    expect(children(panels[1] ?? null).map((node) => node.typeName)).toEqual(['Bars', 'ProsCons']);
+    expect(root[0]?.props).toMatchObject({ title: 'A faster site in six weeks', tone: 'dark' });
   });
 
   it('does not parse against the default library', () => {

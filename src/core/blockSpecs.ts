@@ -2,7 +2,9 @@ import type { ComponentGroup } from '@openuidev/lang-core';
 import type { z } from 'zod';
 
 import {
+  accordionProps,
   badgeProps,
+  barsProps,
   blockLayouts,
   calloutProps,
   dividerProps,
@@ -10,10 +12,13 @@ import {
   featureProps,
   gridProps,
   headingProps,
+  heroProps,
   listProps,
   meterProps,
   panelProps,
+  prosConsProps,
   statProps,
+  stepsProps,
   textProps,
 } from '@/core/blocks';
 import { COMPONENT_GROUPS } from '@/core/groups';
@@ -75,6 +80,30 @@ export const BLOCK_COMPONENTS = {
     props: dividerProps,
     description: 'A thin line between blocks.',
   },
+  Hero: {
+    props: heroProps,
+    description:
+      'A large lead statement for the top of a screen: a title, optional text and eyebrow; tone "plain" (default), "accent" or "dark".',
+  },
+  Steps: {
+    props: stepsProps,
+    description:
+      'Numbered steps, each a title and optional text; orientation "column" (default) or "row", which stacks on narrow screens.',
+  },
+  Accordion: {
+    props: accordionProps,
+    description: 'Rows a visitor opens one at a time, each a title and its text; the first opens.',
+  },
+  ProsCons: {
+    props: prosConsProps,
+    description:
+      'Two short lists side by side, ticked pros and crossed cons, with optional labels for each.',
+  },
+  Bars: {
+    props: barsProps,
+    description:
+      'Labelled bars with an optional title: each value from 0 to 100 sets a width, display the text shown.',
+  },
 } as const satisfies Record<string, Spec>;
 
 export type BlockName = keyof typeof BLOCK_COMPONENTS;
@@ -112,6 +141,7 @@ export const BLOCKS_COMPONENT_GROUPS: ComponentGroup[] = COMPONENT_GROUPS.flatMa
           notes: [
             'Blocks compose a new layout for an answer no card fits: pick the blocks that show it best.',
             'A Panel groups blocks, and may hold cards, into one card; a Grid lays panels or blocks side by side.',
+            "A Panel's title is its only title: a card inside it drops its own frame and title, so do not open a titled Panel with a Heading.",
             'Keep nesting shallow: a Grid of Panels of blocks, no deeper.',
             'Block text is plain: no markdown.',
           ],

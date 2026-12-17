@@ -15,3 +15,17 @@ export const BLOCKS_PROGRAM = [
   'kp = KeyPoints(null, [{lead: "Plan", detail: "We plan the move first."}])',
   'note = Callout("Next step", "Book an audit.", "info", "calendar")',
 ].join('\n');
+
+export const MORE_BLOCKS = ['Hero', 'Steps', 'Accordion', 'ProsCons', 'Bars'];
+
+export const MORE_PROGRAM = [
+  'root = Reply([hero, grid, faq])',
+  'hero = Hero("A faster site in six weeks", "We audit, fix and prove it.", "Plan", "dark")',
+  'grid = Grid([how, gains])',
+  'how = Panel([steps], "How it runs")',
+  'steps = Steps([{title: "Audit", text: "We measure first."}, {title: "Fix"}, {title: "Prove"}], "row")',
+  'gains = Panel([bars, pc], "What changes", null, "soft")',
+  'bars = Bars([{label: "Pages passing", value: 60, display: "3 of 5"}, {label: "Cache hits", value: 92}], "Before launch")',
+  'pc = ProsCons(["Faster pages", "Lower hosting"], ["A short freeze"], "Gains", "Costs")',
+  'faq = Accordion([{title: "How long?", text: "Six weeks."}, {title: "Who runs it?", text: "Our team with yours."}])',
+].join('\n');

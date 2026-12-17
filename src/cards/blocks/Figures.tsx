@@ -119,6 +119,51 @@ export function Meter({ card }: { card: BlockPropsOf<'Meter'> }) {
 }
 
 /**
+ * Labelled bars under an optional title: each value from 0 to 100 sets its
+ * bar's width, and its display text, else its percentage, shows beside the
+ * label.
+ *
+ * @param props      The block.
+ * @param props.card The bars.
+ */
+export function Bars({ card }: { card: BlockPropsOf<'Bars'> }) {
+  const className = useBlockClass('bars');
+  return (
+    <div className={className}>
+      {card.title && <h4 className="artee-block__heading">{card.title}</h4>}
+      <ul className="artee-block__bars">
+        {list(card.items).map((item, index) => {
+          const level = meterLevel(item.value);
+          const shown = item.display || `${level}%`;
+          return (
+            <li key={index} className="artee-block__bar">
+              <div className="artee-block__meter-head">
+                <span className="artee-block__label">{item.label}</span>
+                <span className="artee-block__value">{shown}</span>
+              </div>
+              <div
+                className="artee-block__track"
+                role="meter"
+                aria-label={item.label}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={level}
+                aria-valuetext={shown}
+              >
+                <span
+                  className="artee-block__fill"
+                  style={{ '--artee-block-level': `${level}%` } as CSSProperties}
+                />
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
+/**
  * Label and value pairs, one per row.
  *
  * @param props      The block.

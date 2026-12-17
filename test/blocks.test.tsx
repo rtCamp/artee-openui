@@ -5,7 +5,7 @@ import { ArteeCards, type ArteeCardsProps } from '@/ArteeCards';
 import { meterLevel } from '@/cards/blocks/Figures';
 import { BLOCK_NAMES } from '@/core/blockSpecs';
 import { readingOrder } from '@/order';
-import { BLOCKS_PROGRAM } from './blocks-fixtures';
+import { BLOCKS_PROGRAM, MORE_BLOCKS } from './blocks-fixtures';
 import { PROGRAM } from './fixtures';
 import { mount } from './mount';
 
@@ -75,9 +75,9 @@ const panels = (container: HTMLElement) =>
   );
 
 describe('a block program drawn by ArteeCards', () => {
-  it('draws every block', async () => {
+  it('draws every block of the first set', async () => {
     const container = await draw({ program: BLOCKS_PROGRAM });
-    for (const name of BLOCK_NAMES) {
+    for (const name of BLOCK_NAMES.filter((block) => !MORE_BLOCKS.includes(block))) {
       expect(container.querySelector(`.artee-block--${name.toLowerCase()}`)).not.toBeNull();
     }
     expect(text(container, '.artee-block--heading-l > h3')).toBe('What a faster site takes');

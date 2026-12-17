@@ -21,4 +21,6 @@
   @include meta.load-css('actions');
   @include meta.load-css('blocks');
   @include meta.load-css('blocks-figures');
+  @include meta.load-css('blocks-more');
+  @include meta.load-css('bare');
 }

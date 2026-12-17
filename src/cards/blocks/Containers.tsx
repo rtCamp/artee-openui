@@ -1,13 +1,12 @@
-import { createContext, useContext, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 
+import { InPanel, useInPanel } from '@/cards/inPanel';
 import { drawn } from '@/cards/Layout';
 import { useStage } from '@/context';
 
 type Render = (value: unknown) => ReactNode;
 
 const PANEL_TONES = ['plain', 'soft', 'accent', 'dark'] as const;
-
-const InPanel = createContext(false);
 
 /**
  * Pure: a value when it is one of the allowed ones, else undefined, as a
@@ -39,7 +38,7 @@ export function words(value: unknown): string {
  */
 export function useBlockClass(name: string, variant?: string): string {
   const stage = useStage();
-  const inPanel = useContext(InPanel);
+  const inPanel = useInPanel();
   return [
     'artee-block',
     `artee-block--${name}`,

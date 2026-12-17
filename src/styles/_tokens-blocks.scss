@@ -72,4 +72,18 @@
   --artee-block-meter: 8px;
   --artee-block-level: 0%;
   --artee-block-fact-cols: minmax(0, 2fr) minmax(0, 3fr);
+
+  --artee-text-block-hero: 24px;
+  --artee-text-block-hero-wide: 30px;
+  --artee-leading-block-hero: 1.18;
+  --artee-block-hero-gap: var(--artee-space-2);
+  --artee-block-hero-pad: 24px;
+  --artee-block-step-gap: var(--artee-space-3-5);
+  --artee-block-fold-pad-y: var(--artee-space-3);
+  --artee-block-chevron-open: 180deg;
+
+  --artee-bare-inset: 0px;
+  --artee-bare-dark-inset: var(--artee-show-pad-x);
+  --artee-bare-dark-radius: var(--artee-radius-inner);
+  --artee-bare-dark-fill: var(--artee-white);
 }

@@ -10,6 +10,8 @@ const TEXT_TONES = ['body', 'muted', 'lead'] as const;
 
 const BADGE_TONES = ['neutral', 'accent', 'success', 'warning'] as const;
 
+const HERO_TONES = ['plain', 'accent', 'dark'] as const;
+
 const MARKERS = ['bullet', 'check', 'cross', 'number', 'arrow'] as const;
 
 const MARKS: Partial<Record<(typeof MARKERS)[number], LucideIcon>> = {
@@ -102,4 +104,54 @@ export function List({ card }: { card: BlockPropsOf<'List'> }) {
  */
 export function Divider() {
   return <hr className={useBlockClass('divider')} />;
+}
+
+/**
+ * A large lead statement for the top of a screen: its eyebrow, its title and
+ * its text, plain, on the accent wash or on dark.
+ *
+ * @param props      The block.
+ * @param props.card The hero.
+ */
+export function Hero({ card }: { card: BlockPropsOf<'Hero'> }) {
+  const className = useBlockClass('hero', pick(card.tone, HERO_TONES) ?? 'plain');
+  return (
+    <section className={className}>
+      {card.eyebrow && <p className="artee-block__eyebrow">{card.eyebrow}</p>}
+      <h3 className="artee-block__heading">{card.title}</h3>
+      {card.text && <p className="artee-block__text">{card.text}</p>}
+    </section>
+  );
+}
+
+/**
+ * Two short lists side by side, stacked on narrow screens: the pros behind
+ * ticks and the cons behind crosses, each under its label.
+ *
+ * @param props      The block.
+ * @param props.card The pros and cons.
+ */
+export function ProsCons({ card }: { card: BlockPropsOf<'ProsCons'> }) {
+  const className = useBlockClass('proscons');
+  const sides = [
+    { side: 'pros', label: card.prosLabel || 'Pros', items: list(card.pros), Mark: Check },
+    { side: 'cons', label: card.consLabel || 'Cons', items: list(card.cons), Mark: X },
+  ];
+  return (
+    <div className={className}>
+      {sides.map(({ side, label, items, Mark }) => (
+        <div key={side} className={`artee-block__side artee-block__side--${side}`}>
+          <h4 className="artee-block__heading">{label}</h4>
+          <ul className="artee-block__items" aria-label={label}>
+            {items.map((item, index) => (
+              <li key={index} className="artee-block__item">
+                <Mark className="artee-block__mark" aria-hidden="true" />
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  );
 }

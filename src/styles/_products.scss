@@ -72,6 +72,20 @@
   border-color: var(--artee-red-line);
 }
 
+.artee-products__item.has-image {
+  flex-wrap: wrap;
+  overflow: hidden;
+}
+
+.artee-products__image {
+  display: block;
+  flex: 1 0 100%;
+  width: 100%;
+  aspect-ratio: var(--artee-product-image-ratio);
+  object-fit: cover;
+  background: var(--artee-cream);
+}
+
 .artee-products__pick {
   display: flex;
   flex: 1 1 auto;

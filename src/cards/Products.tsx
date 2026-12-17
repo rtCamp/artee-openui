@@ -101,7 +101,8 @@ export function Product({ card }: { card: PropsOf<'Product'> }) {
 }
 
 /**
- * Every one of our products, each with its logo and what it does; picking one
+ * Every one of our products, each with its logo and what it does, under its
+ * image when the page gives one (`image`, by the product's page); picking one
  * asks about it (off in a read-only chat), and its link opens its page. A
  * skeleton while its Query loads.
  *
@@ -111,37 +112,50 @@ export function Product({ card }: { card: PropsOf<'Product'> }) {
 export function Products({ card }: { card: PropsOf<'Products'> }) {
   const { send } = useCardActions();
   const readOnly = useReadOnly();
+  const { image } = useArteeCards();
   const items = list(card.data?.items);
   return (
     <DataCard kind="products" empty={items.length === 0}>
       {() => (
         <Framed kind="products" title="Our products">
           <ul className="artee-products" aria-label="Our products">
-            {items.map((item, index) => (
-              <li key={index} className="artee-products__item">
-                <button
-                  type="button"
-                  className="artee-products__pick"
-                  disabled={readOnly}
-                  onClick={() => send(`Tell me about ${item.name}.`)}
-                >
-                  <ProductMark name={item.name ?? ''} logo={item.logo} />
-                  <span className="artee-products__text">
-                    <span className="artee-products__name">{item.name}</span>
-                    <span className="artee-products__promise">{item.promise}</span>
-                  </span>
-                </button>
-                {item.url && (
-                  <Link
-                    className="artee-products__link"
-                    href={item.url}
-                    label={`See ${item.name}, opens in a new tab`}
+            {items.map((item, index) => {
+              const picture = item.url ? image?.(item.url) : undefined;
+              return (
+                <li key={index} className={`artee-products__item${picture ? ' has-image' : ''}`}>
+                  {picture && (
+                    <img
+                      className="artee-products__image"
+                      src={picture}
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  )}
+                  <button
+                    type="button"
+                    className="artee-products__pick"
+                    disabled={readOnly}
+                    onClick={() => send(`Tell me about ${item.name}.`)}
                   >
-                    <ArrowUpRight className="artee-icon artee-icon--sm" aria-hidden="true" />
-                  </Link>
-                )}
-              </li>
-            ))}
+                    <ProductMark name={item.name ?? ''} logo={item.logo} />
+                    <span className="artee-products__text">
+                      <span className="artee-products__name">{item.name}</span>
+                      <span className="artee-products__promise">{item.promise}</span>
+                    </span>
+                  </button>
+                  {item.url && (
+                    <Link
+                      className="artee-products__link"
+                      href={item.url}
+                      label={`See ${item.name}, opens in a new tab`}
+                    >
+                      <ArrowUpRight className="artee-icon artee-icon--sm" aria-hidden="true" />
+                    </Link>
+                  )}
+                </li>
+              );
+            })}
           </ul>
         </Framed>
       )}

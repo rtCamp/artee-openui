@@ -25,6 +25,15 @@ async function draw(program: string): Promise<HTMLElement> {
   return mounted.container;
 }
 
+const MARKED = [
+  'root = Reply([p])',
+  'p = Panel([a, b], "Security")',
+  'a = Badge("SOC 2 Type II")',
+  'b = Badge("Audited", "success")',
+].join('\n');
+
+const MARKS: Readonly<Record<string, string>> = { 'SOC 2 Type II': '/marks/soc2.svg' };
+
 const texts = (container: HTMLElement, selector: string) =>
   [...container.querySelectorAll(selector)].map((node) => node.textContent);
 
@@ -83,6 +92,21 @@ describe('the newer blocks', () => {
     await click(toggles()[1]);
     expect(expanded()).toEqual(['false', 'false']);
     expect(hidden()).toEqual([true, true]);
+  });
+
+  it('draws a badge with a mark as the mark beside its text, any other as a pill', async () => {
+    mounted = await mount(
+      <ArteeCards program={MARKED} mark={(label) => MARKS[label]} onAction={() => undefined} />,
+    );
+    await mounted.settle();
+    const badges = [...mounted.container.querySelectorAll('.artee-block--badge')];
+    expect(badges.map((badge) => badge.textContent)).toEqual(['SOC 2 Type II', 'Audited']);
+    expect(badges[0]?.classList.contains('has-mark')).toBe(true);
+    expect(badges[0]?.querySelector('img.artee-block__seal')?.getAttribute('src')).toBe(
+      '/marks/soc2.svg',
+    );
+    expect(badges[1]?.classList.contains('has-mark')).toBe(false);
+    expect(badges[1]?.querySelector('img')).toBeNull();
   });
 
   it('lists each of them as one card in reading order', () => {

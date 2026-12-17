@@ -88,14 +88,6 @@
 .artee-block--hero-accent {
   border-color: var(--artee-block-accent-line);
   background: var(--artee-block-accent-fill);
-
-  &::before {
-    position: absolute;
-    inset: 0 0 auto;
-    height: var(--artee-block-accent-bar);
-    background: var(--artee-block-bar);
-    content: '';
-  }
 }
 
 .artee-block--panel-dark,
@@ -207,6 +199,22 @@
   line-height: var(--artee-leading-fine);
   color: var(--artee-block-tone-ink);
   background: var(--artee-block-tone-fill);
+}
+
+.artee-block--badge.has-mark {
+  gap: var(--artee-block-seal-gap);
+  padding: var(--artee-block-seal-pad);
+  border-color: var(--artee-line-soft);
+  border-radius: var(--artee-radius-inner);
+  color: var(--artee-black);
+  background: var(--artee-white);
+}
+
+.artee-block__seal {
+  display: block;
+  flex: none;
+  width: auto;
+  height: var(--artee-block-seal-size);
 }
 
 .artee-block--callout {

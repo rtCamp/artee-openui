@@ -2,6 +2,7 @@ import { ArrowRight, Check, X, type LucideIcon } from 'lucide-react';
 
 import { pick, useBlockClass } from '@/cards/blocks/Containers';
 import { list } from '@/cards/shared';
+import { useArteeCards } from '@/context';
 import type { BlockPropsOf } from '@/core/blockSpecs';
 
 const HEADING_SIZES = ['m', 'l'] as const;
@@ -55,14 +56,26 @@ export function Text({ card }: { card: BlockPropsOf<'Text'> }) {
 }
 
 /**
- * A short label in a pill.
+ * A short label in a pill, or, when the page has a mark for what it names (a
+ * certification or a partnership, `mark`), the mark beside the label on a
+ * light tile, so the mark reads on any panel.
  *
  * @param props      The block.
  * @param props.card The badge.
  */
 export function Badge({ card }: { card: BlockPropsOf<'Badge'> }) {
+  const { mark } = useArteeCards();
+  const src = mark?.(card.text);
   const className = useBlockClass('badge', pick(card.tone, BADGE_TONES) ?? 'neutral');
-  return <span className={className}>{card.text}</span>;
+  if (src === undefined) {
+    return <span className={className}>{card.text}</span>;
+  }
+  return (
+    <span className={`${className} has-mark`}>
+      <img className="artee-block__seal" src={src} alt="" />
+      {card.text}
+    </span>
+  );
 }
 
 /**

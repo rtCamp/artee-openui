@@ -1,4 +1,6 @@
-# artee-openui
+# Artee( Experimental build with OpenUI )
+
+[![Watch the video](https://img.youtube.com/vi/vcaGILkfNAw/hqdefault.jpg)](https://www.youtube.com/watch?v=vcaGILkfNAw)
 
 ArTee's chat cards as an [OpenUI](https://www.openui.com/) component library.
 

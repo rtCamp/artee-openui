@@ -207,6 +207,11 @@
   .artee-points__item:nth-child(odd) {
     border-right: var(--artee-hairline) solid var(--artee-line-soft);
   }
+
+  .artee-points__item:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    border-right: 0;
+  }
 }
 
 @include from(md) {

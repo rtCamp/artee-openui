@@ -1,12 +1,14 @@
 # ArTee (experimental build with OpenUI)
 
-ArTee's chat cards as an [OpenUI](https://www.openui.com/) component library.
+<a href="https://www.youtube.com/watch?v=vcaGILkfNAw">
+  <img
+    src="https://img.youtube.com/vi/vcaGILkfNAw/maxresdefault.jpg"
+    alt="Watch the ArTee demo on YouTube"
+    width="100%"
+  />
+</a>
 
-<img
-  src="assets/artee-answers-with-ui.gif"
-  alt="ArTee answers a question about moving a site from Adobe Experience Manager to WordPress with cards, among them a list of the migration's risks and how each is handled"
-  width="100%"
-/>
+ArTee's chat cards as an [OpenUI](https://www.openui.com/) component library.
 
 [ArTee](https://rtcamp.com/artee/) is rtCamp's AI concierge. It answers a
 visitor's questions about the services and products a company offers, then
@@ -19,18 +21,6 @@ renderer draws them as they stream in. It uses only OpenUI's open-source
 packages, `@openuidev/lang-core` and `@openuidev/react-lang`.
 
 <!-- SCREENSHOT: a reply on the live page, a comparison and case studies under the answer -->
-
-## Watch the demo
-
-The full walkthrough on YouTube:
-
-<a href="https://www.youtube.com/watch?v=vcaGILkfNAw">
-  <img
-    src="https://img.youtube.com/vi/vcaGILkfNAw/maxresdefault.jpg"
-    alt="Watch the ArTee demo on YouTube"
-    width="100%"
-  />
-</a>
 
 ## Try it
 
@@ -84,6 +74,14 @@ are written in the same format and marked "written" in the picker.
   provider. It re-exports everything in `core`.
 
 ## Components
+
+One answer, drawn with these components as it streams in:
+
+<img
+  src="assets/artee-answers-with-ui.gif"
+  alt="ArTee answers a question about moving a site from Adobe Experience Manager to WordPress with cards, among them a list of the migration's risks and how each is handled"
+  width="100%"
+/>
 
 Arguments are positional, in this order; `?` marks an optional one.
 

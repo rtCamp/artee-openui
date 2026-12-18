@@ -164,6 +164,22 @@ describe('the handoff form', () => {
     ]);
   });
 
+  it("fills its name and email from the page's contact, and sends them", async () => {
+    const { actions, container, button } = await draw({
+      program,
+      contact: { name: 'Sam Lee', email: 'sam@example.com' },
+    });
+    const value = (selector: string) =>
+      container.querySelector<HTMLInputElement>(selector)?.value ?? '';
+    expect(value('input[name="name"]')).toBe('Sam Lee');
+    expect(value('input[name="email"]')).toBe('sam@example.com');
+    await click(button('Send message'));
+    expect(actions[0]).toMatchObject({
+      type: 'handoff',
+      details: { name: 'Sam Lee', email: 'sam@example.com' },
+    });
+  });
+
   it('shows the page sending state and error', async () => {
     const { container, button } = await draw({
       program,

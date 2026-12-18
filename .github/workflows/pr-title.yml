@@ -1,0 +1,33 @@
+name: PR Title Validation
+
+# The repository's ruleset requires a check named "Validate PR title". It runs
+# on pull_request, so a fork's pull request gets no secrets and a read-only
+# token, and it needs no permissions and no third-party action.
+
+on:
+  pull_request:
+    types: [opened, synchronize, edited, reopened, ready_for_review]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  run:
+    name: Validate PR title
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Validate pull request title
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          pattern='^(build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test)(\([a-z0-9._/-]+\))?!?: [^[:space:]].*$'
+          if [[ "$TITLE" =~ $pattern ]]; then
+            echo "Title follows Conventional Commits: $TITLE"
+          else
+            echo "::error::The PR title must follow Conventional Commits, such as 'fix: …' or 'feat(cards): …'. Got: $TITLE"
+            exit 1
+          fi

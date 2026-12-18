@@ -7,6 +7,8 @@
     width="100%"
   />
 </a>
+<hr/>
+
 ArTee's chat cards as an [OpenUI](https://www.openui.com/) component library.
 
 [ArTee](https://rtcamp.com/artee/) is rtCamp's AI concierge. It answers a

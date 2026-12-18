@@ -18,6 +18,10 @@ packages, `@openuidev/lang-core` and `@openuidev/react-lang`.
 
 ## Try it
 
+ArTee runs on this package at
+[artee-openui.rtcamp.com](https://artee-openui.rtcamp.com/): ask it about
+rtCamp's services, products or case studies.
+
 The demo in [`example/`](example) replays replies recorded from ArTee's
 service into `ArteeCards`, token by token, with no service, keys or network
 calls. It needs Node 24 and pnpm:
@@ -227,6 +231,7 @@ pnpm add @rtcamp/artee-openui @openuidev/react-lang @openuidev/lang-core zod rea
 ## Use
 
 ```tsx
+import { useMemo } from 'react';
 import { ArteeCards, arteeToolProvider } from '@rtcamp/artee-openui';
 import '@rtcamp/artee-openui/styles.css';
 

@@ -4,7 +4,7 @@ Engineering standards for `@rtcamp/artee-openui`. They apply to humans and AI ag
 
 ## What this repo is
 
-ArTee's chat cards as an [OpenUI](https://www.openui.com/) component library. A model writes a reply's cards as an OpenUI Lang program: layouts, content cards, and data cards fed by `Query` tools. Each component is a Zod schema for its props plus a React renderer that draws it, under a `Reply` root. What a card does comes back through OpenUI's actions. Only OpenUI's open-source packages are used, never its hosted services. See `README.md` for the public API.
+ArTee's chat cards as an [OpenUI](https://www.openui.com/) component library. A model writes a reply's cards as an OpenUI Lang program: layouts, content cards, and data cards fed by `Query` tools. Each component is a Zod schema for its props plus a React renderer that draws it, under a `Reply` root. What a card does comes back through OpenUI's actions. Only OpenUI's open-source packages are used, never its hosted services. See `README.md` and `docs/` for the public API.
 
 Use OpenUI's own API wherever it has one: the renderer's slots and query states, its built-in actions, its forms and validators, `useStateField` for interactive state, `Query` for data. Hand-rolled React is for what OpenUI does not cover.
 

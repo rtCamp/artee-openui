@@ -14,23 +14,30 @@ const PAGE = 0.9;
 /**
  * One case study: its featured image, or the client's initials when it has
  * none or the image does not load, then the client (unless it only repeats
- * the title), title, its metrics or else its summary, and the link.
+ * the title), title, its metrics or else its summary, and the link. Its
+ * metrics show only when every card beside it has metrics too, so the cards
+ * read alike; otherwise its summary shows, and its metrics only when it has
+ * no summary.
  *
  * @param props          The case study and its image.
  * @param props.item     The case study.
  * @param props.image    The featured image's address, '' for none.
+ * @param props.figures  Whether every case study shown has metrics.
  * @param props.onBroken The image did not load.
  */
 function CaseCard({
   item,
   image,
+  figures,
   onBroken,
 }: {
   item: CaseStudy;
   image: string;
+  figures: boolean;
   onBroken: () => void;
 }) {
-  const metrics = list(item.metrics);
+  const own = list(item.metrics);
+  const metrics = figures || !item.summary ? own : [];
   return (
     <li className="artee-show artee-case">
       <div className={`artee-case__face${image !== '' ? ' has-image' : ''}`}>
@@ -85,6 +92,7 @@ export function Cases({ card }: { card: PropsOf<'Cases'> }) {
   const [broken, setBroken] = useState<string[]>([]);
   const items = list(card.data?.items);
   const one = items.length === 1;
+  const figures = items.every((item) => list(item.metrics).length > 0);
   const scroll = (direction: 1 | -1) => {
     const element = scroller.current;
     element?.scrollBy({
@@ -107,6 +115,7 @@ export function Cases({ card }: { card: PropsOf<'Cases'> }) {
                 key={item.url ?? index}
                 item={item}
                 image={broken.includes(item.url) ? '' : (image?.(item.url) ?? '')}
+                figures={figures}
                 onBroken={() => setBroken((urls) => [...urls, item.url])}
               />
             ))}

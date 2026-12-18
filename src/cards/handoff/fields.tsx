@@ -6,7 +6,7 @@ import {
   useIsStreaming,
   useSetFieldValue,
 } from '@openuidev/react-lang';
-import { useEffect, useId, useMemo } from 'react';
+import { useEffect, useId, useMemo, useRef } from 'react';
 
 interface Rules {
   required?: boolean;
@@ -17,7 +17,9 @@ interface Rules {
 /**
  * One field of an OpenUI form: its value lives in the form's state under its
  * name, its rules run through OpenUI's validators on blur and on submit, and
- * its error shows under it.
+ * its error shows under it. An `initial` value fills it once, only while the
+ * form's state has nothing for it, so a visitor's own edit or a restored form
+ * is never overwritten.
  *
  * @param props              The field.
  * @param props.name         The field's name in the form state.
@@ -27,6 +29,7 @@ interface Rules {
  * @param props.autoComplete The input's autocomplete hint.
  * @param props.multiline    Whether it is a text area.
  * @param props.full         Whether it spans the form's width.
+ * @param props.initial      A value to fill it with while it is empty.
  */
 export function TextField({
   name,
@@ -36,6 +39,7 @@ export function TextField({
   autoComplete,
   multiline = false,
   full = false,
+  initial,
 }: {
   name: string;
   label: string;
@@ -44,6 +48,7 @@ export function TextField({
   autoComplete?: string | undefined;
   multiline?: boolean;
   full?: boolean;
+  initial?: string | undefined;
 }) {
   const formName = useFormName();
   const getFieldValue = useGetFieldValue();
@@ -60,6 +65,17 @@ export function TextField({
     validation?.registerField(name, parsed, () => getFieldValue(formName, name));
     return () => validation?.unregisterField(name);
   }, [validation, name, parsed, getFieldValue, formName]);
+
+  const prefilled = useRef(false);
+  useEffect(() => {
+    if (prefilled.current || initial === undefined || initial === '') {
+      return;
+    }
+    prefilled.current = true;
+    if (getFieldValue(formName, name) === undefined) {
+      setFieldValue(formName, multiline ? 'TextArea' : 'Input', name, initial);
+    }
+  }, [initial, getFieldValue, setFieldValue, formName, name, multiline]);
 
   const change = (next: string) => {
     setFieldValue(formName, multiline ? 'TextArea' : 'Input', name, next);

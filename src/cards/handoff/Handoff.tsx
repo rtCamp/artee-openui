@@ -68,6 +68,7 @@ function HandoffForm({
   team: TeamInfo | undefined;
 }) {
   const { handoff } = useCardActions();
+  const { contact } = useArteeCards();
   const validation = useCreateFormValidation();
   const streaming = useIsStreaming();
   const readOnly = useReadOnly();
@@ -118,13 +119,20 @@ function HandoffForm({
                 <BriefRows rows={rows} />
               </div>
             )}
-            <TextField name="name" label="Full name" rules={NAME_RULES} autoComplete="name" />
+            <TextField
+              name="name"
+              label="Full name"
+              rules={NAME_RULES}
+              autoComplete="name"
+              initial={contact?.name}
+            />
             <TextField
               name="email"
               label="Work email"
               type="email"
               rules={EMAIL_RULES}
               autoComplete="email"
+              initial={contact?.email}
             />
             <TextField name="notes" label="Anything else?" rules={NOTES_RULES} multiline full />
             <TrapField name="website" />

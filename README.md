@@ -318,6 +318,9 @@ function Reply({ program, streaming, ids, questions, handoffs, onSend, onSkip, o
   with a mark draws the mark beside its text on a light tile, and marked
   badges next to each other in a `Panel` sit side by side; any other badge
   stays a pill.
+- `contact`: `{ name?, email? }`, what the visitor already gave the page
+  (kept in their own browser, say). A `Handoff` form fills its empty name and
+  email fields with it once; an edit is never overwritten.
 - `renderMascot`: `(pose: MemePose) => ReactNode`, the page's own mascot
   for the `Meme` card in its pose (`'needs'` or `'working'`), drawn in place
   of the `mascot` image (a rigged, posed mascot, say).

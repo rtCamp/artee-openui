@@ -26,6 +26,11 @@ export interface TeamInfo {
   responseTime?: string | undefined;
 }
 
+export interface ContactInfo {
+  name?: string | undefined;
+  email?: string | undefined;
+}
+
 export interface HandoffState {
   sending?: boolean | undefined;
   error?: string | undefined;
@@ -56,6 +61,7 @@ export interface ArteeCardsContextValue {
   image?: ((url: string) => string | undefined) | undefined;
   logo?: ((name: string) => string | undefined) | undefined;
   mark?: ((label: string) => string | undefined) | undefined;
+  contact?: ContactInfo | undefined;
   renderBooking?: ((id: string) => ReactNode) | undefined;
 }
 
@@ -75,8 +81,9 @@ const STAGE = 'artee-stage artee-stage--1';
  * read-only (a shared chat, where nothing a card does can send), the
  * mascot's image or the page's own drawing of it in a pose, the team's
  * details, pages' featured images, clients' logos, the marks of the
- * certifications and partnerships a badge names, and the booking calendar
- * shown once a handoff is sent.
+ * certifications and partnerships a badge names, the visitor's own name and
+ * email to prefill a handoff form with, and the booking calendar shown once a
+ * handoff is sent.
  *
  * @param props The page's state and the cards' tree.
  */
@@ -94,6 +101,7 @@ export function ArteeCardsProvider({
   image,
   logo,
   mark,
+  contact,
   renderBooking,
 }: ArteeCardsContextValue & { children: ReactNode }) {
   const value = useMemo(
@@ -110,6 +118,7 @@ export function ArteeCardsProvider({
       image,
       logo,
       mark,
+      contact,
       renderBooking,
     }),
     [
@@ -125,6 +134,7 @@ export function ArteeCardsProvider({
       image,
       logo,
       mark,
+      contact,
       renderBooking,
     ],
   );

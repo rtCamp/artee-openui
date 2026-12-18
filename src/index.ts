@@ -16,6 +16,7 @@ export {
   ArteeCardsProvider,
   useArteeCards,
   type ArteeCardsContextValue,
+  type ContactInfo,
   type FollowState,
   type HandoffState,
   type MemePose,

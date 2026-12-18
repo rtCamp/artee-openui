@@ -22,16 +22,6 @@ packages, `@openuidev/lang-core` and `@openuidev/react-lang`.
 
 ## Try it
 
-Watch the full walkthrough on YouTube:
-
-<a href="https://www.youtube.com/watch?v=vcaGILkfNAw">
-  <img
-    src="https://img.youtube.com/vi/vcaGILkfNAw/maxresdefault.jpg"
-    alt="Watch the ArTee demo on YouTube"
-    width="100%"
-  />
-</a>
-
 ArTee runs on this package at
 [artee-openui.rtcamp.com](https://artee-openui.rtcamp.com/): ask it about
 rtCamp's services, products or case studies.
@@ -113,6 +103,18 @@ function Reply({ program, streaming, ids, questions, handoffs, onSend, onSkip, o
 - [Styles](docs/styles.md): restyling the cards through their tokens.
 - [Upgrading](docs/upgrading.md): changes from earlier releases.
 - [Develop](docs/develop.md): working on this package.
+
+## Watch the demo
+
+The full walkthrough on YouTube:
+
+<a href="https://www.youtube.com/watch?v=vcaGILkfNAw">
+  <img
+    src="https://img.youtube.com/vi/vcaGILkfNAw/maxresdefault.jpg"
+    alt="Watch the ArTee demo on YouTube"
+    width="100%"
+  />
+</a>
 
 ## License
 

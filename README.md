@@ -1,7 +1,12 @@
 # Artee( Experimental build with OpenUI )
 
-[![Watch the video](https://img.youtube.com/vi/vcaGILkfNAw/hqdefault.jpg)](https://www.youtube.com/watch?v=vcaGILkfNAw)
-
+<a href="https://www.youtube.com/watch?v=vcaGILkfNAw">
+  <img
+    src="https://img.youtube.com/vi/vcaGILkfNAw/maxresdefault.jpg"
+    alt="Watch the ArTee demo"
+    width="100%"
+  />
+</a>
 ArTee's chat cards as an [OpenUI](https://www.openui.com/) component library.
 
 [ArTee](https://rtcamp.com/artee/) is rtCamp's AI concierge. It answers a
